@@ -6,8 +6,8 @@
   else root.CFT_LOCALIZE = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const LISTS = ['roles', 'experience', 'interests', 'tracks', 'demos', 'sessions', 'news', 'newsCats', 'avatars'];
-  const TEXT_ONLY = new Set(['id', 'keywords', 'tags', 'tracks', 'interests', 'icon', 'colors', 'zone', 'track', 'demo', 'level', 'type', 'cat', 'live', 'featured', 'days', 'mins', 'seats', 'time', 'questions', 'x', 'y', 'w', 'h']);
+  const LISTS = ['roles', 'experience', 'interestGroups', 'interests', 'tracks', 'demos', 'sessions', 'news', 'newsCats', 'avatars'];
+  const TEXT_ONLY = new Set(['id', 'group', 'keywords', 'tags', 'tracks', 'interests', 'icon', 'colors', 'zone', 'track', 'demo', 'level', 'type', 'cat', 'live', 'featured', 'days', 'mins', 'seats', 'time', 'questions', 'x', 'y', 'w', 'h']);
   /* copy the translated fields onto each item, never the fields that drive behaviour */
   const merge = (list, tr) => (list || []).map(x => {
     const t = tr && tr[x.id]; if (!t) return x;

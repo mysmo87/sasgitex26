@@ -44,7 +44,7 @@ test('tr() fills placeholders and falls back to English', () => {
 });
 
 test('the Arabic content matches the English content item for item', () => {
-  const lists = ['roles', 'experience', 'interests', 'tracks', 'demos', 'sessions', 'news', 'newsCats'];
+  const lists = ['roles', 'experience', 'interestGroups', 'interests', 'tracks', 'demos', 'sessions', 'news', 'newsCats'];
   for (const k of lists) {
     const ids = new Set(content[k].map(x => x.id));
     for (const id of Object.keys(contentAr[k])) assert.ok(ids.has(id), `${k}.${id} is not in content.js`);

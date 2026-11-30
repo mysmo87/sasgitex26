@@ -5,12 +5,8 @@ const content = require('../public/data/content.js');
 const catalog = require('../public/data/catalog.js');
 const rules = require('../public/shared/journey-rules.js');
 
-const allProfiles = () => {
-  const ints = content.interests.map(i => i.id), out = [];
-  for (const role of content.roles.map(r => r.id)) for (const experience of content.experience.map(e => e.id))
-    for (let m = 1; m < 1 << ints.length; m++) out.push({ role, experience, interests: ints.filter((_, k) => m >> k & 1) });
-  return out;
-};
+const { sampleProfiles } = require('../scripts/profile-sample.js');
+const allProfiles = () => sampleProfiles(content);
 
 test('every course has a learning category', () => {
   catalog.courses.forEach(c => assert.ok(typeof c.category === 'string' && c.category.trim(), c.id));

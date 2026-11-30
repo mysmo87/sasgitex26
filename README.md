@@ -18,14 +18,14 @@ unleash-your-agent/       (the repository root)
     shared/globe-land.js  land mask for the Home globe (from Natural Earth, public domain)
     fonts/                Inter, self-hosted (SIL Open Font License, see Inter-OFL.txt)
   server/                 Node.js API + static server (one dependency: @anthropic-ai/sdk)
-  scripts/check.js        content integrity check
+  scripts/check.js        content integrity check (profile-sample.js: the visitor profiles it tries)
   test/                   node:test suites (no network or API key needed)
   railway.json            Railway build/deploy settings
 ```
 
 ## How the recommendations work
 
-1. The kiosk sends only the three answers, as enum ids, to `POST /api/recommend`. A list of which sessions are live or finished is sent with them. **Name, email and photo never leave the kiosk.**
+1. The kiosk sends only the three answers (persona, experience level and interests, see below), as enum ids, to `POST /api/recommend`. A list of which sessions are live or finished is sent with them. **Name, email and photo never leave the kiosk.**
 2. The server calls Claude (default model `claude-opus-5-5`, effort `low`) with:
    - **A cached system prompt.** It holds the rules, all 37 courses, the tracks, demos and sessions (about 6k tokens), cached with prompt caching.
    - **Structured outputs.** A JSON schema whose course, track, demo and session fields are **enums of the catalogue ids**, so Claude can only choose real items.
@@ -41,6 +41,29 @@ unleash-your-agent/       (the repository root)
 5. Results are cached per profile (6 h by default). Calls are capped per hour (`AI_MAX_CALLS_PER_HOUR`), and the API is skipped for 60 s after three consecutive failures.
 
 The booth chat assistant is rule-based. It answers from `content.js` and the catalogue, so it also works without a connection. The course recommender and Fekra (below) are the only parts that call Claude.
+
+## The AI Journey: personas and interests
+
+**Start Your AI Journey** has five steps: About You, Interests, Generate, Your Journey and Passport. The first two collect the profile.
+
+- **Screen 1, About You** ("Every AI journey is different."):
+  - **Role:** one of nine personas, in a 3 × 3 grid. Government Employee, Technology Professional, Student, Business Leader, Law Enforcement & Security, Data & AI Professional, Business Professional, Educator & Researcher, Other.
+  - **Experience:** one of three levels, Beginner, Intermediate or Advanced, which map to the passport levels Explorer, Practitioner and Innovator.
+  - **Continue** turns on once both are chosen.
+- **Screen 2, Interests** ("Discover what AI can do for you."): 17 interests in two categories. Visitors can choose any number.
+  - **AI Technologies & Capabilities:** Agentic AI, Generative AI, Machine Learning, Data Analytics, Computer Vision, Language & Speech AI, Intelligent Automation, Data Engineering, Emerging Technologies.
+  - **Business Applications & Impact:** Government Services, Cybersecurity, Public Safety & Security, Customer Experience, Responsible AI & Governance, AI Strategy & Innovation, Decision Intelligence, Personal Productivity.
+  - Selected interests also appear as removable chips, and the count shows next to **Generate My Learning Journey**, which turns on once at least one is chosen.
+  - Answers are kept when the visitor goes back and forward, and when they switch language.
+- **Where it is defined:**
+  - `public/data/content.js` holds `roles`, `experience`, `interestGroups` and `interests`; each interest has a `group`.
+  - `content-ar.js` holds the Arabic.
+- **How it drives the journey:**
+  - `rules.interestToTrack` maps each interest to learning tracks, and `rules.roleBoost` and `rules.nextSteps` adapt the track and the practical next steps to each persona.
+  - Courses, demos and sessions list the interests they serve (`interests` / `tags`), so every interest pulls matching courses into the roadmap. Each interest is served by at least three courses.
+  - The AI recommender receives the persona (with its description) and the interests (with their category), and is told to cover several interests across the stages and to adapt to the persona.
+  - The server refuses to start if any role or interest is missing a rule or has no course.
+- **Compatibility:** the ids of the original roles (`gov`, `tech`, `student`, `leader`, `other`) and interests (`agentic`, `genai`, `gov`, `cyber`, `cx`, `data`, `automation`, `future`) are unchanged, so earlier links and saved data keep working. The passport QR code does not contain the role or interests.
 
 ## English and Arabic
 

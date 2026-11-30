@@ -19,6 +19,20 @@ function validateContent(content, catalog) {
   const trackIds = ids(content.tracks), interestIds = ids(content.interests), roleIds = ids(content.roles);
   const demoIds = ids(content.demos), sessionIds = ids(content.sessions);
   ['tracks', 'interests', 'roles', 'demos', 'sessions', 'news'].forEach(k => dupes(content[k], 'id', k.slice(0, -1)));
+  /* every persona and interest must drive the journey engine, not only appear on screen */
+  const groupIds = ids(content.interestGroups || []);
+  content.interests.forEach(i => {
+    if (!groupIds.has(i.group)) err(`Interest ${i.id}: unknown group ${i.group}`);
+    const map = (content.rules.interestToTrack || {})[i.id];
+    if (!map || !Object.keys(map).length) err(`Interest ${i.id}: no rules.interestToTrack entry`);
+    else Object.keys(map).forEach(t => trackIds.has(t) || err(`rules.interestToTrack.${i.id}: unknown track ${t}`));
+    if (!catalog.courses.some(c => (c.interests || []).includes(i.id))) err(`Interest ${i.id}: no course serves it`);
+  });
+  content.roles.forEach(r => {
+    if (!(content.rules.roleBoost || {})[r.id]) err(`Role ${r.id}: no rules.roleBoost entry`);
+    else Object.keys(content.rules.roleBoost[r.id]).forEach(t => trackIds.has(t) || err(`rules.roleBoost.${r.id}: unknown track ${t}`));
+    if (!(content.rules.nextSteps || {})[r.id]) err(`Role ${r.id}: no rules.nextSteps entry`);
+  });
 
   content.tracks.forEach(t => {
     STAGES.forEach(s => { if (!Array.isArray(t.path[s]) || t.path[s].length !== 3) err(`Track ${t.id}: path.${s} needs 3 topics (one per level)`); });

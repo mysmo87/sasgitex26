@@ -22,8 +22,8 @@ function buildSystemPrompt(content, catalog, contentAr) {
   const compact = {
     learningTracks: content.tracks.map(t => ({ id: t.id, title: t.title, titleArabic: ar('tracks', t.id), audienceLevel: t.level, description: t.desc, stageTopics: t.path })),
     levels: content.experience.map(e => ({ id: e.id, label: e.label, passportLevel: content.levels[e.level], passportLevelArabic: contentAr ? contentAr.levels[e.level] : undefined })),
-    interests: content.interests.map(i => ({ id: i.id, label: i.label })),
-    roles: content.roles.map(r => ({ id: r.id, label: r.label })),
+    interests: content.interests.map(i => ({ id: i.id, label: i.label, category: ((content.interestGroups || []).find(g => g.id === i.group) || {}).label, description: i.desc })),
+    roles: content.roles.map(r => ({ id: r.id, label: r.label, description: r.desc })),
     courses: catalog.courses.map(c => ({ id: c.id, title: c.title, provider: c.provider, category: c.category, level: c.level, format: c.format, approxHours: c.hours, tracks: c.tracks, interests: c.interests, stages: c.stages, summary: c.summary })),
     boothDemos: content.demos.filter(d => d.id !== 'radar').map(d => ({ id: d.id, title: d.title, titleArabic: ar('demos', d.id), zone: d.zone, tracks: d.tracks, tags: d.tags, overview: d.overview })),
     boothSessions: content.sessions.map(s => ({ id: s.id, title: s.title, titleArabic: ar('sessions', s.id), type: s.type, track: s.track, tags: s.tags, description: s.desc }))
@@ -34,6 +34,8 @@ function buildSystemPrompt(content, catalog, contentAr) {
     '',
     'How to choose:',
     '- primaryTrack is the learning track that best fits the visitor\'s interests and role. secondaryTrack is the next-best, different track; treat it as a stretch.',
+    '- Reflect the visitor\'s interests across the journey, not only in one stage: when they chose several, cover as many of them as the courses allow (prefer courses whose interests overlap theirs), and name the interests a stage serves in its why. Interests are grouped into AI technologies and capabilities, and business applications and impact; a good journey connects the two.',
+    '- Adapt to the role (persona): pick examples, next steps and the balance between technical depth and business impact that suit it. For example: law enforcement and security professionals care about investigations, evidence, privacy and oversight; data and AI professionals about models, data and deployment; business leaders and business professionals about value, productivity and adoption; educators and researchers about teaching material and research; government employees about public services; students about foundations and portfolio projects.',
     '- For each stage, pick one or two courses (courseIds). Match the visitor\'s level: beginners get beginner courses, with at most an intermediate course as a stretch in practice or innovate; intermediate visitors get intermediate courses, with beginner refreshers only in discover and advanced courses only in innovate; advanced visitors get advanced and intermediate courses. Never choose a course two levels away from the visitor. Prefer courses whose stages include the current stage, whose tracks include the primary track and whose interests overlap the visitor\'s. Do not repeat a course across stages, and vary providers when the fit is equally good.',
     '- Choose courses for fit (the visitor\'s level, interests, role, track and stage), never for the provider. Keep the journey vendor-neutral: draw on several providers, use at most two courses from any one provider, and prefer two different providers within a stage when both fit well.',
     '- experienceId: for discover and practice suggest a booth demo; for learn and innovate suggest a booth session. Choose sessions that are live or upcoming according to the visitor message, never completed ones, and do not repeat a demo or session.',
@@ -78,9 +80,9 @@ function buildSchema(content, catalog) {
 function buildUserMessage(profile, sessions, content, lang = 'en') {
   const label = (list, id) => (list.find(x => x.id === id) || {}).label || id;
   const visitor = {
-    role: { id: profile.role, label: label(content.roles, profile.role) },
+    role: { id: profile.role, label: label(content.roles, profile.role), description: (content.roles.find(x => x.id === profile.role) || {}).desc },
     experience: { id: profile.experience, label: label(content.experience, profile.experience) },
-    interests: profile.interests.map(id => ({ id, label: label(content.interests, id) }))
+    interests: profile.interests.map(id => ({ id, label: label(content.interests, id), category: ((content.interestGroups || []).find(g => g.id === (content.interests.find(x => x.id === id) || {}).group) || {}).label }))
   };
   if (profile.focusTrack) visitor.startedFromTrack = profile.focusTrack;
   const sessionStatus = {};

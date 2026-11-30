@@ -104,6 +104,9 @@ const ICONS = {
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
   lab: '<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/>',
   file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h4"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  scale: '<path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 3v3M21 12h-3"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.8 5"/>'
 };
 const ic = (name, cls = '') => `<svg class="ic ic-${name} ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.spark}</svg>`;
@@ -913,8 +916,8 @@ function openQRDest() {
 const norm = s => ' ' + String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9&'\s-]/g, ' ').replace(/-/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
 const kw = (t, list) => list.some(k => t.includes(' ' + k + ' '));
 const P = text => ['p', text], UL = items => ['ul', items], NOTE = text => ['note', text];
-const ROLE_WORDS = { gov: ['government employee', 'public sector', 'civil servant', 'government officer', 'work in government', 'work for the government'], tech: ['technology professional', 'developer', 'engineer', 'software', 'it professional', 'data scientist', 'architect', 'programmer'], student: ['student', 'studying', 'university', 'graduate'], leader: ['business leader', 'manager', 'executive', 'ceo', 'founder', 'director', 'leader'] };
-const ROLE_RECO = { gov: ['gov', 'agentic'], tech: ['agentic', 'cyber'], student: ['agentic', 'emerging'], leader: ['gov', 'emerging'], other: ['agentic', 'cx'] };
+const ROLE_WORDS = { gov: ['government employee', 'public sector', 'civil servant', 'government officer', 'work in government', 'work for the government'], security: ['law enforcement', 'police', 'police officer', 'policing', 'investigator', 'detective', 'security officer', 'public safety'], dataai: ['data scientist', 'data analyst', 'data engineer', 'ai engineer', 'machine learning engineer', 'ml engineer', 'data professional', 'ai professional'], educator: ['educator', 'teacher', 'lecturer', 'professor', 'researcher', 'academic', 'instructor'], student: ['student', 'studying', 'university', 'graduate'], business: ['business professional', 'hr', 'human resources', 'finance', 'accountant', 'marketing', 'marketer', 'operations', 'sales'], tech: ['technology professional', 'developer', 'engineer', 'software', 'it professional', 'architect', 'programmer'], leader: ['business leader', 'manager', 'executive', 'ceo', 'founder', 'director', 'leader'] };
+const ROLE_RECO = { gov: ['gov', 'agentic'], tech: ['agentic', 'cyber'], student: ['agentic', 'emerging'], leader: ['gov', 'emerging'], security: ['cyber', 'gov'], dataai: ['data', 'agentic'], business: ['cx', 'data'], educator: ['emerging', 'agentic'], other: ['agentic', 'cx'] };
 const TOPIC_TRACK = [[['agent', 'agents', 'agentic'], 'agentic'], [['security', 'cyber', 'cybersecurity', 'deepfake', 'deepfakes'], 'cyber'], [['customer', 'customers', 'experience', 'cx'], 'cx'], [['data', 'analytics', 'forecasting'], 'data'], [['government', 'public', 'services'], 'gov'], [['future', 'emerging', 'quantum', 'innovation'], 'emerging']];
 const detectRole = t => Object.keys(ROLE_WORDS).find(r => kw(t, ROLE_WORDS[r]));
 
@@ -1041,7 +1044,7 @@ const AR_BRIDGE = [
   [/رحلتي|رحله التعلم|خارطه الطريق|تخصيص|مخصصه|يخصص/, 'my journey personalise'],
   [/دوره|دورات|شهاده|شهادات/, 'courses'], [/مبتدئ|المبتدئين|البدايه/, 'beginner'], [/متوسط/, 'intermediate'], [/متقدم|خبير/, 'advanced'],
   [/موظف حكومي|القطاع العام|اعمل في الحكومه|موظفه حكوميه/, 'government employee'], [/مطور|مبرمج|مهندس|متخصص في التقنيه|تقنيه المعلومات/, 'developer'],
-  [/طالب|طالبه|ادرس|جامعه/, 'student'], [/مدير|قائد|رئيس تنفيذي|مؤسس/, 'manager'],
+  [/طالب|طالبه|ادرس|جامعه/, 'student'], [/شرطه|شرطي|انفاذ القانون|محقق|ضابط امن/, 'police'], [/عالم بيانات|محلل بيانات|مهندس بيانات|علم البيانات/, 'data scientist'], [/معلم|مدرس|استاذ|باحث|محاضر/, 'teacher'], [/موارد بشريه|تسويق|محاسب|مبيعات/, 'business professional'], [/مدير|قائد|رئيس تنفيذي|مؤسس/, 'manager'],
   [/ابدا|انصح|تنصح|توصي|اقترح|ماذا اتعلم|المناسب لي|يناسبني|اي مسار/, 'which track right for me recommend start'],
   [/الخصوصيه|بياناتي|تخزين|تحفظ|تحتفظ|محفوظه/, 'privacy my data stored'],
   [/ورشه|ورش/, 'workshop'], [/كلمه رئيسيه|الكلمه الافتتاحيه/, 'keynote'], [/جلسه حواريه|نقاش/, 'panel'],
@@ -1222,19 +1225,64 @@ function openWizard(opts = {}) {
 }
 function closeWizard() { stopCamera(); state.wizard.open = false; state.wizard.token++; $('#wizard').classList.remove('open'); updateGlobe(); if (state.view === 'journey') renderJourney(); }
 function wizGo(step) { stopCamera(); state.wizard.step = step; renderWizard(); $('#wizBody').scrollTop = 0; }
+/* screens 1 and 2: selectable cards (one role, one experience level, any number of interests) */
+function wqCard(action, id, icon, label, desc, on, cls = '') {
+  return `<button class="wq-card${cls}${on ? ' sel' : ''}" data-action="${action}" data-id="${id}" aria-pressed="${on}"><span class="wq-ic">${ic(icon)}</span><span class="wq-txt"><b>${esc(label)}</b><small>${esc(desc)}</small></span><span class="wq-check" aria-hidden="true">${ic('check')}</span></button>`;
+}
+function wqSec(n, title, note) {
+  return `<div class="wq-sec"><span class="n">${n}</span><h3>${title}</h3>${note ? `<span class="wq-note">${note}</span>` : ''}</div>`;
+}
+function wizAboutHTML(w) {
+  return `<div class="wq-screen about"><div class="wq-head"><div class="q-title">${tr('Every AI journey is different.')}</div><p class="q-sub">${tr('Tell us about yourself so we can personalize your AI learning journey.')}</p></div>
+    ${wqSec('01', tr('What best describes your role?'), tr('Choose one'))}
+    <div class="wq-grid roles" role="group" aria-label="${esc(tr('What best describes your role?'))}">${DATA.roles.map(r => wqCard('wiz-role', r.id, r.icon, r.label, r.desc, w.role === r.id)).join('')}</div>
+    ${wqSec('02', tr('What is your experience with AI?'), tr('Choose one'))}
+    <div class="wq-grid exp" role="group" aria-label="${esc(tr('What is your experience with AI?'))}">${DATA.experience.map(e => wqCard('wiz-exp', e.id, e.icon, e.label, e.desc, w.experience === e.id, ' lvl' + e.level)).join('')}</div></div>`;
+}
+function wizInterestsHTML(w) {
+  return `<div class="wq-screen ints"><div class="wq-head"><div class="q-title">${tr('Discover what AI can do for you.')}</div><p class="q-sub">${tr('Choose the technologies and applications you would like to explore.')}</p></div>
+    ${DATA.interestGroups.map((g, k) => `${wqSec(String(k + 1).padStart(2, '0'), esc(g.label), k ? '' : tr('Select all that apply'))}
+      <div class="wq-grid ints" role="group" aria-label="${esc(g.label)}">${DATA.interests.filter(i => i.group === g.id).map(i => wqCard('wiz-interest', i.id, i.icon, i.label, i.desc, w.interests.includes(i.id), ' sm')).join('')}</div>`).join('')}
+    <div class="wq-summary" id="wqSummary">${wqChips(w)}</div></div>`;
+}
+function wqChips(w) {
+  if (!w.interests.length) return `<span class="wq-sum-label">${tr('Your selection')}</span><span class="wq-sum-empty">${tr('Select at least one interest')}</span>`;
+  const chips = w.interests.map(id => byId(DATA.interests, id)).filter(Boolean)
+    .map(i => `<button class="wq-chip" data-action="wiz-interest" data-id="${i.id}" aria-label="${esc(tr('Remove {x}', { x: i.label }))}">${ic(i.icon)}<span>${esc(i.label)}</span>${ic('close', 'x')}</button>`).join('');
+  return `<span class="wq-sum-label">${tr('Your selection')}</span>${chips}<button class="wq-clear" data-action="wiz-clear-interests">${tr('Clear all')}</button>`;
+}
+function wizFootSelect(w) {
+  const foot = $('#wizFoot');
+  if (w.step === 1) {
+    const ready = !!(w.role && w.experience);
+    foot.innerHTML = `<button class="btn btn-ghost" data-action="wiz-close">${tr('Cancel')}</button><span class="spacer"></span><span class="hint">${ready ? tr('Great — next, your interests') : tr('Select one option in each group')}</span><button class="btn btn-primary" data-action="wiz-next" ${ready ? '' : 'disabled'}>${tr('Continue')} ${ic('arrow')}</button>`;
+  } else {
+    const n = w.interests.length;
+    foot.innerHTML = `<button class="btn btn-ghost" data-action="wiz-back">${ic('chevL')} ${tr('Back')}</button><span class="spacer"></span><span class="wq-count${n ? ' on' : ''}" aria-live="polite"><b>${n}</b> ${n === 1 ? tr('interest selected') : tr('interests selected')}</span><button class="btn btn-gold" data-action="wiz-generate" ${n ? '' : 'disabled'}>${ic('spark')} ${tr('Generate My Learning Journey')}</button>`;
+  }
+}
+/* a tap updates the cards in place (so the selection animates) instead of rebuilding the screen */
+function wizRefreshSelection() {
+  const w = state.wizard, body = $('#wizBody');
+  if (w.step !== 1 && w.step !== 2) return renderWizard();
+  body.querySelectorAll('.wq-card').forEach(b => {
+    const id = b.dataset.id, a = b.dataset.action;
+    const on = a === 'wiz-role' ? w.role === id : a === 'wiz-exp' ? w.experience === id : w.interests.includes(id);
+    b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on));
+  });
+  const sum = $('#wqSummary'); if (sum) sum.innerHTML = wqChips(w);
+  wizFootSelect(w);
+}
 function renderWizard() {
   const w = state.wizard, cur = Math.min(w.step, 5);
   $('#wizStepper').innerHTML = WIZ_STEPS.map((l, i) => `${i ? '<span class="stp-line"></span>' : ''}<div class="stp ${i + 1 === cur ? 'on' : i + 1 < cur ? 'ok' : ''}"><i>${i + 1 < cur ? '✓' : i + 1}</i><span>${tr(l)}</span></div>`).join('');
   const body = $('#wizBody'), foot = $('#wizFoot');
-  if (w.step === 1) {
-    body.innerHTML = `<div class="q-title">${tr('Tell us about yourself')}</div><p class="q-sub">${tr('Two quick questions so we can tailor your journey. Nothing is stored.')}</p>
-      <div class="stage-sec">${tr('What best describes your role?')}</div><div class="opt-grid c5">${DATA.roles.map(r => `<button class="opt${w.role === r.id ? ' sel' : ''}" data-action="wiz-role" data-id="${r.id}" aria-pressed="${w.role === r.id}">${ic(r.icon)}<b>${esc(r.label)}</b><span>${esc(r.desc)}</span></button>`).join('')}</div>
-      <div class="stage-sec">${tr('What is your experience with AI?')}</div><div class="opt-grid c3">${DATA.experience.map(e => `<button class="opt${w.experience === e.id ? ' sel' : ''}" data-action="wiz-exp" data-id="${e.id}" aria-pressed="${w.experience === e.id}">${ic(e.icon)}<b>${esc(e.label)}</b><span>${esc(e.desc)}</span></button>`).join('')}</div>`;
-    foot.innerHTML = `<button class="btn btn-ghost" data-action="wiz-close">${tr('Cancel')}</button><span class="spacer"></span><span class="hint">${w.role && w.experience ? tr('Great — next, your interests') : tr('Select one option in each group')}</span><button class="btn btn-primary" data-action="wiz-next" ${w.role && w.experience ? '' : 'disabled'}>${tr('Continue')} ${ic('arrow')}</button>`;
-  } else if (w.step === 2) {
-    body.innerHTML = `<div class="q-title">${tr('Choose your interests')}</div><p class="q-sub">${tr('Select as many as you like — your roadmap adapts to every choice.')}</p>
-      <div class="opt-grid c4">${DATA.interests.map(i => { const on = w.interests.includes(i.id); return `<button class="opt${on ? ' sel' : ''}" data-action="wiz-interest" data-id="${i.id}" aria-pressed="${on}">${ic(i.icon)}<b>${esc(i.label)}</b><span>${esc(i.desc)}</span></button>`; }).join('')}</div>`;
-    foot.innerHTML = `<button class="btn btn-ghost" data-action="wiz-back">${ic('chevL')} ${tr('Back')}</button><span class="spacer"></span><span class="hint">${w.interests.length ? tr('{n} selected', { n: w.interests.length }) : tr('Select at least one interest')}</span><button class="btn btn-gold" data-action="wiz-generate" ${w.interests.length ? '' : 'disabled'}>${ic('spark')} ${tr('Generate My Learning Journey')}</button>`;
+  if (w.step === 1 || w.step === 2) {
+    const fresh = body.dataset.step !== String(w.step) || body.dataset.lang !== I18N.lang; // animate only when the screen changes
+    body.innerHTML = w.step === 1 ? wizAboutHTML(w) : wizInterestsHTML(w);
+    body.dataset.step = w.step; body.dataset.lang = I18N.lang;
+    if (fresh) { body.classList.remove('wq-anim'); void body.offsetWidth; body.classList.add('wq-anim'); }
+    wizFootSelect(w);
   } else if (w.step === 3) {
     const lines = [tr('Understanding your interests…'), tr('Identifying relevant AI opportunities…'), tr('Building your personalized learning journey…')];
     body.innerHTML = `<div class="processing"><div class="proc-radar" aria-hidden="true"></div><div class="proc-lines" role="status">${lines.map((l, i) => `<div class="proc-line" id="pl${i}"><span class="st"></span>${l}</div>`).join('')}</div></div>`;
@@ -1989,9 +2037,10 @@ const ACTIONS = {
   'zone-filter': d => { state.zoneFilter = state.zoneFilter === d.zone ? null : d.zone; renderSessionList(); },
   'mark-attended': d => { state.attended = state.attended === d.id ? null : d.id; if (state.attended) sendEvent('session_attended', { session: d.id }); if (state.passport && state.passport.saved) syncSavedPassport(); toast(state.attended ? tr('Session added to your Agentic AI Passport.') : tr('Session removed from your passport.')); openSession(d.id); if (state.view === 'sessions') renderSessionList(); if (state.view === 'journey') renderJourney(); },
   'wiz-close': () => closeWizard(),
-  'wiz-role': d => { state.wizard.role = d.id; renderWizard(); },
-  'wiz-exp': d => { state.wizard.experience = d.id; renderWizard(); },
-  'wiz-interest': d => { const a = state.wizard.interests, i = a.indexOf(d.id); if (i >= 0) a.splice(i, 1); else a.push(d.id); renderWizard(); },
+  'wiz-role': d => { state.wizard.role = d.id; wizRefreshSelection(); },
+  'wiz-exp': d => { state.wizard.experience = d.id; wizRefreshSelection(); },
+  'wiz-interest': d => { const a = state.wizard.interests, i = a.indexOf(d.id); if (i >= 0) a.splice(i, 1); else a.push(d.id); wizRefreshSelection(); },
+  'wiz-clear-interests': () => { state.wizard.interests.length = 0; wizRefreshSelection(); },
   'wiz-next': () => { if (state.wizard.role && state.wizard.experience) wizGo(2); },
   'wiz-back': () => wizGo(1),
   'wiz-generate': () => { if (state.wizard.interests.length) wizGo(3); },

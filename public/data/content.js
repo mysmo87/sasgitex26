@@ -28,27 +28,46 @@
   ]},
 
   roles: [
-    { id: 'gov', label: 'Government Employee', icon: 'gov', desc: 'Public-sector staff and service teams' },
-    { id: 'tech', label: 'Technology Professional', icon: 'code', desc: 'Engineers, architects, data & IT' },
-    { id: 'student', label: 'Student', icon: 'tracks', desc: 'University and school learners' },
-    { id: 'leader', label: 'Business Leader', icon: 'briefcase', desc: 'Executives, managers, founders' },
-    { id: 'other', label: 'Other', icon: 'user', desc: 'Curious about the AI future' }
+    { id: 'gov', label: 'Government Employee', icon: 'gov', desc: 'Public services & administration' },
+    { id: 'tech', label: 'Technology Professional', icon: 'code', desc: 'IT, engineering & development' },
+    { id: 'student', label: 'Student', icon: 'tracks', desc: 'School & university learners' },
+    { id: 'leader', label: 'Business Leader', icon: 'briefcase', desc: 'Executives & decision-makers' },
+    { id: 'security', label: 'Law Enforcement & Security', icon: 'shield', desc: 'Policing, investigation & safety' },
+    { id: 'dataai', label: 'Data & AI Professional', icon: 'analytics', desc: 'Analytics & data science' },
+    { id: 'business', label: 'Business Professional', icon: 'users', desc: 'HR, finance, marketing & operations' },
+    { id: 'educator', label: 'Educator & Researcher', icon: 'book', desc: 'Education & research' },
+    { id: 'other', label: 'Other', icon: 'user', desc: 'Exploring the future of AI' }
   ],
   experience: [
-    { id: 'beginner', label: 'Beginner', icon: 'spark', desc: 'New to AI — I want the essentials', level: 0 },
-    { id: 'intermediate', label: 'Intermediate', icon: 'layers', desc: 'I use AI tools and know the basics', level: 1 },
-    { id: 'advanced', label: 'Advanced', icon: 'rocket', desc: 'I build, lead or govern AI work', level: 2 }
+    { id: 'beginner', label: 'Beginner', icon: 'spark', desc: 'I want to understand AI', level: 0 },
+    { id: 'intermediate', label: 'Intermediate', icon: 'layers', desc: 'I already use AI tools', level: 1 },
+    { id: 'advanced', label: 'Advanced', icon: 'rocket', desc: 'I build, implement or lead AI solutions', level: 2 }
   ],
   levels: ['Explorer', 'Practitioner', 'Innovator'],
+  /* interest categories (the wizard shows one section per category) */
+  interestGroups: [
+    { id: 'tech', label: 'AI Technologies & Capabilities' },
+    { id: 'business', label: 'Business Applications & Impact' }
+  ],
+  /* ids of the original eight interests are kept so earlier links and saved data stay valid */
   interests: [
-    { id: 'agentic', label: 'Agentic AI', icon: 'agent', desc: 'Agents that plan and act' },
-    { id: 'genai', label: 'Generative AI', icon: 'spark', desc: 'Text, image and code generation' },
-    { id: 'gov', label: 'Government Services', icon: 'gov', desc: 'Proactive public services' },
-    { id: 'cyber', label: 'Cybersecurity', icon: 'shield', desc: 'Secure, trusted AI' },
-    { id: 'cx', label: 'Customer Experience', icon: 'cx', desc: 'Human-centred journeys' },
-    { id: 'data', label: 'Data Analytics', icon: 'data', desc: 'Insight and forecasting' },
-    { id: 'automation', label: 'AI Automation', icon: 'automation', desc: 'Workflows that run themselves' },
-    { id: 'future', label: 'Future Technologies', icon: 'rocket', desc: 'Quantum, twins, robotics' }
+    { id: 'agentic', group: 'tech', label: 'Agentic AI', icon: 'agent', desc: 'Intelligent agents & orchestration' },
+    { id: 'genai', group: 'tech', label: 'Generative AI', icon: 'spark', desc: 'Text, images, audio & code' },
+    { id: 'ml', group: 'tech', label: 'Machine Learning', icon: 'layers', desc: 'Prediction & pattern recognition' },
+    { id: 'data', group: 'tech', label: 'Data Analytics', icon: 'data', desc: 'Insights & forecasting' },
+    { id: 'vision', group: 'tech', label: 'Computer Vision', icon: 'eye', desc: 'Image & video intelligence' },
+    { id: 'language', group: 'tech', label: 'Language & Speech AI', icon: 'chat', desc: 'Text, voice & understanding' },
+    { id: 'automation', group: 'tech', label: 'Intelligent Automation', icon: 'automation', desc: 'AI-powered workflows' },
+    { id: 'dataeng', group: 'tech', label: 'Data Engineering', icon: 'stack', desc: 'Data foundations & integration' },
+    { id: 'future', group: 'tech', label: 'Emerging Technologies', icon: 'rocket', desc: 'Robotics, quantum & digital twins' },
+    { id: 'gov', group: 'business', label: 'Government Services', icon: 'gov', desc: 'Proactive public services' },
+    { id: 'cyber', group: 'business', label: 'Cybersecurity', icon: 'shield', desc: 'Secure systems & AI' },
+    { id: 'safety', group: 'business', label: 'Public Safety & Security', icon: 'radar', desc: 'Policing & investigations' },
+    { id: 'cx', group: 'business', label: 'Customer Experience', icon: 'cx', desc: 'Human-centered journeys' },
+    { id: 'responsible', group: 'business', label: 'Responsible AI & Governance', icon: 'scale', desc: 'Ethics, trust & regulation' },
+    { id: 'strategy', group: 'business', label: 'AI Strategy & Innovation', icon: 'bulb', desc: 'Organizational transformation' },
+    { id: 'decision', group: 'business', label: 'Decision Intelligence', icon: 'target', desc: 'Better business decisions' },
+    { id: 'productivity', group: 'business', label: 'Personal Productivity', icon: 'clock', desc: 'Working smarter with AI' }
   ],
 
   tracks: [
@@ -56,7 +75,7 @@
       desc: 'Understand how AI agents perceive, plan, use tools and act — and where they fit in public services.',
       modules: ['What makes AI “agentic”', 'Planning, memory and tool use', 'Human-in-the-loop design', 'Your first agent workflow'],
       outcomes: ['Explain the difference between chatbots and agents', 'Map a process where an agent could assist', 'Identify where human oversight is essential'],
-      interests: ['agentic', 'genai', 'automation'],
+      interests: ['agentic', 'genai', 'automation', 'productivity'],
       path: {
         discover: ['How AI agents differ from chatbots', 'Agent architectures in the real world', 'The multi-agent systems landscape'],
         learn: ['Prompts, tools and memory basics', 'Designing agent workflows with guardrails', 'Orchestration, evaluation and agent ops'],
@@ -66,7 +85,7 @@
       desc: 'Explore how AI can make public services proactive, personalised and paperless — responsibly.',
       modules: ['Proactive & life-event services', 'AI in residency and travel journeys (illustrative)', 'Policy, ethics and accountability', 'Measuring public value', 'Scaling from pilot to platform'],
       outcomes: ['Describe what an AI-enabled public service looks like', 'Apply responsible-AI principles to a service', 'Build a simple value case for an AI pilot'],
-      interests: ['gov', 'cx', 'automation'],
+      interests: ['gov', 'cx', 'automation', 'strategy'],
       path: {
         discover: ['What AI-enabled public services look like', 'Service-design patterns for AI', 'Global benchmarks in AI-native government'],
         learn: ['Responsible AI principles for the public sector', 'Redesigning a service journey with AI', 'AI governance, risk and procurement'],
@@ -76,7 +95,7 @@
       desc: 'Learn how AI changes the threat landscape — and how to secure agents, models and data.',
       modules: ['AI-enabled threats & deepfakes', 'Securing LLMs and agents', 'Identity, access and zero trust', 'AI for security operations'],
       outcomes: ['Recognise AI-enabled social engineering', 'Explain prompt injection and how to mitigate it', 'Draft a secure-by-design checklist'],
-      interests: ['cyber', 'agentic', 'data'],
+      interests: ['cyber', 'agentic', 'data', 'safety', 'responsible'],
       path: {
         discover: ['How attackers use AI today', 'Threats unique to AI agents', 'Adversarial ML and model supply chains'],
         learn: ['Recognising deepfakes and AI phishing', 'Prompt injection and agent guardrails', 'Red-teaming and secure-by-design AI'],
@@ -86,7 +105,7 @@
       desc: 'Design AI-assisted journeys that feel human — multilingual, accessible and always on.',
       modules: ['Conversational experience design', 'Multilingual & accessible AI', 'Sentiment and feedback intelligence', 'Measuring happiness & effort'],
       outcomes: ['Write a helpful AI conversation flow', 'Design graceful hand-off to people', 'Measure customer effort and satisfaction'],
-      interests: ['cx', 'genai', 'gov'],
+      interests: ['cx', 'genai', 'gov', 'language'],
       path: {
         discover: ['Where AI improves customer happiness', 'Conversation design fundamentals', 'Emotion-aware, omnichannel experiences'],
         learn: ['Writing helpful AI conversations', 'Designing escalation to human agents', 'Personalisation without compromising privacy'],
@@ -96,7 +115,7 @@
       desc: 'Turn data into decisions with analytics, forecasting and trustworthy AI insights.',
       modules: ['Data foundations & quality', 'Dashboards that drive action', 'Forecasting & simulation', 'Data governance and privacy', 'Explaining AI insights'],
       outcomes: ['Read KPIs and dashboards critically', 'Understand how forecasts are built', 'Apply privacy and governance basics'],
-      interests: ['data', 'automation', 'gov'],
+      interests: ['data', 'automation', 'gov', 'ml', 'decision', 'dataeng'],
       path: {
         discover: ['How data powers AI decisions', 'From descriptive to predictive analytics', 'Real-time and federated analytics'],
         learn: ['Reading dashboards and KPIs with confidence', 'Forecasting demand with machine learning', 'Data governance, privacy and explainability'],
@@ -106,7 +125,7 @@
       desc: 'Scan the horizon: quantum, spatial computing, robotics and digital twins for government.',
       modules: ['Horizon-scanning methods', 'Digital twins & smart cities', 'Robotics, IoT & edge AI', 'Quantum-ready thinking'],
       outcomes: ['Build a personal technology radar', 'Assess an emerging technology’s readiness', 'Frame an innovation challenge'],
-      interests: ['future', 'genai', 'agentic'],
+      interests: ['future', 'genai', 'agentic', 'vision', 'strategy'],
       path: {
         discover: ['The technologies shaping 2030', 'Digital twins and smart-city platforms', 'Convergence: AI, quantum and robotics'],
         learn: ['Foresight and trend-radar basics', 'Evaluating emerging-tech readiness', 'Scenario planning for disruptive tech'],
@@ -121,7 +140,7 @@
       challenge: 'Staff and customers navigate thousands of pages of regulations and service guides. Answers can vary between channels and take time to find.',
       how: ['A retrieval agent searches approved knowledge sources only', 'A reasoning agent drafts an answer and attaches citations', 'A policy agent checks accuracy, tone and permissions', 'Uncertain or sensitive cases are routed to a human expert'],
       benefits: ['Faster, more consistent answers', 'Traceable sources for every response', 'Less time spent searching documents', 'Knowledge stays current as policies change'],
-      tracks: ['agentic', 'gov'], tags: ['agentic', 'genai', 'gov', 'automation'],
+      tracks: ['agentic', 'gov'], tags: ['agentic', 'genai', 'gov', 'automation', 'language', 'productivity'],
       questions: ['How does the knowledge assistant avoid wrong answers?', 'What is Agentic AI?', 'Which learning track covers AI agents?'] },
     { id: 'border', title: 'Intelligent Border Experience', icon: 'passport', zone: 'b', status: 'Concept experience', colors: ['#0f8a8a', '#46d2ff'],
       keywords: ['border', 'travel', 'airport', 'smart gate', 'smart gates', 'biometric', 'identity'],
@@ -129,7 +148,7 @@
       challenge: 'Growing passenger volumes require secure, thorough processing that still feels fast and welcoming for every traveller.',
       how: ['Travellers verify identity digitally with consent', 'Biometric matching at smart gates (concept)', 'Risk analytics flag exceptions for officers', 'Officers stay in control of every decision'],
       benefits: ['Shorter queues and waiting times', 'Officers focus on genuine exceptions', 'Consistent, auditable processing', 'A more welcoming traveller experience'],
-      tracks: ['gov', 'cyber', 'data'], tags: ['gov', 'cyber', 'data', 'future'],
+      tracks: ['gov', 'cyber', 'data'], tags: ['gov', 'cyber', 'data', 'future', 'vision', 'safety'],
       questions: ['How is privacy protected in the border experience?', 'What sessions cover AI identity?', 'What is the Cybersecurity in the AI Era track?'] },
     { id: 'automation', title: 'AI-Powered Service Automation', icon: 'automation', zone: 'a', status: 'Interactive demo', colors: ['#5b3dff', '#2e8bff'],
       keywords: ['service automation', 'automation', 'documents', 'application', 'applications', 'workflow'],
@@ -153,7 +172,7 @@
       challenge: 'Good ideas often stall somewhere between inspiration and a testable prototype.',
       how: ['Pick a challenge card and a target user', 'Combine AI capability cards into a concept', 'Simulate the concept in a guided agent walkthrough', 'Leave with a one-page concept canvas'],
       benefits: ['Ideas tested in minutes, not months', 'A shared language for business and tech', 'Human-centred AI concepts', 'A pipeline of innovation ideas'],
-      tracks: ['emerging', 'agentic', 'cx'], tags: ['future', 'genai', 'agentic', 'cx'],
+      tracks: ['emerging', 'agentic', 'cx'], tags: ['future', 'genai', 'agentic', 'cx', 'strategy'],
       questions: ['Can I build my own AI agent at the booth?', 'What is the Emerging Technology & Innovation track?', 'When is the next workshop?'] },
     { id: 'analytics', title: 'Smart Government Analytics', icon: 'analytics', zone: 'c', status: 'Illustrative dashboard', colors: ['#0b8f6a', '#46d2ff'],
       keywords: ['analytics', 'dashboard', 'forecast', 'forecasting', 'simulation', 'demand'],
@@ -161,7 +180,7 @@
       challenge: 'Seasonal peaks and major events make it hard to plan staff and resources ahead of time.',
       how: ['Historical and real-time signals are combined (synthetic in this demo)', 'Forecast models predict demand by channel', 'What-if simulation tests staffing scenarios', 'Explainable insights show why a forecast changed'],
       benefits: ['Proactive capacity planning', 'Data-driven decisions', 'Transparent, explainable forecasts', 'Better service levels at peak times'],
-      tracks: ['data', 'gov'], tags: ['data', 'gov', 'automation'],
+      tracks: ['data', 'gov'], tags: ['data', 'gov', 'automation', 'decision', 'ml', 'dataeng'],
       questions: ['How does AI forecasting work?', 'What is the Data & Analytics for Impact track?', 'Which session covers data and analytics?'] }
   ],
 
@@ -169,35 +188,35 @@
      in SCHEDULE_MODE=relative (demo) times are generated around "now" so a session is always live. */
   sessions: [
     { id: 's-keynote', time: '10:00', title: 'Opening Keynote: The Agentic Government Vision', type: 'Keynote', zone: 'main', host: 'SAS Leadership Team', mins: 45,
-      keywords: ['keynote', 'opening', 'vision'], tags: ['gov', 'agentic', 'future'], track: 'gov', demo: 'radar',
+      keywords: ['keynote', 'opening', 'vision'], tags: ['gov', 'agentic', 'future', 'strategy'], track: 'gov', demo: 'radar',
       desc: 'An opening look at how agentic AI could shape the next generation of residency and travel services — proactive, personalised and trusted.',
       agenda: ['Why “agentic” matters for public services', 'Principles: human oversight, privacy, transparency', 'What visitors can explore at the booth today'] },
     { id: 's-public', time: '11:00', title: 'Agentic AI for Public Services', type: 'Talk', zone: 'main', host: 'AI Innovation Team', mins: 45,
-      keywords: ['public services', 'agentic ai for public'], tags: ['agentic', 'gov', 'automation'], track: 'agentic', demo: 'knowledge',
+      keywords: ['public services', 'agentic ai for public'], tags: ['agentic', 'gov', 'automation', 'decision'], track: 'agentic', demo: 'knowledge',
       desc: 'How teams of AI agents can assist with research, pre-checks and follow-ups — and where people must stay in the loop.',
       agenda: ['From chatbots to agents: what changes', 'Illustrative walkthrough: a knowledge assistant', 'Guardrails, evaluation and accountability'] },
     { id: 's-identity', time: '12:00', title: 'AI Identity & Border Experience', type: 'Showcase', zone: 'b', host: 'Smart Travel Programme', mins: 45,
-      keywords: ['ai identity', 'identity & border', 'identity session'], tags: ['gov', 'cyber', 'data'], track: 'gov', demo: 'border',
+      keywords: ['ai identity', 'identity & border', 'identity session'], tags: ['gov', 'cyber', 'data', 'vision', 'safety'], track: 'gov', demo: 'border',
       desc: 'A guided look at concepts for seamless, privacy-conscious travel using digital identity, biometrics and risk analytics.',
       agenda: ['The traveller journey, reimagined', 'Consent, privacy and security by design', 'Live Q&A at the Smart Travel zone'] },
     { id: 's-firstagent', time: '13:00', title: 'Building Your First AI Agent', type: 'Workshop', zone: 'd', host: 'Innovation Studio Coaches', mins: 45, seats: 12,
-      keywords: ['first agent', 'first ai agent', 'build', 'building', 'own ai agent'], tags: ['agentic', 'genai', 'automation'], track: 'agentic', demo: 'studio',
+      keywords: ['first agent', 'first ai agent', 'build', 'building', 'own ai agent'], tags: ['agentic', 'genai', 'automation', 'productivity'], track: 'agentic', demo: 'studio',
       desc: 'A hands-on, no-code workshop: design a simple agent, give it tools and guardrails, and test it on a real-world scenario.',
       agenda: ['Agent anatomy: goal, tools, memory', 'Build a FAQ agent in 20 minutes', 'Test, break and improve it'] },
     { id: 's-future', time: '14:00', title: 'Future of Government Innovation', type: 'Panel', zone: 'main', host: 'Innovation & Foresight Panel', mins: 45,
-      keywords: ['future of government', 'innovation panel', 'panel'], tags: ['future', 'gov', 'agentic'], track: 'emerging', demo: 'studio',
+      keywords: ['future of government', 'innovation panel', 'panel'], tags: ['future', 'gov', 'agentic', 'strategy'], track: 'emerging', demo: 'studio',
       desc: 'A panel discussion on the technologies, skills and operating models that will define government services by 2030.',
       agenda: ['Signals on the horizon', 'Skills for an AI-native workforce', 'Audience questions'] },
     { id: 's-trust', time: '15:00', title: 'Trust by Design: Securing AI Agents', type: 'Talk', zone: 'main', host: 'Cyber & AI Assurance Team', mins: 45,
-      keywords: ['trust', 'securing', 'security', 'secure'], tags: ['cyber', 'agentic'], track: 'cyber', demo: 'knowledge',
+      keywords: ['trust', 'securing', 'security', 'secure'], tags: ['cyber', 'agentic', 'responsible', 'safety'], track: 'cyber', demo: 'knowledge',
       desc: 'Prompt injection, data leakage and deepfakes: practical patterns for keeping AI agents safe and accountable.',
       agenda: ['The AI threat landscape', 'Guardrails and red-teaming', 'A secure-by-design checklist'] },
     { id: 's-data', time: '16:00', title: 'Data to Decisions: Forecasting Service Demand', type: 'Showcase', zone: 'c', host: 'Data & Analytics Team', mins: 45,
-      keywords: ['data to decisions', 'forecasting', 'demand', 'data and analytics'], tags: ['data', 'gov', 'automation'], track: 'data', demo: 'analytics',
+      keywords: ['data to decisions', 'forecasting', 'demand', 'data and analytics'], tags: ['data', 'gov', 'automation', 'decision', 'ml'], track: 'data', demo: 'analytics',
       desc: 'An illustrative look at how forecasting and simulation can help plan for peaks — using synthetic data.',
       agenda: ['Signals that predict demand', 'What-if staffing simulation', 'Explaining forecasts to decision-makers'] },
     { id: 's-cx', time: '17:00', title: 'Designing Human-Centred AI Conversations', type: 'Workshop', zone: 'd', host: 'Customer Experience Lab', mins: 45, seats: 16,
-      keywords: ['conversation', 'conversations', 'human-centred', 'human centred'], tags: ['cx', 'genai', 'gov'], track: 'cx', demo: 'automation',
+      keywords: ['conversation', 'conversations', 'human-centred', 'human centred'], tags: ['cx', 'genai', 'gov', 'language'], track: 'cx', demo: 'automation',
       desc: 'Write AI conversations that are clear, inclusive and multilingual, and know when to hand over to a person.',
       agenda: ['Principles of helpful AI conversations', 'Redesign a real FAQ', 'Escalation and empathy'] }
   ],
@@ -251,16 +270,27 @@
   /* Deterministic journey rules */
   rules: {
     interestToTrack: {
-      agentic: { agentic: 3, emerging: 1 }, genai: { agentic: 2, cx: 1, emerging: 1 }, gov: { gov: 3, cx: 1 }, cyber: { cyber: 3 },
-      cx: { cx: 3, gov: 1 }, data: { data: 3, gov: 1 }, automation: { agentic: 2, gov: 1, data: 1 }, future: { emerging: 3, agentic: 1 }
+      agentic: { agentic: 3, emerging: 1 }, genai: { agentic: 2, cx: 1, emerging: 1 }, ml: { data: 3, emerging: 1 }, data: { data: 3, gov: 1 },
+      vision: { emerging: 2, data: 1, cyber: 1 }, language: { cx: 2, agentic: 1, emerging: 1 }, automation: { agentic: 2, gov: 1, data: 1 },
+      dataeng: { data: 3, agentic: 1 }, future: { emerging: 3, agentic: 1 },
+      gov: { gov: 3, cx: 1 }, cyber: { cyber: 3 }, safety: { cyber: 2, gov: 1, data: 1 }, cx: { cx: 3, gov: 1 },
+      responsible: { gov: 2, cyber: 2 }, strategy: { emerging: 2, gov: 1, agentic: 1 }, decision: { data: 2, gov: 1, emerging: 1 }, productivity: { agentic: 2, cx: 1 }
     },
-    roleBoost: { gov: { gov: 2 }, tech: { agentic: 1, cyber: 1, data: 1 }, student: { agentic: 1, emerging: 1 }, leader: { emerging: 1, cx: 1, gov: 1 }, other: { agentic: 1 } },
+    roleBoost: {
+      gov: { gov: 2 }, tech: { agentic: 1, cyber: 1, data: 1 }, student: { agentic: 1, emerging: 1 }, leader: { emerging: 1, cx: 1, gov: 1 },
+      security: { cyber: 2, gov: 1 }, dataai: { data: 2, agentic: 1 }, business: { cx: 1, data: 1, agentic: 1 }, educator: { emerging: 1, agentic: 1, gov: 1 },
+      other: { agentic: 1 }
+    },
     stageExperience: { discover: 'demo', learn: 'session', practice: 'demo', innovate: 'session' },
     nextSteps: {
       gov: { discover: 'Visit the {demo} demo and note one process in your department it could simplify.', learn: 'Join “{session}” and capture two ideas to share with your team.', practice: 'Apply the {course} to one real service journey this month.', innovate: 'Submit one AI idea to your entity’s innovation programme using the AI Use-Case Canvas.' },
       tech: { discover: 'Ask the {demo} team how the architecture keeps humans in control.', learn: 'Attend “{session}” and benchmark the approach against your current stack.', practice: 'Complete the {course} and publish a short internal tech note.', innovate: 'Prototype a 30-day proof of concept in {track}.' },
       student: { discover: 'Explore the {demo} demo and write down three questions to research.', learn: 'Attend “{session}” and connect with one speaker or mentor.', practice: 'Turn the {course} into a portfolio project.', innovate: 'Enter a student innovation challenge with an idea from {track}.' },
       leader: { discover: 'See the {demo} demo and identify one outcome that matters to your customers.', learn: 'Attend “{session}” with a focus on value, risk and governance.', practice: 'Ask your team to run the {course} on a priority process.', innovate: 'Sponsor a 90-day AI pilot in {track} with clear success measures.' },
+      security: { discover: 'See the {demo} demo and note how it keeps evidence, privacy and human judgement intact.', learn: 'Attend “{session}” and list two safeguards your unit would need before using AI.', practice: 'Work through the {course} with one real investigation or safety workflow in mind.', innovate: 'Propose a supervised AI pilot in {track} with clear accountability and audit trails.' },
+      dataai: { discover: 'Ask the {demo} team which data and models sit behind it.', learn: 'Attend “{session}” and compare the approach with your own modelling stack.', practice: 'Complete the {course} and reproduce one technique on your own data.', innovate: 'Ship a small, measurable model or agent in {track} within 60 days.' },
+      business: { discover: 'See the {demo} demo and spot one task in your function it could speed up.', learn: 'Join “{session}” and note one quick win for your team.', practice: 'Use the {course} to automate or improve one recurring task this month.', innovate: 'Pitch one AI use case in {track} to your manager with its expected benefit.' },
+      educator: { discover: 'Explore the {demo} demo and collect one example to use in teaching or research.', learn: 'Attend “{session}” and turn its key ideas into a short lesson or reading list.', practice: 'Adapt the {course} into an activity for your learners or research group.', innovate: 'Start a small research or teaching project on {track}.' },
       other: { discover: 'Start with the {demo} demo to see AI in action.', learn: 'Join “{session}” for a practical introduction.', practice: 'Try the {course} at your own pace.', innovate: 'Share one AI idea that could improve your community or workplace.' }
     }
   },

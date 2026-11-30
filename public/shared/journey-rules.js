@@ -17,18 +17,19 @@
   const STAGES = ['discover', 'learn', 'practice', 'innovate'];
   const LEVELS = ['beginner', 'intermediate', 'advanced'];
   const LIMITS = { topic: 90, why: 240, nextStep: 240, summary: 420 };
-  const ROLE_SENTENCE = { gov: 'government employee', tech: 'technology professional', student: 'student', leader: 'business leader', other: 'curious visitor' };
+  const ROLE_SENTENCE = { gov: 'government employee', tech: 'technology professional', student: 'student', leader: 'business leader', security: 'law enforcement and security professional', dataai: 'data and AI professional', business: 'business professional', educator: 'educator and researcher', other: 'curious visitor' };
+  const ROLE_SENTENCE_AR = { gov: 'موظفاً حكومياً', tech: 'متخصصاً في التقنية', student: 'طالباً', leader: 'قائداً في الأعمال', security: 'متخصصاً في إنفاذ القانون والأمن', dataai: 'متخصصاً في البيانات والذكاء الاصطناعي', business: 'متخصصاً في الأعمال', educator: 'معلّماً وباحثاً', other: 'زائراً شغوفاً بالذكاء الاصطناعي' };
   /* the sentences the rules write, per language (ctx.lang; the titles and labels come from the content passed in) */
   const TEXT = {
     en: {
       why: (level, track, list) => `Chosen for your ${level} level in ${track}${list ? ` and your interest in ${list}` : ''}.`,
-      summary: (role, exp, interests, primary, secondary) => `As a ${ROLE_SENTENCE[role]} with ${exp.toLowerCase()} AI experience, interested in ${interests}, your journey centres on ${primary} — with ${secondary} as your stretch track.`,
+      summary: (role, exp, interests, primary, secondary) => `As a ${ROLE_SENTENCE[role] || ROLE_SENTENCE.other} with ${exp.toLowerCase()} AI experience, interested in ${interests}, your journey centres on ${primary} — with ${secondary} as your stretch track.`,
       list: arr => (arr.length > 1 ? arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1] : (arr[0] || '')),
       course: 'recommended course'
     },
     ar: {
       why: (level, track, list) => `اخترناها لتناسب مستوى «${level}» في مسار «${track}»${list ? ` واهتمامك بـ${list}` : ''}.`,
-      summary: (role, exp, interests, primary, secondary) => `بصفتك ${({ gov: 'موظفاً حكومياً', tech: 'متخصصاً في التقنية', student: 'طالباً', leader: 'قائداً في الأعمال', other: 'زائراً شغوفاً بالذكاء الاصطناعي' })[role]} بخبرة «${exp}» في الذكاء الاصطناعي، ومع اهتمامك بـ${interests}، تتمحور رحلتك حول مسار «${primary}»، مع مسار «${secondary}» لتوسيع آفاقك.`,
+      summary: (role, exp, interests, primary, secondary) => `بصفتك ${ROLE_SENTENCE_AR[role] || ROLE_SENTENCE_AR.other} بخبرة «${exp}» في الذكاء الاصطناعي، ومع اهتمامك بـ${interests}، تتمحور رحلتك حول مسار «${primary}»، مع مسار «${secondary}» لتوسيع آفاقك.`,
       list: arr => arr.join(' و'),
       course: 'الدورة الموصى بها'
     }
