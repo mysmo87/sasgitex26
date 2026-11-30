@@ -10,7 +10,7 @@
      - The passport number (CFT-XXXXX) is the reference. Each saved passport also gets a private 12-character key that
        only travels inside the QR code's link fragment (never sent to the server in a URL, so never in access logs).
        Only a SHA-256 hash of the key is stored; reading, changing or deleting a passport needs the key.
-     - GDRFA staff can list and export everything with PASSPORT_ADMIN_TOKEN (see app.js).
+     - The SAS booth team can list and export everything with PASSPORT_ADMIN_TOKEN (see app.js).
    Retention
      - Each passport is deleted automatically after PASSPORT_RETENTION_DAYS; the visitor can delete it sooner.
    Persistence
@@ -130,7 +130,7 @@ function createPassportStore({ dir, persistent = false, retentionDays = 180, log
       .map(f => { try { return JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')); } catch { return null; } })
       .filter(Boolean);
   }
-  /* everything saved, newest first, for GDRFA staff (no keys, no images) */
+  /* everything saved, newest first, for the SAS booth team (no keys, no images) */
   async function list() {
     const at = now().toISOString();
     return all().filter(r => !r.expiresAt || r.expiresAt > at).map(publicView).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));

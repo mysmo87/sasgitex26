@@ -14,7 +14,7 @@
     'Get oriented': 'ابدأ بالتعرّف', 'Build the foundations': 'ابنِ الأساسيات', 'Get hands-on': 'طبّق عملياً', 'Apply it to your work': 'طبّقه في عملك',
     'Beginner': 'مبتدئ', 'Intermediate': 'متوسط', 'Advanced': 'متقدم', '{m} min': '{m} دقيقة', '{h} h': '{h} ساعة',
     'Open course ↗': 'افتح الدورة ↗', 'Next step: ': 'الخطوة التالية: ', 'Course taught in English': 'الدورة باللغة الإنجليزية',
-    'This journey link is incomplete. Scan the QR code on your passport again, or visit the GDRFA booth.': 'رابط الرحلة غير مكتمل. امسح رمز QR على جوازك مرة أخرى، أو زُر جناح إقامة دبي.',
+    'This journey link is incomplete. Scan the QR code on your passport again, or visit the SAS booth.': 'رابط الرحلة غير مكتمل. امسح رمز QR على جوازك مرة أخرى، أو زُر جناح SAS.',
     'Your personalised learning journey': 'رحلة التعلّم الشخصية', '{l} level': 'مستوى {l}',
     'No courses were found for this link. The course catalogue may have been updated — visit the booth for a new journey.': 'لم يُعثر على دورات لهذا الرابط. ربما حُدّثت قائمة الدورات، فزُر الجناح للحصول على رحلة جديدة.',
     '{t} — My AI Journey': '{t} — رحلتي في الذكاء الاصطناعي', 'Opening your saved passport…': 'نفتح جوازك المحفوظ…',
@@ -22,20 +22,20 @@
     'This link doesn’t match a saved passport. Your courses are below.': 'هذا الرابط لا يطابق جوازاً محفوظاً. دوراتك أدناه.',
     'Your saved passport couldn’t be opened right now. Your courses are below; try again later.': 'تعذّر فتح جوازك المحفوظ الآن. دوراتك أدناه، وحاول مرة أخرى لاحقاً.',
     'Agentic AI Passport · {r}': 'جواز الذكاء الاصطناعي الوكيل · {r}', 'Welcome back, {n}': 'أهلاً بعودتك، {n}',
-    'Your passport and learning journey from the GDRFA booth at GITEX 2026.': 'جوازك ورحلة تعلّمك من جناح إقامة دبي في جيتكس 2026.',
+    'Your passport and learning journey from the SAS booth at GITEX 2026.': 'جوازك ورحلة تعلّمك من جناح SAS في جيتكس 2026.',
     'Agentic AI Passport for {n}: {t}, {l} level': 'جواز الذكاء الاصطناعي الوكيل لـ{n}: {t}، مستوى {l}', 'Save passport image': 'احفظ صورة الجواز', 'Share': 'مشاركة',
     'My Agentic AI Passport': 'جواز الذكاء الاصطناعي الوكيل الخاص بي', 'The passport image couldn’t be loaded. Your journey is below.': 'تعذّر تحميل صورة الجواز. رحلتك أدناه.',
     'Keep this page: ': 'احتفظ بهذه الصفحة: ', 'bookmark it or add it to your home screen to open your passport any time until {d}.': 'احفظها في المفضلة أو أضفها إلى الشاشة الرئيسية لفتح جوازك في أي وقت حتى {d}.',
     '✓ Attended: {t}': '✓ حضرت: {t}', 'Your saved details': 'بياناتك المحفوظة',
-    'GDRFA keeps your name, email, organization, passport image and learning journey until {d}, then deletes them automatically. You can delete them now instead.': 'تحتفظ إقامة دبي باسمك وبريدك الإلكتروني وجهتك وصورة جوازك ورحلة تعلّمك حتى {d}، ثم تحذفها تلقائياً. ويمكنك حذفها الآن بدلاً من ذلك.',
+    'SAS keeps your name, email, organization, passport image and learning journey until {d}, then deletes them automatically. You can delete them now instead.': 'تحتفظ SAS باسمك وبريدك الإلكتروني وجهتك وصورة جوازك ورحلة تعلّمك حتى {d}، ثم تحذفها تلقائياً. ويمكنك حذفها الآن بدلاً من ذلك.',
     'Delete my saved passport': 'احذف جوازي المحفوظ', 'Deleting…': 'نحذف…',
-    'Delete your saved passport? Your name, email, organization, passport image and journey will be removed from GDRFA’s server. This can’t be undone.': 'هل تريد حذف جوازك المحفوظ؟ سيُزال اسمك وبريدك الإلكتروني وجهتك وصورة جوازك ورحلتك من خادم إقامة دبي، ولا يمكن التراجع عن ذلك.',
+    'Delete your saved passport? Your name, email, organization, passport image and journey will be removed from SAS’s server. This can’t be undone.': 'هل تريد حذف جوازك المحفوظ؟ سيُزال اسمك وبريدك الإلكتروني وجهتك وصورة جوازك ورحلتك من خادم SAS، ولا يمكن التراجع عن ذلك.',
     'Your saved passport was deleted. Your course list stays available from this link.': 'حُذف جوازك المحفوظ. تبقى قائمة دوراتك متاحة من هذا الرابط.',
     'It couldn’t be deleted right now. Please try again.': 'تعذّر الحذف الآن. يُرجى المحاولة مرة أخرى.',
     'This page is built from the code in your QR link — it contains no personal information.': 'تُبنى هذه الصفحة من الرمز الموجود في رابط QR الخاص بك، ولا تحتوي على أي معلومات شخصية.',
     'Only someone with your QR code or this link can open your saved passport — keep it to yourself.': 'لا يستطيع فتح جوازك المحفوظ إلا من لديه رمز QR أو هذا الرابط، فاحتفظ به لنفسك.',
-    'Courses are run by their providers; content, pricing and certificates may change. GDRFA does not operate these courses.': 'تقدم الجهات المزودة هذه الدورات، وقد يتغير محتواها وأسعارها وشهاداتها. لا تدير إقامة دبي هذه الدورات.',
-    '{n}’s Agentic AI Passport': 'جواز الذكاء الاصطناعي الوكيل — {n}', 'AGENTIC AI: ': 'الذكاء الاصطناعي الوكيل: ', 'CLEARED FOR TAKEOFF': 'جاهزون للإقلاع'
+    'Courses are run by their providers; content, pricing and certificates may change.': 'تقدم الجهات المزودة هذه الدورات، وقد يتغير محتواها وأسعارها وشهاداتها. ',
+    '{n}’s Agentic AI Passport': 'جواز الذكاء الاصطناعي الوكيل — {n}', 'AGENTIC AI: ': 'الذكاء الاصطناعي الوكيل: ', 'UNLEASH YOUR AGENT': 'أطلق العنان لوكيلك'
   };
   const params = new URLSearchParams(location.hash.replace(/^#/, ''));
   let lang = params.get('lg') === 'ar' ? 'ar' : 'en', DATA, CATALOG, byRef;
@@ -72,7 +72,7 @@
     const frag = document.createDocumentFragment();
     if (note) frag.append(note);
     setPrivacy('This page is built from the code in your QR link — it contains no personal information.');
-    if (!track || !(lvl >= 0 && lvl <= 2)) { frag.append(el('p', 'j-empty', tr('This journey link is incomplete. Scan the QR code on your passport again, or visit the GDRFA booth.'))); root.replaceChildren(frag); return; }
+    if (!track || !(lvl >= 0 && lvl <= 2)) { frag.append(el('p', 'j-empty', tr('This journey link is incomplete. Scan the QR code on your passport again, or visit the SAS booth.'))); root.replaceChildren(frag); return; }
     const stages = String(params.get('c') || '').split('-').slice(0, 4).map(g => g.split('.').map(r => byRef[r]).filter(Boolean));
     const hero = el('section', 'j-hero');
     hero.append(el('p', 'j-eyebrow', tr('Your personalised learning journey')), el('h1', null, track.title));
@@ -105,7 +105,7 @@
     const first = rec.visitor.name.split(' ')[0];
     const frag = document.createDocumentFragment();
     const hero = el('section', 'j-hero');
-    hero.append(el('p', 'j-eyebrow', tr('Agentic AI Passport · {r}', { r: rec.ref })), el('h1', null, tr('Welcome back, {n}', { n: first })), el('p', 'j-desc', tr('Your passport and learning journey from the GDRFA booth at GITEX 2026.')));
+    hero.append(el('p', 'j-eyebrow', tr('Agentic AI Passport · {r}', { r: rec.ref })), el('h1', null, tr('Welcome back, {n}', { n: first })), el('p', 'j-desc', tr('Your passport and learning journey from the SAS booth at GITEX 2026.')));
     frag.append(hero);
 
     if (rec.image) {
@@ -145,11 +145,11 @@
     rec.journey.stages.forEach((s, i) => { const courses = s.courses.map(r => byRef[r]).filter(Boolean); if (courses.length) frag.append(stageSection(s.key, i, courses, s.topic, s.next)); });
 
     const priv = el('section', 'j-privacy');
-    priv.append(el('h2', null, tr('Your saved details')), el('p', null, tr('GDRFA keeps your name, email, organization, passport image and learning journey until {d}, then deletes them automatically. You can delete them now instead.', { d: date(rec.expiresAt) })));
+    priv.append(el('h2', null, tr('Your saved details')), el('p', null, tr('SAS keeps your name, email, organization, passport image and learning journey until {d}, then deletes them automatically. You can delete them now instead.', { d: date(rec.expiresAt) })));
     const del = el('button', 'j-btn danger', tr('Delete my saved passport'));
     del.type = 'button';
     del.addEventListener('click', async () => {
-      if (!window.confirm(tr('Delete your saved passport? Your name, email, organization, passport image and journey will be removed from GDRFA’s server. This can’t be undone.'))) return;
+      if (!window.confirm(tr('Delete your saved passport? Your name, email, organization, passport image and journey will be removed from SAS’s server. This can’t be undone.'))) return;
       del.disabled = true; del.textContent = tr('Deleting…');
       try {
         const res = await fetch(`api/passports/${encodeURIComponent(ref)}`, { method: 'DELETE', headers: { 'X-Passport-Key': key } });
@@ -175,8 +175,8 @@
     byRef = Object.fromEntries(CATALOG.courses.map(c => [c.ref, c]));
     document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     btn.textContent = lang === 'ar' ? 'English' : 'العربية'; btn.lang = lang === 'ar' ? 'en' : 'ar';
-    document.getElementById('jFoot').textContent = tr('Courses are run by their providers; content, pricing and certificates may change. GDRFA does not operate these courses.');
-    document.getElementById('jBrand').replaceChildren(document.createTextNode(tr('AGENTIC AI: ')), el('span', null, tr('CLEARED FOR TAKEOFF')));
+    document.getElementById('jFoot').textContent = tr('Courses are run by their providers; content, pricing and certificates may change.');
+    document.getElementById('jBrand').replaceChildren(document.createTextNode(tr('AGENTIC AI: ')), el('span', null, tr('UNLEASH YOUR AGENT')));
   }
   btn.addEventListener('click', () => {
     lang = lang === 'ar' ? 'en' : 'ar';

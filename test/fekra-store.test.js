@@ -41,11 +41,11 @@ test('updates keep earlier versions and refuse to overwrite newer work', async (
 
 test('with single sign-on, a proposal belongs to its owner', async () => {
   const store = createStore({ dir: tmp() });
-  const r = await store.create(data('Mine'), 'aisha@gdrfa.example');
-  assert.equal((await store.get(r.ref, r.key, 'aisha@gdrfa.example')).owner, 'aisha@gdrfa.example');
-  await assert.rejects(store.get(r.ref, r.key, 'omar@gdrfa.example'), e => e.status === 403); // the code alone is not enough
-  assert.deepEqual((await store.list('aisha@gdrfa.example')).map(x => x.title), ['Mine']);
-  assert.deepEqual(await store.list('omar@gdrfa.example'), []);
+  const r = await store.create(data('Mine'), 'aisha@example.com');
+  assert.equal((await store.get(r.ref, r.key, 'aisha@example.com')).owner, 'aisha@example.com');
+  await assert.rejects(store.get(r.ref, r.key, 'omar@example.com'), e => e.status === 403); // the code alone is not enough
+  assert.deepEqual((await store.list('aisha@example.com')).map(x => x.title), ['Mine']);
+  assert.deepEqual(await store.list('omar@example.com'), []);
   await assert.rejects(store.list(null), e => e.status === 403);
 });
 

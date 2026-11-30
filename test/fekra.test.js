@@ -19,7 +19,7 @@ const msgs = [{ role: 'user', text: 'I think we should use AI to identify reside
 const updOut = (p, extra = {}) => ({ proposal: p, changes: [{ section: 'overview', note: 'Added a title' }], readyForResearch: true, researchStale: false, readyForReview: false, ...extra });
 const checkOut = {
   status: 'partially_implemented', summary: 'Related queue systems exist.',
-  similar: [{ entity: 'Example authority', initiative: 'Queue app', scope: 'international_government', description: 'Books slots.', similarities: 'Online booking', differences: 'No prediction', closeness: 'partial', sources: ['S1', 'S9'] }],
+  similar: [{ entity: 'Example authority', initiative: 'Queue app', scope: 'same_sector', description: 'Books slots.', similarities: 'Online booking', differences: 'No prediction', closeness: 'partial', sources: ['S1', 'S9'] }],
   alreadyExists: ['Slot booking'], different: ['Demand prediction'], opportunities: ['Pilot'], limitations: ['Internal projects not visible']
 };
 
@@ -46,7 +46,7 @@ test('chat gives the model the live proposal, research state and review readines
   const p = client.calls[0].params, ctx = p.messages.at(-1);
   assert.equal(p.messages[0].role, 'user');                    // leading assistant turn dropped
   assert.equal(ctx.role, 'system');
-  assert.match(ctx.content, /Arabic/); assert.match(ctx.content, /Delay early-warning/); assert.match(ctx.content, /Locked \(approved by the employee\): problem\n/);
+  assert.match(ctx.content, /Arabic/); assert.match(ctx.content, /Delay early-warning/); assert.match(ctx.content, /Locked \(approved by the user\): problem\n/);
   assert.match(ctx.content, /Research into similar implementations is running now/); assert.match(ctx.content, /NOT been offered yet/);
   assert.equal(r.suggestions.length, 3); assert.equal(r.intent, 'new_idea'); assert.match(r.reply, /predicting delays/);
 });
@@ -115,7 +115,7 @@ test('innovation check only cites URLs that came back from the search', async ()
   assert.equal(r.searched, true);
   assert.equal(r.status, 'partially_implemented');
   assert.deepEqual(r.sources.map(s => s.url), ['https://gov.example/queue']); // the invented URL never appears; uncited results are not listed
-  assert.deepEqual(r.similar[0].sources, ['S1']); assert.equal(r.similar[0].scope, 'international_government'); assert.equal(r.similar[0].entity, 'Example authority');                                                        // S9 does not exist, so it is dropped
+  assert.deepEqual(r.similar[0].sources, ['S1']); assert.equal(r.similar[0].scope, 'same_sector'); assert.equal(r.similar[0].entity, 'Example authority');                                                        // S9 does not exist, so it is dropped
   assert.ok(r.checkedAt);
   assert.deepEqual(r.research, { searches: 1, fetches: 0, citations: 2 });
 });

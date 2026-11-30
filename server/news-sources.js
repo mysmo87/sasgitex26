@@ -19,8 +19,6 @@
    and every headline links to the publisher's own page. */
 module.exports = [
   // UAE government and official sources
-  { id: 'gdrfa', name: 'GDRFA Dubai', nameAr: 'إقامة دبي', tier: 'uae', scope: 'general', lang: 'en', site: 'https://www.gdrfad.gov.ae/en', hosts: ['gdrfad.gov.ae'], feeds: [], discover: true, enabled: false,
-    status: 'needs_config', note: 'No RSS feed is published or linked on gdrfad.gov.ae (checked November 2026). Add an official feed or API URL to feeds and set enabled: true.' },
   { id: 'dmo', name: 'Dubai Media Office', nameAr: 'المكتب الإعلامي لحكومة دبي', tier: 'uae', scope: 'general', lang: 'en', site: 'https://www.mediaoffice.ae/en', hosts: ['mediaoffice.ae'], feeds: [], discover: true, enabled: false,
     status: 'needs_config', note: 'No RSS feed is published or linked on mediaoffice.ae (checked November 2026). Ask the Government of Dubai Media Office for a feed or API, add it to feeds and set enabled: true.' },
   { id: 'digitaldubai', name: 'Digital Dubai', nameAr: 'دبي الرقمية', tier: 'uae', scope: 'tech', lang: 'en', site: 'https://www.digitaldubai.ae', hosts: ['digitaldubai.ae'], feeds: [], discover: true, enabled: false,

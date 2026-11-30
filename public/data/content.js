@@ -1,5 +1,5 @@
 /* =====================================================================
-   CLEARED FOR TAKEOFF — CONTENT
+   UNLEASH YOUR AGENT — CONTENT
    Booth content shared by the kiosk (browser) and the API server (Node).
    Edit this file to change tracks, demos, sessions, news and journey rules.
    Collections whose `meta.*IsSample` flag is true are labelled as sample
@@ -13,13 +13,13 @@
   'use strict';
   return {
   meta: {
-    product: 'Agentic AI: Cleared for Takeoff',
+    product: 'Agentic AI: Unleash Your Agent',
     event: 'GITEX 2026',
     newsIsSample: true,
     sessionsAreSample: true,
     demosAreIllustrative: true
   },
-  booth: { name: 'GDRFA Booth', event: 'GITEX 2026', zones: [
+  booth: { name: 'SAS Booth', event: 'GITEX 2026', zones: [
     { id: 'main', label: 'Main Stage', short: 'Stage', x: 20, y: 20, w: 250, h: 120 },
     { id: 'a', label: 'Zone A · AI Lab', short: 'A', x: 290, y: 20, w: 170, h: 120 },
     { id: 'b', label: 'Zone B · Smart Travel', short: 'B', x: 20, y: 160, w: 170, h: 120 },
@@ -139,14 +139,14 @@
       benefits: ['Fewer incomplete applications', 'Faster processing times', 'Clear, proactive status updates', 'More staff time for complex cases'],
       tracks: ['agentic', 'gov', 'cx'], tags: ['automation', 'agentic', 'gov', 'cx'],
       questions: ['How do AI agents help with service automation?', 'What is the AI for Government Services track?', 'What sessions are happening today?'] },
-    { id: 'radar', title: 'Agentic AI: Cleared for Takeoff', icon: 'radar', zone: 'c', status: 'Live — you are using it', live: true, colors: ['#b8862b', '#2e8bff'],
-      keywords: ['cleared for takeoff', 'takeoff', 'future radar', 'this app', 'this experience', 'this kiosk', 'this screen'],
+    { id: 'radar', title: 'Agentic AI: Unleash Your Agent', icon: 'radar', zone: 'c', status: 'Live — you are using it', live: true, colors: ['#b8862b', '#2e8bff'],
+      keywords: ['unleash your agent', 'unleash', 'future radar', 'this app', 'this experience', 'this kiosk', 'this screen'],
       overview: 'This experience: a personal guide that curates AI news, demos and learning journeys around your role, experience and interests.',
       challenge: 'Visitors face an overwhelming amount of AI information and few clear starting points.',
-      how: ['You share your role, experience and interests — nothing else', 'AI picks real courses for your level from a curated catalogue', 'Every pick is checked against the catalogue; offline rules take over if the AI is unavailable', 'Your passport is saved securely with GDRFA so its QR code keeps working, and the kiosk clears itself for the next visitor'],
+      how: ['You share your role, experience and interests — nothing else', 'AI picks real courses for your level from a curated catalogue', 'Every pick is checked against the catalogue; offline rules take over if the AI is unavailable', 'Your passport is saved securely with SAS so its QR code keeps working, and the kiosk clears itself for the next visitor'],
       benefits: ['A personal starting point in under two minutes', 'Real courses matched to your level', 'A take-home passport with a QR code to your courses', 'Privacy by design'],
       tracks: ['agentic', 'emerging', 'cx'], tags: ['agentic', 'genai', 'future', 'cx'],
-      questions: ['How does Cleared for Takeoff personalise my journey?', 'What is the Agentic AI Passport?', 'Is my data stored?'] },
+      questions: ['How does Unleash Your Agent personalise my journey?', 'What is the Agentic AI Passport?', 'Is my data stored?'] },
     { id: 'studio', title: 'AI Innovation Studio', icon: 'bulb', zone: 'd', status: 'Hands-on workshop', colors: ['#c2417a', '#f4a35b'],
       keywords: ['innovation studio', 'studio', 'co-creation', 'ideas', 'idea', 'prototype'],
       overview: 'A co-creation space where visitors sketch AI-enabled service ideas and test them with simulated agents.',
@@ -168,7 +168,7 @@
   /* Running order of the day. `time` is the local start time used when SCHEDULE_MODE=fixed;
      in SCHEDULE_MODE=relative (demo) times are generated around "now" so a session is always live. */
   sessions: [
-    { id: 's-keynote', time: '10:00', title: 'Opening Keynote: The Agentic Government Vision', type: 'Keynote', zone: 'main', host: 'GDRFA Leadership Office', mins: 45,
+    { id: 's-keynote', time: '10:00', title: 'Opening Keynote: The Agentic Government Vision', type: 'Keynote', zone: 'main', host: 'SAS Leadership Team', mins: 45,
       keywords: ['keynote', 'opening', 'vision'], tags: ['gov', 'agentic', 'future'], track: 'gov', demo: 'radar',
       desc: 'An opening look at how agentic AI could shape the next generation of residency and travel services — proactive, personalised and trusted.',
       agenda: ['Why “agentic” matters for public services', 'Principles: human oversight, privacy, transparency', 'What visitors can explore at the booth today'] },
@@ -234,7 +234,7 @@
       summary: 'As agents gain access to tools and data, hidden instructions inside documents or web pages become a significant security concern.',
       points: ['Treat retrieved content as untrusted input', 'Limit agent permissions to the task at hand', 'Log and review tool use'] },
     { id: 'n11', cat: 'events', title: 'Visitor guide: exploring Agentic AI at GITEX 2026', days: 0, mins: 3, track: 'agentic',
-      summary: 'A short Cleared for Takeoff guide to getting the most from the GDRFA booth: start with a demo, join a session, then build your personal journey.',
+      summary: 'A short Unleash Your Agent guide to getting the most from the SAS booth: start with a demo, join a session, then build your personal journey.',
       points: ['Begin at the Experience Wall (Zone C)', 'Join a hands-on workshop in Zone D', 'Collect your Agentic AI Passport before you leave'] },
     { id: 'n12', cat: 'events', title: 'Booth programme: hands-on agent-building workshops', days: 0, mins: 2, track: 'agentic',
       summary: 'Short, no-code workshops run throughout the day at the Innovation Studio. Seats are limited — check the Live Sessions screen for times.',
@@ -276,10 +276,10 @@
 
   askTopics: [
     { title: 'Agentic AI basics', icon: 'agent', qs: ['What is Agentic AI?', 'How is Agentic AI different from Generative AI?', 'What are the latest AI developments in government?'] },
-    { title: 'At the booth', icon: 'pin', qs: ['What demos are available at the GDRFA booth?', 'What sessions are happening today?', 'Where is the Innovation Studio?'] },
+    { title: 'At the booth', icon: 'pin', qs: ['What demos are available at the SAS booth?', 'What sessions are happening today?', 'Where is the Innovation Studio?'] },
     { title: 'Learning', icon: 'tracks', qs: ['Which learning track is right for me?', 'I am a government employee — where should I start?', 'Tell me about the Cybersecurity in the AI Era track'] },
-    { title: 'Your journey', icon: 'journey', qs: ['What is the Agentic AI Passport?', 'How does Cleared for Takeoff personalise my journey?', 'Is my data stored?'] }
+    { title: 'Your journey', icon: 'journey', qs: ['What is the Agentic AI Passport?', 'How does Unleash Your Agent personalise my journey?', 'Is my data stored?'] }
   ],
-  defaultSuggestions: ['What are the latest AI developments in government?', 'What demos are available at the GDRFA booth?', 'What is Agentic AI?', 'Which learning track is right for me?', 'What sessions are happening today?']
+  defaultSuggestions: ['What are the latest AI developments in government?', 'What demos are available at the SAS booth?', 'What is Agentic AI?', 'Which learning track is right for me?', 'What sessions are happening today?']
   };
 });

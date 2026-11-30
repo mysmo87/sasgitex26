@@ -1,5 +1,5 @@
 'use strict';
-/* Fekra PDF downloads: the email is asked for and kept with the proposal, with a copy of the PDF, so GDRFA can send
+/* Fekra PDF downloads: the email is asked for and kept with the proposal, with a copy of the PDF, so SAS can send
    it on later (nothing is emailed automatically); anonymous counts are logged; staff can list, export and fetch the PDF. */
 const test = require('node:test');
 const assert = require('node:assert/strict');

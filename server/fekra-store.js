@@ -4,7 +4,7 @@
    Identity and access
      - Each proposal gets a reference (FK-yymmdd-XXXX) and a private access code (12 characters) shown once to the
        employee. Only a SHA-256 hash of the code is stored; every read and write needs the code.
-     - The app has no employee login. When it runs behind GDRFA single sign-on, set FEKRA_IDENTITY_HEADER to the
+     - The app has no user login. When it runs behind a single sign-on proxy, set FEKRA_IDENTITY_HEADER to the
        header the identity proxy sets (for example x-ms-client-principal-name): the signed-in user is then recorded as
        the owner, only that user can open the proposal (with its code), and GET /api/fekra/proposals lists their own.
    Persistence
@@ -79,7 +79,7 @@ function createStore({ dir, persistent = false, logger, now = () => new Date() }
     const old = list.map(f => { try { return summary(JSON.parse(fs.readFileSync(path.join(versionsDir(ref), f), 'utf8'))); } catch { return null; } }).filter(Boolean);
     return [summary(rec), ...old].sort((a, b) => b.version - a.version);
   }
-  /* A PDF download: the email the person gave (so GDRFA can send the proposal to them later) and a copy of the PDF
+  /* A PDF download: the email the person gave (so SAS can send the proposal to them later) and a copy of the PDF
      they downloaded (the latest replaces the previous one). Kept with the proposal, not as a new version; the last
      100 downloads are listed. */
   const pdfFile = ref => path.join(root, `${ref}.pdf`);
@@ -93,12 +93,12 @@ function createStore({ dir, persistent = false, logger, now = () => new Date() }
       return { ref, title: rec.title };
     });
   }
-  /* the kept PDF, for GDRFA staff (the route checks the staff key) */
+  /* the kept PDF, for the SAS booth team (the route checks the staff key) */
   async function staffPdf(ref) {
     if (!REF_RE.test(String(ref))) throw fail(404, 'not_found', 'Proposal not found.');
     try { return fs.readFileSync(pdfFile(ref)); } catch { throw fail(404, 'not_found', 'No PDF has been downloaded for this proposal yet.'); }
   }
-  /* every saved proposal, newest first, with its downloads: for GDRFA staff (no access codes, no content) */
+  /* every saved proposal, newest first, with its downloads: for the SAS booth team (no access codes, no content) */
   async function staffList() {
     return fs.readdirSync(root).filter(f => f.endsWith('.json') && REF_RE.test(f.replace(/\.json$/, '')))
       .map(f => { try { return JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')); } catch { return null; } })

@@ -1,7 +1,7 @@
 
 'use strict';
 /* =====================================================================
-   CLEARED FOR TAKEOFF — KIOSK APP
+   UNLEASH YOUR AGENT — KIOSK APP
    Content, course catalogue and journey rules are loaded from
    data/content.js, data/catalog.js and shared/journey-rules.js.
    ===================================================================== */
@@ -17,7 +17,8 @@ const LOCALE = () => (I18N.lang === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB');
 /* Runtime settings. Defaults keep the kiosk working when the page is opened
    from disk; when served by the API server they are replaced by GET /api/config. */
 /* Original (dark-ink) logo for white backgrounds — the passport card draws it on a white plate. */
-const ORG_LOGO = Object.assign(new Image(), { src: 'assets/gdrfa-logo.png' });
+const ORG_LOGO = Object.assign(new Image(), { src: 'assets/sas-logo.png' });
+const ORG_MARK = Object.assign(new Image(), { src: 'assets/sas-icon.png' });
 const CONFIG = {
   served: /^https?:$/.test(location.protocol),
   aiEnabled: false, aiTimeoutMs: 20000, publicBaseUrl: null,
@@ -108,9 +109,9 @@ const ICONS = {
 const ic = (name, cls = '') => `<svg class="ic ic-${name} ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.spark}</svg>`;
 function hydrateIcons(root) { $$('[data-icon]', root).forEach(n => { if (!n.querySelector('svg')) n.insertAdjacentHTML('afterbegin', ic(n.dataset.icon)); }); }
 const sample = (flag, text) => flag ? `<span class="demo-label">${text}</span>` : '';
-const DEMO_SHORT = { knowledge: _t('Knowledge Assistant'), border: _t('Border Experience'), automation: _t('Service Automation'), radar: _t('Cleared for Takeoff'), studio: _t('Innovation Studio'), analytics: _t('Gov Analytics') };
+const DEMO_SHORT = { knowledge: _t('Knowledge Assistant'), border: _t('Border Experience'), automation: _t('Service Automation'), radar: _t('Unleash Your Agent'), studio: _t('Innovation Studio'), analytics: _t('Gov Analytics') };
 const CAT_LABEL = { agentic: _t('Agentic AI'), gov: _t('Government AI'), research: _t('Research'), emerging: _t('Emerging Tech'), events: _t('Events') };
-const CAT_COLORS = { agentic: ['#1d6dff', '#46d2ff'], gov: ['#0f8a8a', '#46d2ff'], research: ['#5b3dff', '#46d2ff'], emerging: ['#b8862b', '#f4d88f'], events: ['#c2417a', '#7a4dff'] };
+const CAT_COLORS = { agentic: ['#1d6dff', '#52a3ff'], gov: ['#0f8a8a', '#52a3ff'], research: ['#5b3dff', '#52a3ff'], emerging: ['#a30d5d', '#f45ca9'], events: ['#c2417a', '#7a4dff'] };
 
 /* Decorative SVG art for cards (unique gradient ids per instance). */
 let artSeq = 0;
@@ -242,7 +243,7 @@ const QR = (() => {
     apply(best); drawFormat(best);
     return { size, modules: m, version: v };
   }
-  function draw(ctx, qr, x, y, px, dark = '#04102e') {
+  function draw(ctx, qr, x, y, px, dark = '#022142') {
     const s = px / (qr.size + 8); ctx.fillStyle = dark;
     for (let r = 0; r < qr.size; r++) for (let c = 0; c < qr.size; c++) if (qr.modules[r][c]) ctx.fillRect(x + (c + 4) * s, y + (r + 4) * s, Math.ceil(s), Math.ceil(s));
   }
@@ -286,7 +287,7 @@ function coverDraw(x, img, dx, dy, w, h) {
 }
 function drawAvatar(x, av, dx, dy, w, h = w) {
   x.save(); x.translate(dx, dy);
-  if (av && av.kind === 'photo' && av.img) { x.fillStyle = '#04102e'; x.fillRect(0, 0, w, h); coverDraw(x, av.img, 0, 0, w, h); }
+  if (av && av.kind === 'photo' && av.img) { x.fillStyle = '#022142'; x.fillRect(0, 0, w, h); coverDraw(x, av.img, 0, 0, w, h); }
   else { const a = byId(DATA.avatars, av && av.id) || DATA.avatars[0]; const S = Math.max(w, h); x.beginPath(); x.rect(0, 0, w, h); x.clip(); x.translate((w - S) / 2, (h - S) / 2); drawPreset(x, a, S); }
   x.restore();
 }
@@ -370,7 +371,7 @@ const globe = (() => {
     // dusk glow behind the city: a wide violet haze and a narrower warm band, centred near the Burj
     const glow = (gx, rx, ry, stops) => { x.save(); x.translate(gx, hy); x.scale(1, ry / rx); const gg = x.createRadialGradient(0, 0, 0, 0, 0, rx); stops.forEach(([o, c]) => gg.addColorStop(o, c)); x.fillStyle = gg; x.beginPath(); x.arc(0, 0, rx, 0, 7); x.fill(); x.restore(); };
     glow(bx - 60 * u, span * .62, 160 * u, [[0, 'rgba(186,130,148,.42)'], [.45, 'rgba(120,98,156,.2)'], [1, 'rgba(60,70,130,0)']]);
-    glow(bx, span * .42, 56 * u, [[0, 'rgba(255,188,128,.44)'], [1, 'rgba(255,184,124,0)']]);
+    glow(bx, span * .42, 56 * u, [[0, 'rgba(255,97,181,.44)'], [1, 'rgba(255,94,180,0)']]);
 
     // buildings go on their own layer so the water can reflect them
     const L = document.createElement('canvas'); L.width = sky.width; L.height = sky.height;
@@ -381,7 +382,7 @@ const globe = (() => {
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         if (rnd() > dens) continue;
         const wx = tx + 1.6 * u + c * 3.6 * u, wy = top + 4 * u + r * 4.2 * u, warm = rnd() < .8, a = (far ? .34 : .58) + rnd() * .42;
-        b.fillStyle = warm ? `rgba(255,212,150,${a.toFixed(2)})` : `rgba(206,226,255,${(a * .85).toFixed(2)})`;
+        b.fillStyle = warm ? `rgba(255,118,191,${a.toFixed(2)})` : `rgba(206,226,255,${(a * .85).toFixed(2)})`;
         b.fillRect(wx, wy, 1.5 * u, 1.8 * u);
         if (!far && wy > hy - 24 * u && rnd() < .18) lights.push([wx + .75 * u, warm, a]);
       }
@@ -414,13 +415,13 @@ const globe = (() => {
     for (const [w, y0, y1] of tiers) {
       const gr = b.createLinearGradient(bx - w * u / 2, 0, bx + w * u / 2, 0); gr.addColorStop(0, '#2c4374'); gr.addColorStop(.5, '#3b5487'); gr.addColorStop(1, '#22365f');
       b.fillStyle = gr; b.fillRect(bx - w * u / 2, hy - y1 * u, w * u, (y1 - y0) * u);
-      b.fillStyle = 'rgba(255,226,170,.75)'; b.fillRect(bx - w * u / 2 + 1.2 * u, hy - y1 * u + 1.2 * u, w * u - 2.4 * u, .7 * u);
-      for (let k = -w / 2 + 4; k < w / 2 - 3; k += 4.5) { b.fillStyle = `rgba(255,232,190,${(.3 + rnd() * .35).toFixed(2)})`; b.fillRect(bx + k * u, hy - y1 * u + 4 * u, .8 * u, (y1 - y0 - 6) * u); }
+      b.fillStyle = 'rgba(255,136,199,.75)'; b.fillRect(bx - w * u / 2 + 1.2 * u, hy - y1 * u + 1.2 * u, w * u - 2.4 * u, .7 * u);
+      for (let k = -w / 2 + 4; k < w / 2 - 3; k += 4.5) { b.fillStyle = `rgba(255,190,225,${(.3 + rnd() * .35).toFixed(2)})`; b.fillRect(bx + k * u, hy - y1 * u + 4 * u, .8 * u, (y1 - y0 - 6) * u); }
     }
     b.fillStyle = '#2f4776'; b.beginPath(); b.moveTo(bx - 2.6 * u, spireBase); b.lineTo(bx - .6 * u, top + 10 * u); b.lineTo(bx, top); b.lineTo(bx + .6 * u, top + 10 * u); b.lineTo(bx + 2.6 * u, spireBase); b.closePath(); b.fill();
-    g = b.createLinearGradient(0, top, 0, spireBase); g.addColorStop(0, 'rgba(255,240,205,.95)'); g.addColorStop(1, 'rgba(255,220,160,.5)');
+    g = b.createLinearGradient(0, top, 0, spireBase); g.addColorStop(0, 'rgba(255,205,232,.95)'); g.addColorStop(1, 'rgba(255,127,195,.5)');
     b.fillStyle = g; b.fillRect(bx - .4 * u, top + 4 * u, .8 * u, spireBase - top);
-    b.fillStyle = 'rgba(255,244,214,.95)'; b.beginPath(); b.arc(bx, top + 1.5 * u, 1.5 * u, 0, 7); b.fill();
+    b.fillStyle = 'rgba(255,214,236,.95)'; b.beginPath(); b.arc(bx, top + 1.5 * u, 1.5 * u, 0, 7); b.fill();
     lights.push([bx, true, .95], [bx - 14 * u, true, .7], [bx + 14 * u, true, .7]);
     // Museum of the Future: a brushed-steel torus with a lit inner edge
     const my = hy - 36 * u, rx = 58 * u, ry = 32 * u;
@@ -428,10 +429,10 @@ const globe = (() => {
     b.save(); b.translate(mofX, my); b.beginPath(); b.ellipse(0, 0, rx, ry, 0, 0, 7); b.ellipse(0, 0, rx * .6, ry * .5, 0, 0, 7, true);
     g = b.createLinearGradient(-rx, -ry, rx, ry); g.addColorStop(0, '#9aaccb'); g.addColorStop(.45, '#5a6e95'); g.addColorStop(1, '#2c3d63');
     b.fillStyle = g; b.fill('evenodd'); b.clip('evenodd');
-    b.strokeStyle = 'rgba(255,232,190,.5)'; b.lineWidth = Math.max(.8, .7 * u);
+    b.strokeStyle = 'rgba(255,190,225,.5)'; b.lineWidth = Math.max(.8, .7 * u);
     for (let k = 0; k < 34; k++) { const yy = -ry + rnd() * ry * 2, xx = -rx + rnd() * rx * 2; b.beginPath(); b.moveTo(xx, yy); b.bezierCurveTo(xx + 4 * u, yy - 4 * u, xx + 9 * u, yy + 3 * u, xx + 13 * u, yy - 1 * u); b.stroke(); }
     b.restore();
-    b.strokeStyle = 'rgba(255,224,170,.55)'; b.lineWidth = Math.max(1, .9 * u); b.beginPath(); b.ellipse(mofX, my, rx * .6, ry * .5, 0, 0, 7); b.stroke();
+    b.strokeStyle = 'rgba(255,136,199,.55)'; b.lineWidth = Math.max(1, .9 * u); b.beginPath(); b.ellipse(mofX, my, rx * .6, ry * .5, 0, 0, 7); b.stroke();
     // keep the glass card clean: no buildings (or their reflections) show through it
     if (!mobile && geo.box) { const k = geo.box, pad = 22 * u; b.save(); b.globalCompositeOperation = 'destination-out'; b.filter = `blur(${Math.round(12 * u)}px)`; b.beginPath(); b.roundRect(k.left - pad, k.top - pad, k.right - k.left + pad * 2, k.bottom - k.top + pad * 2, 30 * u); b.fill(); b.restore(); }
     // fade the left end of the skyline into the open water
@@ -446,12 +447,12 @@ const globe = (() => {
     x.drawImage(L, 0, 0);
     x.restore();
     x.save(); x.filter = `blur(${Math.max(.6, .6 * u * dpr).toFixed(1)}px)`;
-    for (const [lx, warm, a] of lights) { const len = (10 + rnd() * 38) * u; g = x.createLinearGradient(0, hy, 0, hy + len); g.addColorStop(0, warm ? `rgba(255,206,140,${(a * .45).toFixed(2)})` : `rgba(200,220,255,${(a * .35).toFixed(2)})`); g.addColorStop(1, 'rgba(255,206,140,0)'); x.fillStyle = g; x.fillRect(lx - .5 * u, hy + 1, 1 * u, len); }
+    for (const [lx, warm, a] of lights) { const len = (10 + rnd() * 38) * u; g = x.createLinearGradient(0, hy, 0, hy + len); g.addColorStop(0, warm ? `rgba(255,108,186,${(a * .45).toFixed(2)})` : `rgba(200,220,255,${(a * .35).toFixed(2)})`); g.addColorStop(1, 'rgba(255,108,186,0)'); x.fillStyle = g; x.fillRect(lx - .5 * u, hy + 1, 1 * u, len); }
     x.restore();
     x.fillStyle = 'rgba(5,17,42,.22)'; for (let yy = hy + 2 * u; yy < H; yy += 3.2 * u) x.fillRect(x0, yy, W - x0, Math.max(1, .9 * u)); // ripples
     x.drawImage(L, 0, 0, W, H);
     // a warm seam where the city meets the water
-    g = x.createLinearGradient(x0, 0, W, 0); g.addColorStop(0, 'rgba(255,200,140,0)'); g.addColorStop(.35, 'rgba(255,200,140,.32)'); g.addColorStop(1, 'rgba(255,200,140,.22)');
+    g = x.createLinearGradient(x0, 0, W, 0); g.addColorStop(0, 'rgba(255,108,186,0)'); g.addColorStop(.35, 'rgba(255,108,186,.32)'); g.addColorStop(1, 'rgba(255,108,186,.22)');
     x.fillStyle = g; x.fillRect(x0, hy - .8 * u, W - x0, 1.4 * u);
     // the water fades into the page at the bottom edge
     g = x.createLinearGradient(0, H * .9, 0, H); g.addColorStop(0, 'rgba(5,17,42,0)'); g.addColorStop(1, 'rgba(5,17,42,.8)'); x.fillStyle = g; x.fillRect(0, H * .9, W, H * .1);
@@ -491,7 +492,7 @@ const globe = (() => {
       const e = ramp(x0, left, left + W * .22) * ramp(W * 1.02 - x0, 0, W * .12); if (e < .01) continue;
       const n = noise(x0), yb = H * (.05 + .17 * Math.exp(-(((x0 - cx) / (W * .2)) ** 2))) + 10 * Math.sin(x0 * .02 + ph[3]), h = H * (.12 + .13 * n), a = e * (.2 + .8 * n) * .6;
       const g = s.createLinearGradient(0, yb - h, 0, yb + 6);
-      g.addColorStop(0, 'rgba(96,86,220,0)'); g.addColorStop(.55, `rgba(70,124,255,${(a * .45).toFixed(3)})`); g.addColorStop(.92, `rgba(104,222,255,${a.toFixed(3)})`); g.addColorStop(1, 'rgba(104,222,255,0)');
+      g.addColorStop(0, 'rgba(96,86,220,0)'); g.addColorStop(.55, `rgba(70,124,255,${(a * .45).toFixed(3)})`); g.addColorStop(.92, `rgba(104,170,255,${a.toFixed(3)})`); g.addColorStop(1, 'rgba(104,170,255,0)');
       s.fillStyle = g; s.fillRect(x0, yb - h, 2.2, h + 6);
     }
     const soft = document.createElement('canvas'); soft.width = cv.width; soft.height = cv.height;
@@ -509,7 +510,7 @@ const globe = (() => {
     }
     bins.forEach((bn, i) => { if (!bn.length) return; x.fillStyle = `rgba(214,232,255,${((i + .5) / 7).toFixed(3)})`; x.beginPath(); for (let k = 0; k < bn.length; k += 3) x.rect(bn[k], bn[k + 1], bn[k + 2], bn[k + 2]); x.fill(); });
   }
-  /* ---------- the takeoff route: from off-screen top left, over the copy, landing on Dubai ---------- */
+  /* ---------- the intro route: from off-screen top left, over the copy, landing on Dubai ---------- */
   function routeAt(d, s) {
     const bx = geo.box, top = bx.top, S = [-W * .02, top * .62], C1 = [W * .3, -top * .06], C2 = [Math.max(W * .6, bx.right + (d[0] - bx.right) * .45), -top * .1], E = [d[0], d[1]], k = 1 - s; // stays above the card, descends after it
     return [k * k * k * S[0] + 3 * k * k * s * C1[0] + 3 * k * s * s * C2[0] + s * s * s * E[0], k * k * k * S[1] + 3 * k * k * s * C1[1] + 3 * k * s * s * C2[1] + s * s * s * E[1]];
@@ -519,18 +520,18 @@ const globe = (() => {
     const x = ctx, N = 140, pts = [], bx = geo.box, m = 10, clear = p => !(p[0] > bx.left - m && p[0] < bx.right + m && p[1] > bx.top - m && p[1] < bx.bottom + m);
     for (let i = 0; i <= N; i++) { const p = routeAt(d, i / N); p.ok = clear(p); pts.push(p); } // never drawn behind the glass card
     // the planned route: a fine dotted line
-    x.save(); x.setLineDash([1.5, 7]); x.lineCap = 'round'; x.lineWidth = 1.4; x.strokeStyle = 'rgba(240,204,120,.32)';
+    x.save(); x.setLineDash([1.5, 7]); x.lineCap = 'round'; x.lineWidth = 1.4; x.strokeStyle = 'rgba(237,94,170,.32)';
     x.beginPath(); pts.forEach((p, i) => (i && p.ok && pts[i - 1].ok) ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); x.restore();
     // the aircraft light: eases along the route, leaving a fading contrail, then rests before the next departure
     const period = 12000, travel = 8500, ph = REDUCED ? travel * .62 : t % period;
     if (ph > travel) return;
     const u = ph / travel, s = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, head = Math.round(s * N), tail = Math.max(0, head - 34);
     x.save(); x.lineCap = 'round';
-    for (let i = tail + 1; i <= head; i++) { if (!pts[i].ok || !pts[i - 1].ok) continue; const f = (i - tail) / (head - tail || 1); x.strokeStyle = `rgba(255,222,150,${(f * .8).toFixed(3)})`; x.lineWidth = .6 + f * 1.8; x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke(); }
+    for (let i = tail + 1; i <= head; i++) { if (!pts[i].ok || !pts[i - 1].ok) continue; const f = (i - tail) / (head - tail || 1); x.strokeStyle = `rgba(255,118,191,${(f * .8).toFixed(3)})`; x.lineWidth = .6 + f * 1.8; x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke(); }
     const p = pts[head], fade = Math.min(1, ph / 500, (travel - ph) / 400) * (p.ok ? 1 : 0);
-    let g = x.createRadialGradient(p[0], p[1], 0, p[0], p[1], 16); g.addColorStop(0, `rgba(255,232,170,${(.55 * fade).toFixed(3)})`); g.addColorStop(1, 'rgba(255,232,170,0)');
+    let g = x.createRadialGradient(p[0], p[1], 0, p[0], p[1], 16); g.addColorStop(0, `rgba(255,136,199,${(.55 * fade).toFixed(3)})`); g.addColorStop(1, 'rgba(255,136,199,0)');
     x.fillStyle = g; x.beginPath(); x.arc(p[0], p[1], 16, 0, 7); x.fill();
-    x.fillStyle = `rgba(255,250,232,${fade.toFixed(3)})`; x.beginPath(); x.arc(p[0], p[1], 2.2, 0, 7); x.fill();
+    x.fillStyle = `rgba(255,232,244,${fade.toFixed(3)})`; x.beginPath(); x.arc(p[0], p[1], 2.2, 0, 7); x.fill();
     x.restore();
   }
 
@@ -572,11 +573,11 @@ const globe = (() => {
     // flight routes from Dubai, each with a travelling light
     x.lineWidth = Math.max(1, R * .0032);
     ARCS.forEach((arc, i) => {
-      x.strokeStyle = 'rgba(240,200,110,.5)'; x.beginPath(); let on = false;
+      x.strokeStyle = 'rgba(240,71,158,.5)'; x.beginPath(); let on = false;
       for (const p of arc) { const q = P(p); if (q[2] > 0 || q[3] > 1) { on ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); on = true; } else on = false; }
       x.stroke();
       const k = Math.floor(((t * .00012 + i * .17) % 1) * 48), q = P(arc[k]);
-      if (q[2] > 0 || q[3] > 1) { x.fillStyle = 'rgba(255,236,190,.85)'; x.beginPath(); x.arc(q[0], q[1], Math.max(1.4, R * .006), 0, 7); x.fill(); }
+      if (q[2] > 0 || q[3] > 1) { x.fillStyle = 'rgba(255,190,225,.85)'; x.beginPath(); x.arc(q[0], q[1], Math.max(1.4, R * .006), 0, 7); x.fill(); }
     });
     orbit(t, true);
     // Dubai
@@ -584,14 +585,14 @@ const globe = (() => {
     drawRoute(t, d);
     if (d[2] > 0) {
       const pr = (t % 2600) / 2600, r0 = R * .046;
-      g = x.createRadialGradient(d[0], d[1], 0, d[0], d[1], R * .13); g.addColorStop(0, 'rgba(255,214,120,.45)'); g.addColorStop(1, 'rgba(255,214,120,0)');
+      g = x.createRadialGradient(d[0], d[1], 0, d[0], d[1], R * .13); g.addColorStop(0, 'rgba(255,122,192,.45)'); g.addColorStop(1, 'rgba(255,122,192,0)');
       x.fillStyle = g; x.beginPath(); x.arc(d[0], d[1], R * .13, 0, 7); x.fill();
-      x.strokeStyle = `rgba(244,210,120,${(1 - pr) * .55})`; x.lineWidth = Math.max(1, R * .004); x.beginPath(); x.arc(d[0], d[1], r0 * (1 + pr * 1.6), 0, 7); x.stroke();
-      x.strokeStyle = '#f2cc72'; x.lineWidth = Math.max(1.5, R * .0068); x.beginPath(); x.arc(d[0], d[1], r0, 0, 7); x.stroke();
-      x.fillStyle = '#fff1c4'; x.shadowColor = 'rgba(255,200,90,.9)'; x.shadowBlur = R * .03; x.beginPath(); x.arc(d[0], d[1], R * .02, 0, 7); x.fill(); x.shadowBlur = 0;
+      x.strokeStyle = `rgba(242,93,172,${(1 - pr) * .55})`; x.lineWidth = Math.max(1, R * .004); x.beginPath(); x.arc(d[0], d[1], r0 * (1 + pr * 1.6), 0, 7); x.stroke();
+      x.strokeStyle = '#f058a9'; x.lineWidth = Math.max(1.5, R * .0068); x.beginPath(); x.arc(d[0], d[1], r0, 0, 7); x.stroke();
+      x.fillStyle = '#ffc4e3'; x.shadowColor = 'rgba(255,62,165,.9)'; x.shadowBlur = R * .03; x.beginPath(); x.arc(d[0], d[1], R * .02, 0, 7); x.fill(); x.shadowBlur = 0;
       const fs = Math.max(11, R * .062);
       x.font = `650 ${fs}px "Inter Variable", Inter, "Segoe UI", sans-serif`; if ('letterSpacing' in x) x.letterSpacing = `${(fs * .06).toFixed(1)}px`;
-      x.textBaseline = 'middle'; x.fillStyle = '#f4d27c'; x.fillText('DUBAI', d[0] + R * .085, d[1] - R * .04);
+      x.textBaseline = 'middle'; x.fillStyle = '#f261ae'; x.fillText('DUBAI', d[0] + R * .085, d[1] - R * .04);
       if ('letterSpacing' in x) x.letterSpacing = '0px';
     }
   }
@@ -604,7 +605,7 @@ const globe = (() => {
       for (let i = 0; i <= N; i++) {
         const th = i / N * Math.PI * 2, ex = Math.cos(th) * a, ey = Math.sin(th) * bb, X = cx + ex * cr - ey * sr, Y = cy + ex * sr + ey * cr;
         const k = Math.max(0, Math.min(1, (X - cx) / R + .15)), shimmer = .75 + .25 * Math.sin(th * 3 + t * .0004);
-        if (prev && k > 0) { x.strokeStyle = `rgba(240,200,110,${(.5 * k * k * shimmer).toFixed(3)})`; x.beginPath(); x.moveTo(prev[0], prev[1]); x.lineTo(X, Y); x.stroke(); }
+        if (prev && k > 0) { x.strokeStyle = `rgba(240,71,158,${(.5 * k * k * shimmer).toFixed(3)})`; x.beginPath(); x.moveTo(prev[0], prev[1]); x.lineTo(X, Y); x.stroke(); }
         prev = [X, Y];
       }
     }
@@ -676,12 +677,12 @@ function renderExperiences() {
     { v: 'sessions', i: 'sessions', t: tr('Live sessions'), d: tr('Talks, showcases and hands-on workshops running throughout the day.'), m: live ? tr('{live} live now · {left} left today', { live, left }) : tr('{left} left today', { left }), flag: sample(DATA.meta.sessionsAreSample, tr('Sample')) }
   ];
   $('#experiencesRoot').innerHTML = `<div class="xp">${expTabs('experiences')}
-    ${pageHead(tr('Experiences'), tr('Explore the GDRFA booth'), tr('Demos, learning tracks, the latest AI news and today’s sessions.'))}
+    ${pageHead(tr('Experiences'), tr('Explore the SAS booth'), tr('Demos, learning tracks, the latest AI news and today’s sessions.'))}
     <div class="xp-grid">${dest.map(c => `<button class="xp-card" data-action="nav" data-view="${c.v}"><span class="xp-ic">${ic(c.i)}</span><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p><span class="xp-meta"><span>${esc(c.m)}${c.flag ? ' ' + c.flag : ''}</span>${ic('arrow')}</span></button>`).join('')}</div>
     <div class="xp-lower">
       <div class="glass booth" id="boothPanel"></div>
       <section class="xp-journey" aria-label="${esc(tr('My AI Journey'))}"><span class="xp-ic gold">${ic('journey')}</span><h3>${tr('My AI Journey')}</h3>
-        <p>${tr('Answer three quick questions and Cleared for Takeoff will build a personalised Discover → Learn → Practice → Innovate journey.')}</p>
+        <p>${tr('Answer three quick questions and your AI agent will build a personalised Discover → Learn → Practice → Innovate journey.')}</p>
         <p class="small">${tr('Build your journey in under 2 minutes and take home a personalised Agentic AI Passport.')}</p>
         ${state.journey ? `<button class="btn btn-gold" data-action="nav" data-view="journey">${ic('journey')} ${tr('View my journey')}</button>` : `<button class="btn btn-gold" data-action="start-journey">${ic('journey')} ${tr('Start My AI Journey')}</button>`}
       </section>
@@ -705,7 +706,7 @@ function renderBooth() {
 const daysAgo = d => d === 0 ? tr('Today') : d === 1 ? tr('Yesterday') : tr('{d} days ago', { d });
 function renderNews() {
   $('#newsRoot').innerHTML = `${expTabs('news')}
-    <div class="view-head"><div><div class="eyebrow">${ic('live')} ${tr('Cleared for Takeoff Intelligence Feed')}</div><h2>${tr('Latest AI News')}</h2><p>${tr('Curated highlights on Agentic AI, government innovation, research and emerging technology.')}</p></div>
+    <div class="view-head"><div><div class="eyebrow">${ic('live')} ${tr('SAS AI Intelligence Feed')}</div><h2>${tr('Latest AI News')}</h2><p>${tr('Curated highlights on Agentic AI, government innovation, research and emerging technology.')}</p></div>
       <div class="news-tools">${sample(DATA.meta.newsIsSample, ic('alert') + ' ' + tr('Sample content · not live news'))}<label class="search">${ic('search')}<span class="sr-only">${tr('Search news')}</span><input id="newsSearch" placeholder="${esc(tr('Search the feed'))}" maxlength="60" value="${esc(state.newsQuery)}"></label></div></div>
     <div class="chips" id="newsChips" style="margin-bottom:1rem"></div>
     <div id="newsResults"></div>`;
@@ -715,7 +716,7 @@ function renderNews() {
 function newsCard(n, featured) {
   return `<button class="card${featured ? ' news-featured' : ''}" data-action="open-news" data-id="${n.id}">
     <div class="nart${featured ? ' nf-art' : ''}">${artSVG(CAT_COLORS[n.cat], hashStr(n.id) % 6)}${sample(DATA.meta.newsIsSample, tr('Sample'))}<span class="pill ncat">${esc(tr(CAT_LABEL[n.cat]))}</span></div>
-    <div class="card-body"><div class="small">${daysAgo(n.days)} · ${tr('{m} min read', { m: n.mins })} · ${tr('Cleared for Takeoff Editorial')}</div><h3>${esc(n.title)}</h3><p>${esc(featured ? n.summary : firstSentence(n.summary))}</p>${featured ? `<ul>${n.points.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
+    <div class="card-body"><div class="small">${daysAgo(n.days)} · ${tr('{m} min read', { m: n.mins })} · ${tr('SAS Booth Editorial')}</div><h3>${esc(n.title)}</h3><p>${esc(featured ? n.summary : firstSentence(n.summary))}</p>${featured ? `<ul>${n.points.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
     <div class="card-foot"><span class="pill">${esc(getTrack(n.track).title)}</span><span class="explore">${tr('Read summary')} ${ic('arrow')}</span></div></div></button>`;
 }
 function renderNewsResults() {
@@ -732,7 +733,7 @@ function renderNewsResults() {
    ===================================================================== */
 function renderDemos() {
   $('#demosRoot').innerHTML = `${expTabs('demos')}
-    <div class="view-head"><div><div class="eyebrow">${ic('pin')} ${tr('Around the GDRFA booth')}</div><h2>${tr('Explore Demos')}</h2><p>${tr('Six experiences showing how Agentic AI could shape residency, travel and government services.')}</p></div>${sample(DATA.meta.demosAreIllustrative, ic('alert') + ' ' + tr('Illustrative capabilities · not all are deployed GDRFA services'))}</div>
+    <div class="view-head"><div><div class="eyebrow">${ic('pin')} ${tr('Around the SAS booth')}</div><h2>${tr('Explore Demos')}</h2><p>${tr('Six experiences showing how Agentic AI could shape residency, travel and government services.')}</p></div>${sample(DATA.meta.demosAreIllustrative, ic('alert') + ' ' + tr('Illustrative capabilities · not all are generally available SAS products'))}</div>
     <div class="grid grid-3">${DATA.demos.map((d, i) => `
       <button class="card" data-action="open-demo" data-id="${d.id}">
         <div class="dart">${artSVG(d.colors, i + 2, 'bg')}<span class="pill dz">${ic('pin')}${esc(zone(d.zone).label)}</span><span class="pill ${d.live ? 'live' : 'gold'} ds">${esc(d.status)}</span><div class="big-ic">${ic(d.icon)}</div></div>
@@ -748,7 +749,7 @@ function renderTracks() {
   const f = state.trackFilter, levels = ['all', 'Beginner', 'Intermediate', 'Advanced', 'All levels'];
   const list = DATA.tracks.filter(t => f === 'all' || t.level === f);
   $('#tracksRoot').innerHTML = `${expTabs('tracks')}
-    <div class="view-head"><div><div class="eyebrow">${ic('tracks')} ${tr('Cleared for Takeoff Academy')}</div><h2>${tr('Learning Tracks')}</h2><p>${tr('Six curated tracks — from first steps with AI agents to leading innovation programmes.')}</p></div>
+    <div class="view-head"><div><div class="eyebrow">${ic('tracks')} ${tr('Agentic AI Academy')}</div><h2>${tr('Learning Tracks')}</h2><p>${tr('Six curated tracks — from first steps with AI agents to leading innovation programmes.')}</p></div>
       <div class="chips">${levels.map(l => `<button class="chip${f === l ? ' active' : ''}" data-action="track-filter" data-filter="${l}">${l === 'all' ? tr('All tracks') : esc(tr(l))}</button>`).join('')}</div></div>
     <div class="grid grid-3">${list.map(t => { const i = DATA.tracks.indexOf(t); return `
       <button class="card tv-card" data-action="open-track" data-id="${t.id}">
@@ -757,7 +758,7 @@ function renderTracks() {
           <ul class="mod-list">${t.modules.slice(0, 3).map((m, k) => `<li><b>0${k + 1}</b>${esc(m)}</li>`).join('')}</ul>
           <div class="card-foot"><span class="small">${tr('{m} modules · {c} courses', { m: t.modules.length, c: CATALOG.courses.filter(c => c.tracks.includes(t.id)).length })}</span><span class="explore">${tr('Explore track')} ${ic('arrow')}</span></div></div>
       </button>`; }).join('') || `<div class="empty">${tr('No tracks at this level.')}</div>`}</div>
-    <div class="cta-banner"><div class="dialog-ic" style="margin:0">${ic('spark')}</div><div><h3>${tr('Not sure where to start?')}</h3><p>${tr('Answer three quick questions and Cleared for Takeoff will build a personalised Discover → Learn → Practice → Innovate journey.')}</p></div><button class="btn btn-gold" data-action="start-journey">${ic('journey')} ${tr('Start Your AI Journey')}</button></div>`;
+    <div class="cta-banner"><div class="dialog-ic" style="margin:0">${ic('spark')}</div><div><h3>${tr('Not sure where to start?')}</h3><p>${tr('Answer three quick questions and your AI agent will build a personalised Discover → Learn → Practice → Innovate journey.')}</p></div><button class="btn btn-gold" data-action="start-journey">${ic('journey')} ${tr('Start Your AI Journey')}</button></div>`;
 }
 
 /* =====================================================================
@@ -765,7 +766,7 @@ function renderTracks() {
    ===================================================================== */
 function renderSessions() {
   $('#sessionsRoot').innerHTML = `${expTabs('sessions')}
-    <div class="view-head"><div><div class="eyebrow">${ic('live')} ${tr('GDRFA booth programme')}</div><h2>${tr('Live Sessions')}</h2><p>${tr('Talks, showcases and hands-on workshops running throughout the day. Tap a session for details.')}</p></div>${sample(DATA.meta.sessionsAreSample, ic('alert') + ' ' + tr('Sample schedule'))}</div>
+    <div class="view-head"><div><div class="eyebrow">${ic('live')} ${tr('SAS booth programme')}</div><h2>${tr('Live Sessions')}</h2><p>${tr('Talks, showcases and hands-on workshops running throughout the day. Tap a session for details.')}</p></div>${sample(DATA.meta.sessionsAreSample, ic('alert') + ' ' + tr('Sample schedule'))}</div>
     <div class="sessions-layout"><div><div class="chips" id="sessChips" style="margin-bottom:1rem"></div><div class="timeline" id="sessList"></div></div>
     <div><div class="glass map"><div class="panel-head">${ic('pin')}<h3>${tr('BOOTH MAP')}</h3><span class="spacer"></span><span class="small">${tr('Tap a zone to filter')}</span></div><div id="boothMap"></div><div class="zone-legend" id="zoneLegend"></div></div>
     <div class="glass side-box" style="margin-top:1rem;padding:1.1rem"><div class="panel-head" style="margin-bottom:.4rem">${ic('passport')}<h3 style="font-size:1.1rem">${tr('PASSPORT TIP')}</h3></div><p class="small" style="font-size:.82rem;line-height:1.5;color:var(--text-2)">${tr('Open a session and tap “I attended this session” to add it to your Agentic AI Passport.')}</p></div></div></div>`;
@@ -785,15 +786,15 @@ function renderSessionList() {
     </button>`).join('') || `<div class="empty">${tr('No sessions match this filter.')}</div>`;
   const zs = DATA.booth.zones;
   $('#boothMap').innerHTML = `<svg viewBox="0 0 480 300" role="img" aria-label="${esc(tr('Booth map'))}" direction="ltr" style="direction:ltr">
-    <rect x="4" y="4" width="472" height="292" rx="14" fill="rgba(46,139,255,.04)" stroke="rgba(96,170,255,.25)" stroke-dasharray="4 6"/>
+    <rect x="4" y="4" width="472" height="292" rx="14" fill="rgba(24,128,236,.04)" stroke="rgba(96,170,255,.25)" stroke-dasharray="4 6"/>
     ${zs.map(z => { const on = zf === z.id, cnt = ss.filter(s => s.zone === z.id && s.status !== 'done').length, demos = DATA.demos.filter(d => d.zone === z.id); return `<g class="zone-shape" data-action="zone-filter" data-zone="${z.id}" role="button" tabindex="0" aria-label="${esc(z.label)}">
-      <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="10" fill="${on ? 'rgba(46,139,255,.35)' : 'rgba(46,139,255,.1)'}" stroke="${on ? '#46d2ff' : 'rgba(96,170,255,.4)'}"/>
+      <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="10" fill="${on ? 'rgba(24,128,236,.35)' : 'rgba(24,128,236,.1)'}" stroke="${on ? '#52a3ff' : 'rgba(96,170,255,.4)'}"/>
       <text x="${z.x + 12}" y="${z.y + 26}" fill="#eaf3ff" font-family="${I18N.lang === 'ar' ? 'Noto Kufi Arabic,' : ''}Rajdhani,Segoe UI,sans-serif" font-weight="700" font-size="${z.id === 'main' ? 20 : 17}">${esc(z.id === 'main' ? tr('MAIN STAGE') : tr('ZONE {z}', { z: z.short }))}</text>
       <text x="${z.x + 12}" y="${z.y + 46}" fill="#a9bfdf" font-family="${I18N.lang === 'ar' ? 'Noto Sans Arabic,' : ''}Inter,Segoe UI,sans-serif" font-size="11">${esc(z.label.split('· ')[1] || tr('Talks & panels'))}</text>
-      ${demos.map((d, k) => `<circle cx="${z.x + 20 + k * 22}" cy="${z.y + z.h - 22}" r="7" fill="#d8b15b"/>`).join('')}
+      ${demos.map((d, k) => `<circle cx="${z.x + 20 + k * 22}" cy="${z.y + z.h - 22}" r="7" fill="#db127d"/>`).join('')}
       ${cnt ? `<text x="${z.x + z.w - 12}" y="${z.y + z.h - 16}" text-anchor="end" fill="#3be3a1" font-family="Inter,sans-serif" font-size="11" font-weight="600">${cnt > 1 ? tr('{n} sessions', { n: cnt }) : tr('1 session')}</text>` : ''}</g>`; }).join('')}
     <g><circle cx="455" cy="282" r="0"/></g></svg>`;
-  $('#zoneLegend').innerHTML = `<div class="small" style="display:flex;gap:1rem;flex-wrap:wrap"><span><span style="display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#d8b15b"></span> ${tr('Demo station')}</span><span style="color:var(--live)">● ${tr('Sessions remaining today')}</span></div>` +
+  $('#zoneLegend').innerHTML = `<div class="small" style="display:flex;gap:1rem;flex-wrap:wrap"><span><span style="display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#db127d"></span> ${tr('Demo station')}</span><span style="color:var(--live)">● ${tr('Sessions remaining today')}</span></div>` +
     zs.filter(z => DATA.demos.some(d => d.zone === z.id)).map(z => `<div class="demo-chips"><span class="small" style="min-width:7.5rem">${esc(z.label)}</span>${DATA.demos.filter(d => d.zone === z.id).map(d => `<button class="demo-chip" data-action="open-demo" data-id="${d.id}">${ic(d.icon)}${esc(tr(DEMO_SHORT[d.id]))}</button>`).join('')}</div>`).join('');
 }
 
@@ -811,7 +812,7 @@ function renderAskSide() {
    ===================================================================== */
 const blocksHTML = blocks => blocks.map(([t, v]) => t === 'p' ? `<p>${esc(v)}</p>` : t === 'ul' ? `<ul>${v.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="note">${esc(v)}</p>`).join('');
 function renderAbout() {
-  const sections = [['agent', tr('What is Agentic AI?'), R.agentic()], ['layers', tr('Generative AI and Agentic AI'), R.genVsAgentic()], ['gov', tr('GDRFA at GITEX'), R.about()], ['shield', tr('Your privacy at this kiosk'), R.privacy()]];
+  const sections = [['agent', tr('What is Agentic AI?'), R.agentic()], ['layers', tr('Generative AI and Agentic AI'), R.genVsAgentic()], ['gov', tr('SAS at GITEX'), R.about()], ['shield', tr('Your privacy at this kiosk'), R.privacy()]];
   $('#aboutRoot').innerHTML = `<div class="xp">${pageHead(tr('About'), tr('About Agentic AI'), tr('Your interactive guide to the Agentic AI future.'))}
     <div class="ab-grid">${sections.map(([i, t, r]) => `<section class="ab-card"><h3><span class="xp-ic">${ic(i)}</span>${esc(t)}</h3>${blocksHTML(r.blocks)}${i === 'shield' ? `<button class="btn btn-ghost btn-sm ab-reset" data-action="reset">${ic('reset')} ${tr('Reset experience')}</button>` : ''}</section>`).join('')}</div>
     <div class="ab-actions"><button class="btn btn-gold" data-action="nav" data-view="ask">${ic('chat')} ${tr('Talk to AI')}</button><button class="btn btn-ghost" data-action="nav" data-view="experiences">${ic('stack')} ${tr('Explore Experiences')}</button></div></div>`;
@@ -841,7 +842,7 @@ function openTrack(id) {
     <div><div class="side-box"><dl class="kv"><dt>${tr('Level')}</dt><dd>${esc(tr(t.level))}</dd><dt>${tr('Duration')}</dt><dd>${esc(t.duration)}</dd><dt>${tr('Best for')}</dt><dd>${t.interests.map(i => esc(byId(DATA.interests, i).label)).join(tr(', '))}</dd></dl></div>
       ${demos.length ? `<div class="side-box"><h4>${tr('Related demos')}</h4><div class="q-list">${demos.map(d => `<button class="chip" data-action="open-demo" data-id="${d.id}">${ic(d.icon)}${esc(d.title)}</button>`).join('')}</div></div>` : ''}
       ${sess.length ? `<div class="side-box"><h4>${tr('Related sessions')}</h4><div class="q-list">${sess.map(s => `<button class="chip" data-action="open-session" data-id="${s.id}">${ic('sessions')}${fmtTime(s.start)} · ${esc(s.title)}</button>`).join('')}</div></div>` : ''}
-      <div class="modal-actions"><button class="btn btn-gold" data-action="personalize" data-id="${t.id}">${ic('journey')} ${tr('Personalize My Journey')}</button><button class="btn btn-ghost" data-action="ask" data-q="Tell me about the ${esc(byId(DATA_EN.tracks, t.id).title)} track" data-label="${esc(tr('Tell me about the {t} track', { t: t.title }))}">${ic('ask')} ${tr('Ask Cleared for Takeoff')}</button></div></div>
+      <div class="modal-actions"><button class="btn btn-gold" data-action="personalize" data-id="${t.id}">${ic('journey')} ${tr('Personalize My Journey')}</button><button class="btn btn-ghost" data-action="ask" data-q="Tell me about the ${esc(byId(DATA_EN.tracks, t.id).title)} track" data-label="${esc(tr('Tell me about the {t} track', { t: t.title }))}">${ic('ask')} ${tr('Ask the SAS Assistant')}</button></div></div>
     <div class="full"><section><h4>${tr('Recommended courses by level')}</h4>${coursesByLevelHTML(t.id)}</section></div>` });
 }
 function coursesByLevelHTML(trackId) {
@@ -858,7 +859,7 @@ function openCourse(id) {
       <section><h4>${tr('Details')}</h4><dl class="kv"><dt>${tr('Provider')}</dt><dd>${esc(c.provider)}</dd>${c.category ? `<dt>${tr('Category')}</dt><dd>${esc(tr(c.category))}</dd>` : ''}<dt>${tr('Level')}</dt><dd>${tr(LEVEL_LABEL[c.level])}${'providerLevel' in c && c.providerLevel !== LEVEL_LABEL[c.level] ? ` <span class="small">(${c.providerLevel ? tr('{p} lists it as {l}', { p: esc(c.provider), l: esc(tr(c.providerLevel)) }) : tr('no level stated by {p}', { p: esc(c.provider) })})</span>` : ''}</dd><dt>${tr('Format')}</dt><dd>${esc(tr(c.format))}</dd><dt>${tr('Effort')}</dt><dd>≈ ${fmtHours(c.hours)}</dd><dt>${tr('Access')}</dt><dd>${tr(COST_LABEL[c.cost] || 'See provider')}</dd>${c.verifiedOn ? `<dt>${tr('Checked')}</dt><dd>${esc(new Date(c.verifiedOn + 'T12:00:00Z').toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short', year: 'numeric' }))}</dd>` : ''}</dl></section>
       <section><h4>${tr('Part of these tracks')}</h4><div class="chips">${relTrackChips(c.tracks)}</div></section></div>
     <div><div class="side-box course-qr"><h4>${tr('Open on your phone')}</h4><canvas id="courseQr" width="300" height="300" aria-label="${esc(tr('QR code linking to {t}', { t: c.title }))}"></canvas><p class="small" dir="ltr">${esc(c.url.replace(/^https?:\/\//, ''))}</p><a class="btn btn-ghost btn-sm" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${ic('arrow')} ${tr('Open the course page')}</a></div>
-      <p class="disclaimer">${ic('info')}<span>${tr('External course by {p}. Content, pricing and certificates are set by the provider and may change; GDRFA does not operate this course.', { p: esc(c.provider) })}</span></p></div>` });
+      <p class="disclaimer">${ic('info')}<span>${tr('External course by {p}. Content, pricing and certificates are set by the provider and may change.', { p: esc(c.provider) })}</span></p></div>` });
   const cv = $('#courseQr');
   try { const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 300, 300); QR.draw(x, QR.encode(c.url), 0, 0, 300); }
   catch (e) { cv.replaceWith(Object.assign(document.createElement('p'), { textContent: c.url })); }
@@ -873,7 +874,7 @@ function openDemo(id) {
     <div><div class="side-box"><dl class="kv"><dt>${tr('Location')}</dt><dd>${esc(zone(d.zone).label)}</dd><dt>${tr('Format')}</dt><dd>${esc(d.status)}</dd></dl></div>
       <div class="side-box"><h4>${tr('Related learning tracks')}</h4><div class="q-list">${relTrackChips(d.tracks)}</div></div>
       <div class="side-box"><h4>${tr('Ask the AI assistant')}</h4><div class="q-list">${d.questions.map(q => `<button class="chip" data-action="ask" data-q="${esc(q)}">${ic('ask')}${esc(tr(q))}</button>`).join('')}</div></div>
-      ${d.live || DATA.meta.demosAreIllustrative ? `<p class="disclaimer">${ic('alert')}<span>${d.live ? tr('Running at the booth now. Your name, email and photo never leave this kiosk; only your answers are used to recommend courses.') : tr('Illustrative capability shown for demonstration and discussion. It does not necessarily represent a deployed GDRFA service.')}</span></p>` : ''}</div>` });
+      ${d.live || DATA.meta.demosAreIllustrative ? `<p class="disclaimer">${ic('alert')}<span>${d.live ? tr('Running at the booth now. Your name, email and photo never leave this kiosk; only your answers are used to recommend courses.') : tr('Illustrative capability shown for demonstration and discussion. It does not necessarily represent a generally available SAS product.')}</span></p>` : ''}</div>` });
 }
 function openSession(id) {
   const s = sessWithStatus(id); if (!s) return;
@@ -883,24 +884,24 @@ function openSession(id) {
       <section><h4>${tr('Agenda')}</h4><ul class="steps-list">${s.agenda.map(a => `<li>${esc(a)}</li>`).join('')}</ul></section>
       <section><h4>${tr('Related')}</h4><div class="chips"><button class="chip" data-action="open-track" data-id="${t.id}">${ic(t.icon)}${esc(t.title)}</button><button class="chip" data-action="open-demo" data-id="${d.id}">${ic(d.icon)}${esc(d.title)}</button></div></section></div>
     <div><div class="side-box"><dl class="kv"><dt>${tr('Time')}</dt><dd>${sessRange(s)}</dd><dt>${tr('Status')}</dt><dd>${s.status === 'live' ? tr('Live now') : s.status === 'upcoming' ? tr('Starts in {m} min', { m: Math.max(1, Math.round((s.start - Date.now()) / 60000)) }) : tr('Completed')}</dd><dt>${tr('Location')}</dt><dd>${esc(zone(s.zone).label)}</dd><dt>${tr('Host')}</dt><dd>${esc(s.host)}${DATA.meta.sessionsAreSample ? ' ' + tr('(sample)') : ''}</dd><dt>${tr('Format')}</dt><dd>${esc(tr(s.type))} · ${tr('{m} min', { m: s.mins })}</dd>${s.seats ? `<dt>${tr('Seats')}</dt><dd>${tr('{n} per group', { n: s.seats })}</dd>` : ''}</dl></div>
-      <div class="modal-actions"><button class="btn ${att ? 'btn-ghost' : 'btn-gold'}" data-action="mark-attended" data-id="${s.id}">${ic('check')} ${att ? tr('Attended — added to passport') : tr('I attended this session')}</button><button class="btn btn-ghost" data-action="ask" data-q="Tell me about ${esc(byId(DATA_EN.sessions, s.id).title)}" data-label="${esc(tr('Tell me about {t}', { t: s.title }))}">${ic('ask')} ${tr('Ask Cleared for Takeoff')}</button></div>
+      <div class="modal-actions"><button class="btn ${att ? 'btn-ghost' : 'btn-gold'}" data-action="mark-attended" data-id="${s.id}">${ic('check')} ${att ? tr('Attended — added to passport') : tr('I attended this session')}</button><button class="btn btn-ghost" data-action="ask" data-q="Tell me about ${esc(byId(DATA_EN.sessions, s.id).title)}" data-label="${esc(tr('Tell me about {t}', { t: s.title }))}">${ic('ask')} ${tr('Ask the SAS Assistant')}</button></div>
       ${DATA.meta.sessionsAreSample ? `<p class="disclaimer">${ic('alert')}<span>${tr('Session times and hosts are sample data.')}</span></p>` : ''}</div>` });
 }
 function openNews(id) {
   const n = getNews(id); if (!n) return; const t = getTrack(n.track);
   openModal({ colors: CAT_COLORS[n.cat], icon: 'news', title: n.title, labels: `<span class="pill">${esc(tr(CAT_LABEL[n.cat]))}</span>${sample(DATA.meta.newsIsSample, tr('Sample content · not live news'))}`, body: `
     <div><section><h4>${tr('Summary')}</h4><p>${esc(n.summary)}</p></section><section><h4>${tr('Key points')}</h4><ul>${n.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section></div>
-    <div><div class="side-box"><dl class="kv"><dt>${tr('Category')}</dt><dd>${esc(tr(CAT_LABEL[n.cat]))}</dd><dt>${tr('Published')}</dt><dd>${daysAgo(n.days)}</dd><dt>${tr('Reading')}</dt><dd>${tr('{m} min', { m: n.mins })}</dd><dt>${tr('Source')}</dt><dd>${tr('Cleared for Takeoff Editorial')}</dd></dl></div>
+    <div><div class="side-box"><dl class="kv"><dt>${tr('Category')}</dt><dd>${esc(tr(CAT_LABEL[n.cat]))}</dd><dt>${tr('Published')}</dt><dd>${daysAgo(n.days)}</dd><dt>${tr('Reading')}</dt><dd>${tr('{m} min', { m: n.mins })}</dd><dt>${tr('Source')}</dt><dd>${tr('SAS Booth Editorial')}</dd></dl></div>
       <div class="side-box"><h4>${tr('Learn more')}</h4><div class="q-list"><button class="chip" data-action="open-track" data-id="${t.id}">${ic(t.icon)}${esc(t.title)}</button></div></div>
-      <div class="modal-actions"><button class="btn btn-ghost" data-action="ask" data-q="Tell me more about ${esc(byId(DATA_EN.news, n.id).title)}" data-label="${esc(tr('Tell me more about {t}', { t: n.title }))}">${ic('ask')} ${tr('Ask Cleared for Takeoff about this')}</button></div>
+      <div class="modal-actions"><button class="btn btn-ghost" data-action="ask" data-q="Tell me more about ${esc(byId(DATA_EN.news, n.id).title)}" data-label="${esc(tr('Tell me more about {t}', { t: n.title }))}">${ic('ask')} ${tr('Ask the booth assistant about this')}</button></div>
       ${DATA.meta.newsIsSample ? `<p class="disclaimer">${ic('alert')}<span>${tr('Curated illustrative summary created for this prototype. It is not a live news article and has no external source link.')}</span></p>` : ''}</div>` });
 }
 function openQRDest() {
   const p = state.passport, j = state.journey; if (!p || !j) return;
   const live = /^https?:/.test(p.qrText) && !p.qrText.startsWith('https://example.com');
-  openModal({ colors: ['#b8862b', '#46d2ff'], icon: 'qr', title: tr('Your journey on your phone'), labels: live ? '' : `<span class="demo-label">${tr('Offline preview')}</span>`, single: true, body: `
+  openModal({ colors: ['#a30d5d', '#52a3ff'], icon: 'qr', title: tr('Your journey on your phone'), labels: live ? '' : `<span class="demo-label">${tr('Offline preview')}</span>`, single: true, body: `
     <div class="phone"><div class="phone-screen"><div class="phone-bar">${ic('shield')}<span dir="ltr">${esc(p.qrText.split('#')[0])}</span></div>
-      <div class="phone-c"><div class="eyebrow">${tr('Cleared for Takeoff · My Journey')}</div><h4>${esc(j.primary.title)}</h4><p class="small" style="color:var(--text-2)">${tr('{l} level', { l: esc(j.levelName) })} · ${esc(j.code)}</p>
+      <div class="phone-c"><div class="eyebrow">${tr('Unleash Your Agent · My Journey')}</div><h4>${esc(j.primary.title)}</h4><p class="small" style="color:var(--text-2)">${tr('{l} level', { l: esc(j.levelName) })} · ${esc(j.code)}</p>
       ${j.stages.map((s, i) => `<div class="pst"><span class="stage-num" style="width:1.6rem;height:1.6rem;font-size:.8rem">${i + 1}</span><div><b>${esc(s.label.toUpperCase())}</b>${s.courses.map(c => esc(c.title)).join(' · ')}</div></div>`).join('')}
       </div></div></div>
     <p class="disclaimer" style="justify-content:center">${ic('info')}<span>${live ? tr('Scanning the passport QR code opens this page on the visitor’s phone, with links to every recommended course.') : tr('The page is opened from disk, so the QR code uses a placeholder address. Deploy the app (or set PUBLIC_BASE_URL) for working links.')} ${tr('The link contains only the journey code, track, level and course codes — never a name, email or photo.')}</span></p>` });
@@ -918,14 +919,14 @@ const TOPIC_TRACK = [[['agent', 'agents', 'agentic'], 'agentic'], [['security', 
 const detectRole = t => Object.keys(ROLE_WORDS).find(r => kw(t, ROLE_WORDS[r]));
 
 const R = {
-  welcome: () => ({ blocks: [P(tr('Hello! Welcome to Agentic AI: Cleared for Takeoff — I’m your AI guide to the GDRFA booth. Ask me about Agentic AI, today’s sessions or the demos around you — or let me build your personalised learning journey.'))], actions: [{ label: tr('Start My AI Journey'), action: 'start-journey', gold: true }] }),
-  greet: () => ({ blocks: [P(tr('Hello and welcome to the GDRFA booth at GITEX! I can explain Agentic AI, show you today’s sessions and demos, recommend a learning track, or create your Agentic AI Passport.'))], follow: DATA.defaultSuggestions }),
-  thanks: () => ({ blocks: [P(tr('You’re welcome! Enjoy the booth — and don’t forget to collect your Agentic AI Passport before you leave.'))], actions: [{ label: tr('Create my passport'), action: 'start-journey', gold: true }], follow: ['What sessions are happening today?', 'What demos are available at the GDRFA booth?'] }),
+  welcome: () => ({ blocks: [P(tr('Hello! Welcome to Agentic AI: Unleash Your Agent — I’m your AI guide to the SAS booth. Ask me about Agentic AI, today’s sessions or the demos around you — or let me build your personalised learning journey.'))], actions: [{ label: tr('Start My AI Journey'), action: 'start-journey', gold: true }] }),
+  greet: () => ({ blocks: [P(tr('Hello and welcome to the SAS booth at GITEX! I can explain Agentic AI, show you today’s sessions and demos, recommend a learning track, or create your Agentic AI Passport.'))], follow: DATA.defaultSuggestions }),
+  thanks: () => ({ blocks: [P(tr('You’re welcome! Enjoy the booth — and don’t forget to collect your Agentic AI Passport before you leave.'))], actions: [{ label: tr('Create my passport'), action: 'start-journey', gold: true }], follow: ['What sessions are happening today?', 'What demos are available at the SAS booth?'] }),
   agentic: () => ({ blocks: [P(tr('Agentic AI describes AI systems that can pursue a goal with a degree of autonomy. Instead of only answering a question, an agent plans the steps, uses tools and data, takes actions and checks the result — while people set the goals and stay in control.')),
     UL([tr('Perceive — understand the request and its context'), tr('Plan — break the goal into steps'), tr('Act — use tools, systems and data'), tr('Reflect — check results and ask a human when unsure')]),
     P(tr('In government, that could mean an assistant that not only explains a service, but also pre-checks an application and tells you exactly what is missing (illustrative example).'))],
     actions: [{ label: tr('Agentic AI Foundations track'), action: 'open-track', id: 'agentic' }, { label: tr('See the Knowledge Assistant demo'), action: 'open-demo', id: 'knowledge' }],
-    follow: ['How is Agentic AI different from Generative AI?', 'What demos are available at the GDRFA booth?', 'Which learning track is right for me?'] }),
+    follow: ['How is Agentic AI different from Generative AI?', 'What demos are available at the SAS booth?', 'Which learning track is right for me?'] }),
   genVsAgentic: () => ({ blocks: [P(tr('Generative AI creates content — text, images or code — in response to a prompt. Agentic AI uses generative models as a building block and adds goals, planning, memory and tool use, so it can complete multi-step tasks.')),
     UL([tr('Generative AI: answers and creates'), tr('Agentic AI: plans, acts and checks its own work'), tr('Both: need good data, clear guardrails and human oversight')])],
     actions: [{ label: getTrack('agentic').title, action: 'open-track', id: 'agentic' }], follow: ['What is Agentic AI?', 'Can I build my own AI agent at the booth?', 'What are the latest AI developments in government?'] }),
@@ -933,11 +934,11 @@ const R = {
     const map = [[['government', 'public', 'gov'], 'gov'], [['research', 'study', 'studies', 'publication', 'publications', 'paper', 'papers'], 'research'], [['event', 'events', 'conference', 'conferences', 'gitex'], 'events'], [['emerging', 'future', 'quantum', 'twin', 'twins', 'edge'], 'emerging'], [['agentic', 'agent', 'agents'], 'agentic']];
     const cat = (map.find(([k]) => kw(t, k)) || [])[1];
     const items = DATA.news.filter(n => !cat || n.cat === cat).sort((a, b) => a.days - b.days).slice(0, 3);
-    return { blocks: [P(cat ? tr('Here are the latest {c} highlights from the Cleared for Takeoff feed:', { c: tr(CAT_LABEL[cat]) }) : tr('Here are the latest highlights from the Cleared for Takeoff feed:')), UL(items.map(n => `${n.title} — ${firstSentence(n.summary)}`)), ...(DATA.meta.newsIsSample ? [NOTE(tr('Curated sample content — not live news.'))] : [])],
+    return { blocks: [P(cat ? tr('Here are the latest {c} highlights from the SAS booth feed:', { c: tr(CAT_LABEL[cat]) }) : tr('Here are the latest highlights from the SAS booth feed:')), UL(items.map(n => `${n.title} — ${firstSentence(n.summary)}`)), ...(DATA.meta.newsIsSample ? [NOTE(tr('Curated sample content — not live news.'))] : [])],
       actions: [{ label: tr('Open Latest AI News'), action: 'nav', view: 'news' }, { label: tr('Read: {t}', { t: items[0].title.slice(0, 38) + '…' }), action: 'open-news', id: items[0].id }],
-      follow: ['What is Agentic AI?', 'What demos are available at the GDRFA booth?', 'Which learning track is right for me?'] };
+      follow: ['What is Agentic AI?', 'What demos are available at the SAS booth?', 'Which learning track is right for me?'] };
   },
-  demos: () => ({ blocks: [P(tr('There are six experiences around the GDRFA booth:')), UL(DATA.demos.map(d => `${d.title} — ${zone(d.zone).label} · ${d.status}`)), ...(DATA.meta.demosAreIllustrative ? [NOTE(tr('Illustrative capabilities for demonstration; not all are deployed GDRFA services.'))] : [])],
+  demos: () => ({ blocks: [P(tr('There are six experiences around the SAS booth:')), UL(DATA.demos.map(d => `${d.title} — ${zone(d.zone).label} · ${d.status}`)), ...(DATA.meta.demosAreIllustrative ? [NOTE(tr('Illustrative capabilities for demonstration; not all are generally available SAS products.'))] : [])],
     actions: [{ label: tr('Explore Demos'), action: 'nav', view: 'demos' }, { label: tr('Open Knowledge Assistant'), action: 'open-demo', id: 'knowledge' }],
     follow: ['How does the knowledge assistant avoid wrong answers?', 'How is privacy protected in the border experience?', 'Where is the Innovation Studio?'] }),
   sessions(t) {
@@ -950,10 +951,10 @@ const R = {
     if (DATA.meta.sessionsAreSample) blocks.push(NOTE(tr('Sample schedule.')));
     const first = up[0] || live;
     return { blocks, actions: [{ label: tr('Open Live Sessions'), action: 'nav', view: 'sessions' }, ...(first ? [{ label: tr('Details: {t}', { t: first.title.slice(0, 30) + (first.title.length > 30 ? '…' : '') }), action: 'open-session', id: first.id }] : [])],
-      follow: [first ? ['Tell me about ' + byId(DATA_EN.sessions, first.id).title, tr('Tell me about {t}', { t: first.title })] : 'What demos are available at the GDRFA booth?', 'When is the next workshop?', 'Which learning track is right for me?'] };
+      follow: [first ? ['Tell me about ' + byId(DATA_EN.sessions, first.id).title, tr('Tell me about {t}', { t: first.title })] : 'What demos are available at the SAS booth?', 'When is the next workshop?', 'Which learning track is right for me?'] };
   },
   where: () => ({ blocks: [P(tr('The booth is organised into five areas:')), UL(DATA.booth.zones.map(z => `${z.label}${DATA.demos.filter(d => d.zone === z.id).length ? ' — ' + DATA.demos.filter(d => d.zone === z.id).map(d => tr(DEMO_SHORT[d.id])).join(tr(', ')) : ' — ' + tr('talks, keynotes and panels')}`))],
-    actions: [{ label: tr('Open booth map'), action: 'nav', view: 'sessions' }], follow: ['What sessions are happening today?', 'What demos are available at the GDRFA booth?'] }),
+    actions: [{ label: tr('Open booth map'), action: 'nav', view: 'sessions' }], follow: ['What sessions are happening today?', 'What demos are available at the SAS booth?'] }),
   recoAsk(t) {
     const topic = TOPIC_TRACK.find(([k]) => kw(t, k));
     if (topic) { const trk = getTrack(topic[1]); return { blocks: [P(tr('For that topic, I recommend “{t}” ({l}, {d}). {desc}', { t: trk.title, l: tr(trk.level), d: trk.duration, desc: trk.desc })), UL(trk.modules.slice(0, 3))], actions: [{ label: tr('Explore {t}', { t: trk.title }), action: 'open-track', id: trk.id }, { label: tr('Personalise my journey'), action: 'start-journey', gold: true }], follow: ['Which learning track is right for me?', 'What sessions are happening today?'] }; }
@@ -968,25 +969,25 @@ const R = {
       actions: [{ label: a.title, action: 'open-track', id: a.id }, { label: b.title, action: 'open-track', id: b.id }, { label: tr('Start My AI Journey'), action: 'start-journey', gold: true }],
       follow: ['What sessions are happening today?', 'What is the Agentic AI Passport?'] };
   },
-  tracksList: () => ({ blocks: [P(tr('Cleared for Takeoff offers six learning tracks:')), UL(DATA.tracks.map(t => `${t.title} — ${tr(t.level)}`))], actions: [{ label: tr('View Learning Tracks'), action: 'nav', view: 'tracks' }, { label: tr('Find my track'), action: 'start-journey', gold: true }], follow: ['Which learning track is right for me?', 'Tell me about the Cybersecurity in the AI Era track'] }),
-  passport: () => ({ blocks: [P(tr('The Agentic AI Passport is a personalised digital pass created at the end of your AI Journey. It shows your name, your photo or avatar, your recommended learning track, your level — Explorer, Practitioner or Innovator — any session you attended, and a QR code that opens your course list on your phone.')), P(tr('You can download it as an image and see yourself welcomed on the big screen.')), NOTE(ppSaveMode() === 'off' ? tr('Your name and photo stay on this kiosk and are cleared on reset. It is a keepsake, not an official document.') : ppSaveMode() === 'always' ? tr('Your passport is saved with GDRFA for {d} days so the QR code opens it again on your phone, and you can delete it there at any time. It is a keepsake, not an official document.', { d: ppDays() }) : tr('If you tick “Save my passport”, GDRFA keeps it for {d} days so the QR code opens it again on your phone, and you can delete it there at any time. Otherwise your name and photo stay on this kiosk and are cleared on reset. It is a keepsake, not an official document.', { d: ppDays() }))],
-    actions: state.passport ? [{ label: tr('View my passport'), action: 'nav', view: 'journey' }] : [{ label: tr('Create my passport'), action: 'start-journey', gold: true }], follow: ['How does Cleared for Takeoff personalise my journey?', 'Is my data stored?'] }),
+  tracksList: () => ({ blocks: [P(tr('Unleash Your Agent offers six learning tracks:')), UL(DATA.tracks.map(t => `${t.title} — ${tr(t.level)}`))], actions: [{ label: tr('View Learning Tracks'), action: 'nav', view: 'tracks' }, { label: tr('Find my track'), action: 'start-journey', gold: true }], follow: ['Which learning track is right for me?', 'Tell me about the Cybersecurity in the AI Era track'] }),
+  passport: () => ({ blocks: [P(tr('The Agentic AI Passport is a personalised digital pass created at the end of your AI Journey. It shows your name, your photo or avatar, your recommended learning track, your level — Explorer, Practitioner or Innovator — any session you attended, and a QR code that opens your course list on your phone.')), P(tr('You can download it as an image and see yourself welcomed on the big screen.')), NOTE(ppSaveMode() === 'off' ? tr('Your name and photo stay on this kiosk and are cleared on reset. It is a keepsake, not an official document.') : ppSaveMode() === 'always' ? tr('Your passport is saved with SAS for {d} days so the QR code opens it again on your phone, and you can delete it there at any time. It is a keepsake, not an official document.', { d: ppDays() }) : tr('If you tick “Save my passport”, SAS keeps it for {d} days so the QR code opens it again on your phone, and you can delete it there at any time. Otherwise your name and photo stay on this kiosk and are cleared on reset. It is a keepsake, not an official document.', { d: ppDays() }))],
+    actions: state.passport ? [{ label: tr('View my passport'), action: 'nav', view: 'journey' }] : [{ label: tr('Create my passport'), action: 'start-journey', gold: true }], follow: ['How does Unleash Your Agent personalise my journey?', 'Is my data stored?'] }),
   bigscreen: () => ({ blocks: [P(tr('After creating your passport, tap “Show on Big Screen” to see an 8-second welcome animation with your avatar, your name and your learning track. You will always be asked to confirm first, because it may be visible to people nearby.'))], actions: [{ label: tr('Start My AI Journey'), action: 'start-journey', gold: true }], follow: ['What is the Agentic AI Passport?', 'Is my data stored?'] }),
   journey: () => ({ blocks: [P(tr('Your AI Journey is built from three answers: your role, your experience with AI and your interests. An AI recommender matches them to a primary learning track and picks real courses for your level from a curated catalogue:')), UL([tr('Discover — a topic to explore, introductory courses and a demo to visit'), tr('Learn — core courses and a session to join'), tr('Practice — hands-on courses or labs'), tr('Innovate — a stretch course and a practical next step for your work')]), NOTE(tr('Only your three answers are used — never your name, email or photo. If the AI service is unavailable, transparent rules on this kiosk build the journey instead.'))],
     actions: [{ label: tr('Start My AI Journey'), action: 'start-journey', gold: true }], follow: ['What is the Agentic AI Passport?', 'Which learning track is right for me?'] }),
-  privacy: () => ({ blocks: [P(tr('Privacy first:')), UL([...(ppSaveMode() === 'off' ? [tr('Your name, email and photo stay in this kiosk’s memory and are never sent anywhere')] : [ppSaveMode() === 'always' ? tr('When you create your Agentic AI Passport, it is saved with GDRFA so its QR code keeps working') : tr('Your name, email and photo stay in this kiosk’s memory unless you tick “Save my passport” when you create it'), tr('A saved passport (name, email, organization, passport image and learning journey) is kept by GDRFA for {d} days so its QR code keeps working; the GDRFA booth team can see it, and you can delete it at any time from your phone', { d: ppDays() })]), tr('To recommend courses, only your role, AI experience and interests are sent to the AI course recommender'), ...(aiAvatarOn() ? [tr('If you choose the AI 3D Traveler avatar and tap “Create my 3D traveler”, your photo is sent to an external AI service to create it. Neither the service nor this kiosk keeps the photo')] : []), tr('Nothing is saved to browser storage'), tr('Everything on this kiosk is cleared when you press Reset, or after {s} seconds of inactivity', { s: CONFIG.idleResetSeconds })])], follow: ['What is the Agentic AI Passport?', 'How does Cleared for Takeoff personalise my journey?'] }),
-  about: () => ({ blocks: [P(tr('GDRFA — the General Directorate of Residency and Foreigners Affairs in Dubai — oversees residency, entry permits and related services. At GITEX, the booth explores how Agentic AI could make such services more proactive and seamless.')), NOTE(tr('For official services and information, please use GDRFA’s official channels. This assistant is a demo.'))], follow: ['What demos are available at the GDRFA booth?', 'What is Agentic AI?'] }),
-  help: () => ({ blocks: [P(tr('I’m the booth assistant for Agentic AI: Cleared for Takeoff. I answer from the booth’s content and course catalogue, and I can help you:')), UL([tr('Understand Agentic AI and Generative AI'), tr('Find today’s sessions and booth demos'), tr('Choose a learning track'), tr('Create your personalised AI Journey and Passport')])], follow: DATA.defaultSuggestions }),
+  privacy: () => ({ blocks: [P(tr('Privacy first:')), UL([...(ppSaveMode() === 'off' ? [tr('Your name, email and photo stay in this kiosk’s memory and are never sent anywhere')] : [ppSaveMode() === 'always' ? tr('When you create your Agentic AI Passport, it is saved with SAS so its QR code keeps working') : tr('Your name, email and photo stay in this kiosk’s memory unless you tick “Save my passport” when you create it'), tr('A saved passport (name, email, organization, passport image and learning journey) is kept by SAS for {d} days so its QR code keeps working; the SAS booth team can see it, and you can delete it at any time from your phone', { d: ppDays() })]), tr('To recommend courses, only your role, AI experience and interests are sent to the AI course recommender'), ...(aiAvatarOn() ? [tr('If you choose the AI 3D Traveler avatar and tap “Create my 3D traveler”, your photo is sent to an external AI service to create it. Neither the service nor this kiosk keeps the photo')] : []), tr('Nothing is saved to browser storage'), tr('Everything on this kiosk is cleared when you press Reset, or after {s} seconds of inactivity', { s: CONFIG.idleResetSeconds })])], follow: ['What is the Agentic AI Passport?', 'How does Unleash Your Agent personalise my journey?'] }),
+  about: () => ({ blocks: [P(tr('SAS is a global leader in data and AI. Its software and industry solutions, including the SAS Viya platform, help organisations turn data into trusted decisions. At GITEX, the booth explores how Agentic AI can make those decisions faster, smarter and more trustworthy.')), NOTE(tr('For product information and support, please visit sas.com or talk to the SAS team at the booth. This assistant is a demo.'))], follow: ['What demos are available at the SAS booth?', 'What is Agentic AI?'] }),
+  help: () => ({ blocks: [P(tr('I’m the booth assistant for Agentic AI: Unleash Your Agent. I answer from the booth’s content and course catalogue, and I can help you:')), UL([tr('Understand Agentic AI and Generative AI'), tr('Find today’s sessions and booth demos'), tr('Choose a learning track'), tr('Create your personalised AI Journey and Passport')])], follow: DATA.defaultSuggestions }),
   demo(d, t) {
     const where = kw(t, ['where', 'location', 'find', 'located']);
     const blocks = where ? [P(tr('{t} is in {z}. {o}', { t: d.title, z: zone(d.zone).label, o: d.overview }))] : [P(`${d.title} — ${zone(d.zone).label} · ${d.status}.`), P(d.overview), P(tr('How it works:')), UL(d.how)];
-    if (!d.live && DATA.meta.demosAreIllustrative) blocks.push(NOTE(tr('Illustrative capability — not necessarily a deployed GDRFA service.')));
+    if (!d.live && DATA.meta.demosAreIllustrative) blocks.push(NOTE(tr('Illustrative capability — not necessarily a generally available SAS product.')));
     return { blocks, actions: [{ label: tr('Open demo details'), action: 'open-demo', id: d.id }, { label: getTrack(d.tracks[0]).title, action: 'open-track', id: d.tracks[0] }], follow: d.questions.filter(q => norm(q) !== t).slice(0, 3) };
   },
   session(s0) {
     const s = sessWithStatus(s0.id), st = s.status === 'live' ? tr('Live now') : s.status === 'upcoming' ? tr('Upcoming') : tr('Completed');
     return { blocks: [P(tr('“{t}” — {ty}, {r} at {z} ({st}).', { t: s.title, ty: tr(s.type), r: sessRange(s), z: zone(s.zone).label, st })), P(s.desc), UL(s.agenda), ...(DATA.meta.sessionsAreSample ? [NOTE(tr('Sample schedule.'))] : [])],
-      actions: [{ label: tr('Session details'), action: 'open-session', id: s.id }, { label: getTrack(s.track).title, action: 'open-track', id: s.track }], follow: ['What sessions are happening today?', 'What demos are available at the GDRFA booth?'] };
+      actions: [{ label: tr('Session details'), action: 'open-session', id: s.id }, { label: getTrack(s.track).title, action: 'open-track', id: s.track }], follow: ['What sessions are happening today?', 'What demos are available at the SAS booth?'] };
   },
   track: trk => ({ blocks: [P(tr('“{t}” — {l} · {d}.', { t: trk.title, l: tr(trk.level), d: trk.duration })), P(trk.desc), P(tr('Recommended courses:')), UL(RULES.LEVELS.map(l => `${tr(LEVEL_LABEL[l])}: ${CATALOG.courses.filter(c => c.tracks.includes(trk.id) && c.level === l).map(c => `${c.title} (${c.provider})`).join('; ') || tr('see the neighbouring levels')}`))],
     actions: [{ label: tr('Explore track'), action: 'open-track', id: trk.id }, { label: tr('Personalise my journey'), action: 'personalize', id: trk.id, gold: true }], follow: ['Which learning track is right for me?', 'What sessions are happening today?'] }),
@@ -1048,13 +1049,13 @@ const AR_BRIDGE = [
   [/عرض|عروض|العروض|تجارب|التجارب|الجناح/, 'demos booth'],
   [/اخبار|الاخبار|احدث|اخر|تطورات|توجهات|ابحاث|منشورات/, 'news latest'], [/حكوم/, 'government'],
   [/اين|منطقه|المناطق|خريطه|موقع/, 'where'], [/مسار|مسارات|تعلم|التعلم/, 'track learning'],
-  [/وكيل|وكلاء/, 'agentic agents'], [/اقامه|تاشيره|تاشيرات|الاداره العامه/, 'gdrfa residency visa'],
+  [/وكيل|وكلاء/, 'agentic agents'], [/ساس|شركه|اقامه|تاشيره|تاشيرات/, 'sas residency visa'],
   [/ماذا تستطيع|من انت|ساعدني|مساعده|كيف تعمل/, 'help what can you do'],
   [/مساعد المعرفه/, 'knowledge assistant'], [/المنافذ|الحدود|السفر|البوابات الذكيه|المطار/, 'border travel smart gates'], [/اتمته/, 'service automation'],
   [/استوديو الابتكار|الاستوديو/, 'innovation studio'], [/التحليلات|لوحه المعلومات|التنبؤ/, 'analytics forecasting'],
   [/الامن السيبراني|السيبراني|التزييف العميق/, 'cybersecurity'], [/تجربه المتعاملين/, 'customer experience'], [/البيانات/, 'data analytics'],
   [/التقنيات الناشئه|المستقبل|الكم/, 'emerging technology'], [/اول وكيل|بناء وكيل|ابني وكيل|ابن وكيل/, 'first agent build own ai agent'],
-  [/جاهزون للاقلاع|هذا التطبيق|هذه التجربه|هذا الجهاز/, 'this kiosk cleared for takeoff']
+  [/جاهزون للاقلاع|اطلق العنان|وكيلك|هذا التطبيق|هذه التجربه|هذا الجهاز/, 'this kiosk unleash your agent']
 ];
 function bridgeAr(q) {
   if (!/[؀-ۿ]/.test(q)) return q;
@@ -1084,7 +1085,7 @@ function answer(q) {
   if (kw(t, ['where', 'zone', 'zones', 'map', 'location', 'located'])) return R.where();
   if (kw(t, ['track', 'tracks', 'learning', 'learn'])) return R.tracksList();
   if (kw(t, ['agentic', 'agent', 'agents'])) return R.agentic();
-  if (kw(t, ['gdrfa', 'residency', 'directorate', 'visa', 'visas'])) return R.about();
+  if (kw(t, ['sas', 'viya', 'sas institute', 'company', 'residency', 'visa', 'visas'])) return R.about();
   if (kw(t, ['what can you do', 'help', 'who are you', 'how does this work', 'how do you work'])) return R.help();
   return searchAnswer(t) || R.fallback();
 }
@@ -1188,7 +1189,7 @@ function hydratePlan(plan, profile, source) {
   };
 }
 function journeyLink(j, saved) {
-  const base = CONFIG.publicBaseUrl || (CONFIG.served ? location.origin + location.pathname.replace(/[^/]*$/, '') : 'https://example.com/cleared-for-takeoff/');
+  const base = CONFIG.publicBaseUrl || (CONFIG.served ? location.origin + location.pathname.replace(/[^/]*$/, '') : 'https://example.com/unleash-your-agent/');
   // p = the saved passport (reference ~ private key); the rest still opens the course list if the saved copy is gone
   const q = new URLSearchParams({ ...(saved ? { p: `${saved.ref}~${saved.key.replace(/-/g, '')}` } : { j: j.code }), v: '1', t: j.primary.id, l: String(j.level), c: j.stages.map(s => s.courses.map(c => c.ref).join('.')).join('-'), ...(I18N.lang === 'ar' ? { lg: 'ar' } : {}) });
   return base.replace(/\/?$/, '/') + 'journey.html#' + q.toString();
@@ -1283,7 +1284,7 @@ function renderPassportForm() {
       <div class="field${e.email ? ' err' : ''}"><label for="ppEmail">${tr('Email address')}</label><input id="ppEmail" type="email" maxlength="80" autocomplete="off" inputmode="email" dir="ltr" value="${esc(d.email)}" placeholder="name@example.com"><div class="msg-err">${esc(e.email ? tr(e.email) : '')}</div></div>
       <div class="field"><label for="ppOrg">${tr('Organization')} <span>${tr('(optional)')}</span></label><input id="ppOrg" maxlength="50" autocomplete="off" value="${esc(d.org)}" placeholder="${esc(tr('Your organization'))}"><div class="msg-err"></div></div>
       ${ppSaveMode() === 'always' ? `<div class="pp-consent pp-auto">${ic('shield')}<span><b>${tr('Your passport is saved so its QR code keeps working')}</b>${esc(consentBody())}</span></div>` : ppSaveMode() !== 'off' ? `<label class="pp-consent${e.save ? ' err' : ''}"><input type="checkbox" id="ppSave"${d.save ? ' checked' : ''}><span><b>${tr('Save my passport so I can open it again later')}${ppSaveMode() === 'required' ? '' : ` <em>${tr('(optional)')}</em>`}</b>${esc(consentBody())}</span></label>${e.save ? `<div class="msg-err pp-consent-err">${esc(tr(e.save))}</div>` : ''}` : ''}
-      <div class="privacy">${ic('shield')}<span><b>${tr('Privacy notice:')}</b> ${ppSaveMode() === 'off' ? tr('your name, email and photo stay in this kiosk’s memory only — they are never uploaded or saved, and are cleared on reset or after {s} seconds of inactivity.', { s: CONFIG.idleResetSeconds }) : ppSaveMode() === 'required' || ppSaveMode() === 'always' ? tr('your passport is saved with GDRFA as described above, and this kiosk forgets you on reset.') : tr('unless you tick “Save my passport”, your name, email and photo stay in this kiosk’s memory only and are cleared on reset or after {s} seconds of inactivity.', { s: CONFIG.idleResetSeconds })} ${tr('Your email is never printed on the passport or included in the QR code.')}${aiAvatarOn() ? ' ' + tr('If you choose the AI 3D Traveler, your photo is sent to an external AI service only when you tap “Create my 3D traveler”, and is not kept there.') : ''}</span></div>
+      <div class="privacy">${ic('shield')}<span><b>${tr('Privacy notice:')}</b> ${ppSaveMode() === 'off' ? tr('your name, email and photo stay in this kiosk’s memory only — they are never uploaded or saved, and are cleared on reset or after {s} seconds of inactivity.', { s: CONFIG.idleResetSeconds }) : ppSaveMode() === 'required' || ppSaveMode() === 'always' ? tr('your passport is saved with SAS as described above, and this kiosk forgets you on reset.') : tr('unless you tick “Save my passport”, your name, email and photo stay in this kiosk’s memory only and are cleared on reset or after {s} seconds of inactivity.', { s: CONFIG.idleResetSeconds })} ${tr('Your email is never printed on the passport or included in the QR code.')}${aiAvatarOn() ? ' ' + tr('If you choose the AI 3D Traveler, your photo is sent to an external AI service only when you tap “Create my 3D traveler”, and is not kept there.') : ''}</span></div>
     </div><div>
       <div class="stage-sec">${tr('Choose your avatar')}</div>
       <div class="tabs" role="tablist">${[['preset', 'spark', _t('Select avatar')], ['upload', 'upload', _t('Upload photo')], ['camera', 'camera', _t('Use camera')], ...(aiAvatarOn() ? [['ai', 'rocket', _t('AI 3D Traveler')]] : [])].map(([id, icn, l]) => `<button class="tab${d.tab === id ? ' active' : ''}" role="tab" aria-selected="${d.tab === id}" data-action="ava-tab" data-id="${id}">${ic(icn)}${tr(l)}</button>`).join('')}</div>
@@ -1366,7 +1367,7 @@ function handleFile(file) {
 /* ---------- AI 3D Traveler avatar ----------
    The visitor reads the notice, takes or uploads a photo, and POST /api/avatar turns it into a stylised 3D traveler
    (fal.ai, see server/avatar.js). The photo goes to the AI service only when the visitor taps "Create"
-   after seeing the notice (approved by GDRFA); the result becomes their avatar ({ kind: 'photo', ai: true }) for the passport and the big screen. */
+   after seeing the notice (approved by SAS); the result becomes their avatar ({ kind: 'photo', ai: true }) for the passport and the big screen. */
 const aiAvatarOn = () => !!(CONFIG.served && CONFIG.avatarAi && CONFIG.avatarAi.enabled);
 const AI_LINES = [_t('Scanning your features…'), _t('Issuing your digital passport…'), _t('Opening the smart gate…'), _t('Rendering your 3D traveler…')];
 let aiCtrl = null, aiTicker = 0;
@@ -1441,7 +1442,7 @@ function buildPassport(prev) {
   };
 }
 
-/* ---------- saving the passport with GDRFA (only when the visitor ticks the box) ----------
+/* ---------- saving the passport with SAS (only when the visitor ticks the box) ----------
    POST /api/passports creates it under the passport number and returns a private key; the QR code then carries
    both, so scanning it later opens the saved passport on the visitor's phone. Editing updates it; unticking deletes it. */
 /* anonymous interaction counts for the staff page (no name, email or photo); never blocks the visitor */
@@ -1452,7 +1453,7 @@ function sendEvent(type, fields = {}) {
 const ppWantSave = () => ppSaveMode() === 'always' || (ppSaveMode() !== 'off' && state.draft.save);
 function ppSaveMode() { const c = CONFIG.passport; return CONFIG.served && c && c.storage && c.storage.available ? c.save : 'off'; }
 const ppDays = () => (CONFIG.passport && CONFIG.passport.retentionDays) || 180;
-function consentBody() { return ' ' + tr('GDRFA keeps your name, email, organization, passport image (with your photo or avatar) and learning journey for {d} days, and the GDRFA booth team can see them. You can delete them at any time from your passport page on your phone.', { d: ppDays() }); }
+function consentBody() { return ' ' + tr('SAS keeps your name, email, organization, passport image (with your photo or avatar) and learning journey for {d} days, and the SAS booth team can see them. You can delete them at any time from your passport page on your phone.', { d: ppDays() }); }
 function passportPayload(p) {
   const j = p.journey;
   return {
@@ -1577,12 +1578,12 @@ function ppMicro(x, text, a, b, w) {
   let s = text; while (x.measureText(s + text).width < w) s += text;
   x.fillText(s, a, b); spacing(x, '0px');
 }
-/* watermark: the falcon from the authority's emblem, printed in pale blue */
+/* watermark: the SAS mark, printed in pale blue */
 function ppFalcon(x, cx, cy, h, alpha) {
-  const logo = ORG_LOGO; if (!logo || !logo.complete || !logo.naturalWidth) return;
-  const k = logo.naturalWidth / 600, sx = 8 * k, sy = 8 * k, sw = 157 * k, sh = 147 * k, w = h * sw / sh;
+  const logo = ORG_MARK; if (!logo || !logo.complete || !logo.naturalWidth) return;
+  const w = h * logo.naturalWidth / logo.naturalHeight;
   const [c, o] = ppOffscreen(w, h);
-  o.drawImage(logo, sx, sy, sw, sh, 0, 0, w, h);
+  o.drawImage(logo, 0, 0, w, h);
   o.globalCompositeOperation = 'source-in'; o.fillStyle = PP.accent; o.fillRect(0, 0, w, h);
   x.save(); x.globalAlpha = alpha; x.drawImage(c, cx - w / 2, cy - h / 2, w, h); x.restore();
 }
@@ -1653,7 +1654,7 @@ function ppLevelStamp(x, cx, cy, level, R) {
     o.translate(size / 2, size / 2);
     o.lineWidth = 3; o.beginPath(); o.arc(0, 0, r, 0, 7); o.stroke();
     o.lineWidth = 1.2; o.beginPath(); o.arc(0, 0, r - 7, 0, 7); o.stroke(); o.beginPath(); o.arc(0, 0, r - 31, 0, 7); o.stroke();
-    ppArcText(o, 'AGENTIC AI PASSPORT', r - 19, 12, false); ppArcText(o, 'ENDORSEMENT · GDRFA', r - 19, 12, true);
+    ppArcText(o, 'AGENTIC AI PASSPORT', r - 19, 12, false); ppArcText(o, 'ENDORSEMENT · SAS', r - 19, 12, true);
     o.textAlign = 'center'; spacing(o, '1px'); o.fillText(fitText(o, level.toUpperCase(), 2 * (r - 31) - 18, 16, 800, FB, 10), 0, 4); spacing(o, '0px');
     o.font = `600 15px ${FA}`; o.direction = 'rtl'; o.fillText(LEVEL_AR[level] || '', 0, 28); o.direction = 'ltr';
     o.lineWidth = 1; o.beginPath(); o.moveTo(-24, -16); o.lineTo(24, -16); o.stroke();
@@ -1688,7 +1689,7 @@ function passportMRZ(p) {
   const d = p.date, ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
   const num = p.number.replace(/[^A-Za-z0-9]/g, '').toUpperCase().padEnd(9, '<').slice(0, 9);
   const l1 = ('P<ARE' + name).padEnd(44, '<').slice(0, 44);
-  const l2 = (num + '<' + ymd + '<' + ppLevelEn(j).toUpperCase().slice(0, 3) + '<' + latin(j.primary.id).join('').slice(0, 12) + '<<GDRFA').padEnd(44, '<').slice(0, 44);
+  const l2 = (num + '<' + ymd + '<' + ppLevelEn(j).toUpperCase().slice(0, 3) + '<' + latin(j.primary.id).join('').slice(0, 12) + '<<SAS').padEnd(44, '<').slice(0, 44);
   return [l1, l2];
 }
 function drawPassport(cv, p) {
@@ -1705,11 +1706,11 @@ function drawPassport(cv, p) {
   ppFalcon(x, 1362, 372, 350, .2);
   ppSkyline(x, 1000, 800, .69, .3);
   ppBorder(x);
-  // header: authority logo (left) and biometric symbol (right), on the same paper
+  // header: SAS logo (left) and biometric symbol (right), on the same paper
   const logo = ORG_LOGO;
-  if (logo && logo.complete && logo.naturalWidth) { const lh = 104, lw = lh * logo.naturalWidth / logo.naturalHeight; x.drawImage(logo, 60, 46, lw, lh); }
+  if (logo && logo.complete && logo.naturalWidth) { const lh = 88, lw = lh * logo.naturalWidth / logo.naturalHeight; x.drawImage(logo, 60, 54, lw, lh); }
   ppChip(x, 1478, 96, 56, 38);
-  ppMicro(x, 'AGENTIC AI PASSPORT · GDRFA · UNITED ARAB EMIRATES · جواز الذكاء الاصطناعي · ', 60, 168, W - 120);
+  ppMicro(x, 'AGENTIC AI PASSPORT · SAS · GITEX GLOBAL 2026 · DUBAI · جواز الذكاء الاصطناعي · ', 60, 168, W - 120);
   // labels: English / Arabic, in the order passports print them
   const label = (en, ar, a, b) => {
     x.textAlign = 'left'; x.direction = 'ltr'; x.fillStyle = 'rgba(16,43,83,.68)';
@@ -1749,14 +1750,14 @@ function drawPassport(cv, p) {
   label('Level', 'المستوى', C0, 582); value(ppLevelEn(j).toUpperCase(), C0, 620, 28, 300, 700, 2);
   const dt = p.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
   label('Date of Issue', 'تاريخ الإصدار', C1, 582); value(dt, C1, 620, 28, 300, 600, 1.5);
-  label('Issuing Authority', 'جهة الإصدار', C0, 672); value('GDRFA', C0, 710, 28, 300, 700, 2);
+  label('Issuing Authority', 'جهة الإصدار', C0, 672); value('SAS', C0, 710, 28, 300, 700, 2);
   // endorsements: the level, and the session attended when there is one
   ppLevelStamp(x, 985, 728, ppLevelEn(j), R);
   const att = state.attended ? byId(DATA_EN.sessions, state.attended) : null;
   if (att) ppSessionStamp(x, 1345, 655, att, dt, R);
   // machine-readable zone on a calmer strip of the same paper
   x.fillStyle = 'rgba(229,243,255,.62)'; x.fillRect(41, 840, W - 82, H - 881);
-  ppMicro(x, 'GDRFA · AGENTIC AI · ', 60, 830, 760);
+  ppMicro(x, 'SAS · AGENTIC AI · ', 60, 830, 760);
   x.textAlign = 'right'; x.fillStyle = PP.accent; x.font = `600 12px ${FB}`; spacing(x, '1.6px'); x.fillText('KEEPSAKE · NOT AN OFFICIAL TRAVEL OR IDENTITY DOCUMENT', W - 60, 832); spacing(x, '0px'); x.textAlign = 'left';
   const mrz = passportMRZ(p), pitch = (W - 128) / 44;
   x.fillStyle = PP.ink; x.font = `600 45px ${FM}`; x.textAlign = 'center';
@@ -1767,7 +1768,7 @@ function drawPassport(cv, p) {
   x.strokeStyle = 'rgba(67,143,203,.35)'; x.lineWidth = 1.5; rrect(x, .75, .75, W - 1.5, H - 1.5, 26); x.stroke();
 }
 function fontsReady() {
-  const logo = ORG_LOGO, l = logo && logo.decode ? logo.decode().catch(() => {}) : Promise.resolve();
+  const l = Promise.all([ORG_LOGO, ORG_MARK].map(i => i.decode ? i.decode().catch(() => {}) : null));
   // canvas text only uses fonts that are already loaded, so ask for the passport's fonts explicitly
   const f = document.fonts ? Promise.all([document.fonts.ready, document.fonts.load(`600 32px ${FA}`, 'جواز'), document.fonts.load(`700 20px ${FB}`, 'A')]).catch(() => {}) : null;
   return Promise.race([Promise.all([f, l]), wait(1500)]);
@@ -1796,7 +1797,7 @@ function passportActionsHTML(inWizard) {
     <button class="btn btn-ghost" data-action="pp-view-journey">${ic('journey')} ${tr('View My Learning Journey')}</button>
     <button class="btn btn-gold" data-action="bs-confirm">${ic('screen')} ${tr('Show on Big Screen')}</button>
     <button class="btn btn-ghost" data-action="qr-open">${ic('qr')} ${tr('Preview QR Destination')}</button>
-    <p class="small" style="margin:.3rem 0 0">${state.passport.saved ? tr('Saved with GDRFA · scan the QR code to keep it on your phone · you can delete it there') : tr('Keepsake · kept in this kiosk’s memory only · cleared on reset')}</p></div>`;
+    <p class="small" style="margin:.3rem 0 0">${state.passport.saved ? tr('Saved with SAS · scan the QR code to keep it on your phone · you can delete it there') : tr('Keepsake · kept in this kiosk’s memory only · cleared on reset')}</p></div>`;
 }
 function downloadPassport() {
   if (!state.passport) return;
@@ -1822,7 +1823,7 @@ function downloadPassport() {
 function renderJourney() {
   const j = state.journey, root = $('#journeyRoot');
   if (!j) {
-    root.innerHTML = `<div class="glass journey-hero"><div><div class="eyebrow">${ic('journey')} ${tr('My AI Journey')}</div><h2>${tr('Shape your {a} future', { a: `<span>${tr('Agentic AI')}</span>` })}</h2><p>${tr('Answer three quick questions about your role, experience and interests. Cleared for Takeoff will build a personalised roadmap — then create your Agentic AI Passport and see yourself on the big screen.')}</p>
+    root.innerHTML = `<div class="glass journey-hero"><div><div class="eyebrow">${ic('journey')} ${tr('My AI Journey')}</div><h2>${tr('Shape your {a} future', { a: `<span>${tr('Agentic AI')}</span>` })}</h2><p>${tr('Answer three quick questions about your role, experience and interests. Your AI agent will build a personalised roadmap — then create your Agentic AI Passport and see yourself on the big screen.')}</p>
       <div class="modal-actions"><button class="btn btn-gold" data-action="start-journey">${ic('spark')} ${tr('Start Your AI Journey')}</button><button class="btn btn-ghost" data-action="nav" data-view="tracks">${tr('Browse learning tracks')}</button></div></div>
       <div class="stage-preview">${[[_t('Discover'), _t('Explore a topic and visit a demo')], [_t('Learn'), _t('Resources and a live session')], [_t('Practice'), _t('A hands-on lab or exercise')], [_t('Innovate'), _t('Your practical next step')]].map(([a, b], i) => `<div><span class="stage-num" style="margin-bottom:.6rem">${i + 1}</span><b>${tr(a)}</b><span>${tr(b)}</span></div>`).join('')}</div></div>`;
     return;
@@ -1853,8 +1854,8 @@ const bigscreen = (() => {
     const pos = P.map(p => { const a = p.a + t * .06 * (p.k % 2 ? 1 : -1), tx = W / 2 + Math.cos(a) * p.rad * 1.25, ty = cy + Math.sin(a) * p.rad * .9; return [p.sx + (tx - p.sx) * e, p.sy + (ty - p.sy) * e, p.gold]; });
     const md = Math.min(W, H) * .11; x.lineWidth = 1;
     for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) { const dx = pos[i][0] - pos[j][0], dy = pos[i][1] - pos[j][1]; if (Math.abs(dx) > md || Math.abs(dy) > md) continue; const d = Math.hypot(dx, dy); if (d < md) { x.strokeStyle = `rgba(90,190,255,${(1 - d / md) * .45 * fade})`; x.beginPath(); x.moveTo(pos[i][0], pos[i][1]); x.lineTo(pos[j][0], pos[j][1]); x.stroke(); } }
-    pos.forEach(p => { x.fillStyle = p[2] ? `rgba(244,216,143,${fade})` : `rgba(150,220,255,${.9 * fade})`; x.beginPath(); x.arc(p[0], p[1], p[2] ? 2.6 : 1.8, 0, 7); x.fill(); });
-    if (t > .9 && t < 3.4) { const s = (t - .9) / 2.5; x.strokeStyle = `rgba(70,210,255,${(1 - s) * .8})`; x.lineWidth = 2; x.beginPath(); x.arc(W / 2, cy, s * Math.max(W, H) * .7, 0, 7); x.stroke(); }
+    pos.forEach(p => { x.fillStyle = p[2] ? `rgba(244,92,169,${fade})` : `rgba(150,220,255,${.9 * fade})`; x.beginPath(); x.arc(p[0], p[1], p[2] ? 2.6 : 1.8, 0, 7); x.fill(); });
+    if (t > .9 && t < 3.4) { const s = (t - .9) / 2.5; x.strokeStyle = `rgba(82,163,255,${(1 - s) * .8})`; x.lineWidth = 2; x.beginPath(); x.arc(W / 2, cy, s * Math.max(W, H) * .7, 0, 7); x.stroke(); }
     if (t > 2.4 && t < 4) { const s = (t - 2.4) / 1.6; x.fillStyle = `rgba(255,255,255,${(1 - s) * .12})`; x.fillRect(0, 0, W, H); }
     raf = requestAnimationFrame(frame);
   }
@@ -1867,7 +1868,7 @@ const bigscreen = (() => {
     const latin = /^[\u0000-ɏ\s'.-]+$/.test(p.name);
     (latin ? Array.from(p.name) : [p.name]).forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch === ' ' ? ' ' : ch; s.style.animationDelay = (2.6 + i * (latin ? .055 : 0)) + 's'; nm.appendChild(s); });
     $('#bsTrack').textContent = `${p.journey.primary.title} · ${p.journey.levelName}`;
-    $('#bsBrand').innerHTML = `<div class="logo-plate clear"><img src="assets/gdrfa-logo-light.png" alt=""></div><span>${tr('AGENTIC AI: CLEARED FOR TAKEOFF · GITEX 2026')}</span>`;
+    $('#bsBrand').innerHTML = `<div class="logo-plate clear"><img src="assets/sas-logo-light.png" alt=""></div><span>${tr('AGENTIC AI: UNLEASH YOUR AGENT · GITEX 2026')}</span>`;
     o.classList.remove('play', 'out'); void o.offsetWidth; o.classList.add('open', 'play');
     api.playing = true; updateGlobe();
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1893,7 +1894,7 @@ function applyStatic(root = document) {
   $$('[data-i18n-aria]', root).forEach(el => el.setAttribute('aria-label', tr(el.dataset.i18nAria)));
   $$('[data-i18n-title]', root).forEach(el => el.setAttribute('title', tr(el.dataset.i18nTitle)));
   $$('[data-i18n-placeholder]', root).forEach(el => el.setAttribute('placeholder', tr(el.dataset.i18nPlaceholder)));
-  const h = $('#homeTitle'); if (h) h.innerHTML = tr('Cleared for {t}', { t: `<span>${tr('Takeoff.')}</span>` });
+  const h = $('#homeTitle'); if (h) h.innerHTML = tr('Unleash Your {t}', { t: `<span>${tr('Agent.')}</span>` });
   const w = $('#wizTitle'); if (w) w.innerHTML = tr('START YOUR {a}', { a: `<span>${tr('AI JOURNEY')}</span>` });
   const other = I18N.lang === 'ar' ? 'en' : 'ar', hint = tr(other === 'ar' ? 'Switch to Arabic' : 'Switch to English');
   $$('[data-action="lang"]').forEach(b => { b.textContent = other === 'ar' ? 'العربية' : 'English'; b.lang = other; b.title = hint; b.setAttribute('aria-label', hint); });
@@ -1961,7 +1962,7 @@ function idleTick() {
     if (idle >= IDLE_RESET && (state.view !== 'home' || $('#modal').classList.contains('open') || state.chat.busy)) { resetExperience(true); lastActivity = Date.now(); }
     return;
   }
-  if (idle >= IDLE_RESET) { resetExperience(true); lastActivity = Date.now(); toast(tr('Session cleared after inactivity. Welcome to Agentic AI: Cleared for Takeoff!')); }
+  if (idle >= IDLE_RESET) { resetExperience(true); lastActivity = Date.now(); toast(tr('Session cleared after inactivity. Welcome to Agentic AI: Unleash Your Agent!')); }
   else if (idle >= IDLE_WARN) { $('#idleCount').textContent = Math.ceil(IDLE_RESET - idle); if (!$('#idle').classList.contains('open')) showOverlay('idle'); }
 }
 

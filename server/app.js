@@ -9,15 +9,15 @@
      GET  /api/fekra/proposals/FK-…/versions   earlier versions of a saved proposal
      GET  /api/fekra/proposals                 the signed-in user's proposals (only with FEKRA_IDENTITY_HEADER)
      POST /api/fekra/proposals/FK-…/download   a PDF download: { email, lang, pdf } -> the email and a copy of the PDF are kept with the proposal
-     GET  /api/fekra/export[?format=csv]       every saved proposal and who downloaded it, for GDRFA staff (Authorization: Bearer PASSPORT_ADMIN_TOKEN)
-     GET  /api/fekra/export/FK-…/pdf           the PDF that person downloaded, for GDRFA staff to send on
+     GET  /api/fekra/export[?format=csv]       every saved proposal and who downloaded it, for the SAS booth team (Authorization: Bearer PASSPORT_ADMIN_TOKEN)
+     GET  /api/fekra/export/FK-…/pdf           the PDF that person downloaded, for the SAS booth team to send on
      POST /api/avatar                          { image (JPEG data URI), consent: true } -> { image } AI 3D Traveler avatar (see server/avatar.js)
      POST /api/events                          { type, ...fields } anonymous kiosk event (see server/interactions.js)
-     GET  /api/interactions[?format=csv]       interaction totals / every event, for GDRFA staff (Authorization: Bearer PASSPORT_ADMIN_TOKEN)
+     GET  /api/interactions[?format=csv]       interaction totals / every event, for the SAS booth team (Authorization: Bearer PASSPORT_ADMIN_TOKEN)
      POST /api/passports                       save a visitor's passport (with their consent) -> { ref, key }
      GET|PUT|DELETE /api/passports/CFT-…       open / update / delete a saved passport (X-Passport-Key header)
      GET  /api/passports/CFT-…/image           the saved passport image (X-Passport-Key header)
-     GET  /api/passports/export[?format=csv]   every saved passport, for GDRFA staff (Authorization: Bearer PASSPORT_ADMIN_TOKEN)
+     GET  /api/passports/export[?format=csv]   every saved passport, for the SAS booth team (Authorization: Bearer PASSPORT_ADMIN_TOKEN)
      GET  /api/news       live headlines for the ticker (see server/news.js)
      GET  /api/news/sources  which news sources are working, cached or need configuration
    No framework: Node's http module keeps the dependency surface small. */
@@ -37,7 +37,7 @@ const MIME = {
 const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt']);
 const MAX_BODY = 4 * 1024;
 const FEKRA_MAX_BODY = 256 * 1024; // Fekra sends the conversation with each request
-const FEKRA_PDF_MAX_BODY = 16 * 1024 * 1024; // a proposal PDF (base64), kept for GDRFA staff
+const FEKRA_PDF_MAX_BODY = 16 * 1024 * 1024; // a proposal PDF (base64), kept for the SAS booth team
 const PDF_MAX_BYTES = 12 * 1024 * 1024; // a larger PDF is not kept; the email address still is
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 const PASSPORT_MAX_BODY = 2200 * 1024; // the passport image (JPEG, base64) plus the visitor's details
@@ -267,7 +267,7 @@ function createApp({ config, recommender, fekra, store, passports, avatar = null
   }
 
   /* A proposal PDF was downloaded: keep the email the person gave and a copy of the PDF with the proposal, so the
-     GDRFA team can send it to them later (nothing is emailed automatically). */
+     SAS booth team can send it to them later (nothing is emailed automatically). */
   async function handleDownload(req, res, ref, key, identity) {
     const mode = config.fekra.pdfEmail;
     const body = await readJsonBody(req, FEKRA_PDF_MAX_BODY);
@@ -282,7 +282,7 @@ function createApp({ config, recommender, fekra, store, passports, avatar = null
     if (interactions) interactions.record('fekra_pdf_downloaded', { lang, withEmail: !!email });
     return sendJson(res, 200, { recorded: true, email: !!email, pdfKept: !!pdf });
   }
-  /* GDRFA staff: every saved proposal and who downloaded it */
+  /* SAS booth team: every saved proposal and who downloaded it */
   async function handleFekraExport(req, res, pdfRef) {
     if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'GET' });
     const rl = limiter.take(clientIp(req, config.trustProxy));

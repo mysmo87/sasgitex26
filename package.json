@@ -1,8 +1,8 @@
 {
-  "name": "cleared-for-takeoff",
+  "name": "unleash-your-agent",
   "version": "1.0.0",
   "private": true,
-  "description": "GDRFA — Agentic AI: Cleared for Takeoff. Kiosk web app with a Claude-powered course recommender.",
+  "description": "SAS — Agentic AI: Unleash Your Agent. Kiosk web app for the SAS booth at GITEX Global 2026, with a Claude-powered course recommender.",
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",

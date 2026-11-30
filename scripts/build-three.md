@@ -9,9 +9,9 @@ When `public/flight-map.js` starts using another three.js class, add it to `thre
 ```bash
 mkdir /tmp/three-build && cd /tmp/three-build
 npm init -y && npm install three@0.187.0 esbuild
-cp <repo>/cleared-for-takeoff/scripts/three-entry.js entry.js
+cp <repo>/scripts/three-entry.js entry.js
 npx esbuild entry.js --bundle --minify --format=esm --target=es2020 --legal-comments=none --outfile=three.min.js
 # prepend the licence line and copy into the app
 { printf '/* three.js r187 (subset) — MIT License, Copyright © 2010-2026 three.js authors. See three.LICENSE. */\n'; cat three.min.js; } \
-  > <repo>/cleared-for-takeoff/public/vendor/three.min.js
+  > <repo>/public/vendor/three.min.js
 ```

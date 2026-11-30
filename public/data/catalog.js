@@ -1,5 +1,5 @@
 /* =====================================================================
-   CLEARED FOR TAKEOFF — COURSE CATALOGUE
+   UNLEASH YOUR AGENT — COURSE CATALOGUE
    The only courses the recommender (Claude or the offline rules) may pick.
    Every entry is a real, publicly available course or framework. Links,
    prices and durations change: re-check each entry before an event and

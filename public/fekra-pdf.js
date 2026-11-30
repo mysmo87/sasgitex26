@@ -15,9 +15,9 @@
   const PAGE = { w: 595.28, h: 841.89 };                 // A4 in points
   const S = 2.5;                                          // canvas pixels per point (180 dpi)
   const M = { l: 54, r: 54, top: 96, bottom: 70 };
-  const C = { navy: '#0B2A5B', ink: '#1C2B44', muted: '#5B6B86', gold: '#B48A35', blue: '#1F5FA8', line: '#D8E0EC', soft: '#F3F6FB', softGold: '#FBF6EA' };
+  const C = { navy: '#032954', ink: '#1C2B44', muted: '#5B6B86', gold: '#a30d5d', blue: '#0766D1', line: '#D8E0EC', soft: '#F3F6FB', softGold: '#fdf0f7' };
   const FONT = rtl => rtl ? '"Noto Sans Arabic", "Noto Kufi Arabic", "Inter Variable", Tahoma, sans-serif' : '"Inter Variable", Inter, "Noto Sans Arabic", "Segoe UI", Arial, sans-serif';
-  const TAG = { research: ['#E7F6EF', '#17694A'], user: ['#EAF1FB', '#1F5FA8'], inferred: ['#FFF3E0', '#9A5B00'], recommendation: ['#EEF0F7', '#3E4A6B'], validate: ['#FFF3E0', '#9A5B00'] };
+  const TAG = { research: ['#E7F6EF', '#17694A'], user: ['#EAF1FB', '#0766D1'], inferred: ['#FFF3E0', '#9A5B00'], recommendation: ['#EEF0F7', '#3E4A6B'], validate: ['#FFF3E0', '#9A5B00'] };
 
   function layout(model) {
     const rtl = model.dir === 'rtl', ff = FONT(rtl), pages = [], links = [];
@@ -183,7 +183,7 @@
     pages.forEach((p, i) => {
       x = p.getContext('2d'); x.setTransform(S, 0, 0, S, 0, 0); x.direction = rtl ? 'rtl' : 'ltr';
       const logo = model.logo;
-      if (logo && logo.naturalWidth) { const lh = 34, lw = lh * logo.naturalWidth / logo.naturalHeight; x.drawImage(logo, rtl ? PAGE.w - M.r - lw : M.l, 30, lw, lh); }
+      if (logo && logo.naturalWidth) { const lh = 30, lw = lh * logo.naturalWidth / logo.naturalHeight; x.drawImage(logo, rtl ? PAGE.w - M.r - lw : M.l, 30, lw, lh); }
       text(model.labels.kicker, rtl ? M.l : PAGE.w - M.r, 44, font(7.5, 700), C.gold, rtl ? 'left' : 'right');
       text(model.reference ? `${model.labels.reference}: ${model.reference}` : model.labels.unsaved, rtl ? M.l : PAGE.w - M.r, 57, font(7.5, 400), C.muted, rtl ? 'left' : 'right');
       x.fillStyle = C.gold; x.fillRect(M.l, 74, PAGE.w - M.l - M.r, .8);
@@ -214,7 +214,7 @@
     objStart(1); push(`<< /Type /Catalog /Pages 2 0 R /Lang ${pdfString(info.lang)}${info.rtl ? ' /ViewerPreferences << /Direction /R2L >>' : ''} >>\nendobj\n`);
     objStart(2); push(`<< /Type /Pages /Count ${pages.length} /Kids [${pageObjs.map(k => `${k} 0 R`).join(' ')}] >>\nendobj\n`);
     const d = new Date(), pad = v => String(v).padStart(2, '0');
-    objStart(3); push(`<< /Title ${utf16(info.title)} /Author ${utf16(info.author)} /Subject ${utf16(info.subject)} /Producer (Fekra - GDRFA innovation assistant) /CreationDate (D:${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z) >>\nendobj\n`);
+    objStart(3); push(`<< /Title ${utf16(info.title)} /Author ${utf16(info.author)} /Subject ${utf16(info.subject)} /Producer (Fekra - SAS booth innovation assistant) /CreationDate (D:${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z) >>\nendobj\n`);
     for (let i = 0; i < pages.length; i++) {
       const o = plan[i], img = await jpeg(pages[i]), cw = pages[i].width, ch = pages[i].height;
       objStart(o.page);
@@ -242,7 +242,7 @@
     }
     if (model.logo && model.logo.decode) await model.logo.decode().catch(() => {});
     const { pages, links } = layout(model);
-    return writePdf(pages, links, { title: model.title || 'Innovation proposal', author: 'Fekra – GDRFA', subject: model.labels.kicker, lang: model.lang || 'en', rtl });
+    return writePdf(pages, links, { title: model.title || 'Innovation proposal', author: 'Fekra – SAS', subject: model.labels.kicker, lang: model.lang || 'en', rtl });
   }
 
   window.FekraPDF = { build, _layout: layout };

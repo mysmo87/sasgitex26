@@ -14,8 +14,8 @@ const COURSES = CATALOG.courses, LEVELS = RULES.LEVELS, STAGES = RULES.STAGES;
 const LEVEL_LABEL = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
 const FLIGHT_LEVEL = ['FL100', 'FL200', 'FL300'];
 const LEVEL_Y = [0, 4.4, 8.8];
-const TRACK_COLORS = { agentic: '#46d2ff', gov: '#3be3a1', cyber: '#a98bff', cx: '#ff7ab6', data: '#ff9f43', emerging: '#e8f36b' };
-const GOLD = new THREE.Color('#f4d88f');
+const TRACK_COLORS = { agentic: '#52a3ff', gov: '#3be3a1', cyber: '#a98bff', cx: '#ff7ab6', data: '#ff9f43', emerging: '#e8f36b' };
+const GOLD = new THREE.Color('#f45ca9');
 const ORIGIN = new THREE.Vector3(0, -1.8, 0);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TIME_OPTIONS = [['any', 'Any length'], ['medium', '≤ 10 h'], ['short', '≤ 2 h']];
@@ -64,8 +64,8 @@ try {
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#020817');
-scene.fog = new THREE.FogExp2('#020817', 0.012);
+scene.background = new THREE.Color('#01142b');
+scene.fog = new THREE.FogExp2('#01142b', 0.012);
 const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 500);
 
 function glowTexture() {
@@ -100,24 +100,24 @@ function line(points, material) {
 /* flight levels: translucent decks with sector spokes */
 const SECTOR = Math.PI * 2 / DATA.tracks.length;
 LEVEL_Y.forEach((y, li) => {
-  const deck = new THREE.Mesh(new THREE.RingGeometry(5.2, 12.8, 120, 1), new THREE.MeshBasicMaterial({ color: '#2e8bff', transparent: true, opacity: .035 + li * .01, side: THREE.DoubleSide, depthWrite: false }));
+  const deck = new THREE.Mesh(new THREE.RingGeometry(5.2, 12.8, 120, 1), new THREE.MeshBasicMaterial({ color: '#1880ec', transparent: true, opacity: .035 + li * .01, side: THREE.DoubleSide, depthWrite: false }));
   deck.rotation.x = -Math.PI / 2; deck.position.y = y; scene.add(deck);
   [5.2, 12.8].forEach(rad => {
     const pts = []; for (let i = 0; i <= 120; i++) { const a = i / 120 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * rad, y, Math.sin(a) * rad)); }
-    scene.add(line(pts, new THREE.LineBasicMaterial({ color: '#46d2ff', transparent: true, opacity: .18 })));
+    scene.add(line(pts, new THREE.LineBasicMaterial({ color: '#52a3ff', transparent: true, opacity: .18 })));
   });
   for (let k = 0; k < DATA.tracks.length; k++) {
     const a = k * SECTOR + SECTOR / 2;
-    scene.add(line([new THREE.Vector3(Math.cos(a) * 5.2, y, Math.sin(a) * 5.2), new THREE.Vector3(Math.cos(a) * 12.8, y, Math.sin(a) * 12.8)], new THREE.LineBasicMaterial({ color: '#46d2ff', transparent: true, opacity: .08 })));
+    scene.add(line([new THREE.Vector3(Math.cos(a) * 5.2, y, Math.sin(a) * 5.2), new THREE.Vector3(Math.cos(a) * 12.8, y, Math.sin(a) * 12.8)], new THREE.LineBasicMaterial({ color: '#52a3ff', transparent: true, opacity: .08 })));
   }
 });
 
 /* origin ("you") */
 const originGroup = new THREE.Group(); originGroup.position.copy(ORIGIN); scene.add(originGroup);
 {
-  const pad = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.05, 64), new THREE.MeshBasicMaterial(additive('#f4d88f', .8)));
-  pad.rotation.x = -Math.PI / 2; originGroup.add(pad, glowSprite('#f4d88f', 2.6, .9));
-  originGroup.add(line([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, LEVEL_Y[0] - ORIGIN.y - .3, 0)], new THREE.LineBasicMaterial(additive('#f4d88f', .35))));
+  const pad = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.05, 64), new THREE.MeshBasicMaterial(additive('#f45ca9', .8)));
+  pad.rotation.x = -Math.PI / 2; originGroup.add(pad, glowSprite('#f45ca9', 2.6, .9));
+  originGroup.add(line([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, LEVEL_Y[0] - ORIGIN.y - .3, 0)], new THREE.LineBasicMaterial(additive('#f45ca9', .35))));
 }
 
 /* courses as stars */
@@ -163,8 +163,8 @@ DATA.tracks.forEach(t => {
 /* the learning agent */
 const agent = new THREE.Group(); scene.add(agent);
 {
-  const body = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.85, 14).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff3c4' }));
-  agent.add(body, glowSprite('#f4d88f', 2.4, .95));
+  const body = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.85, 14).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd6ec' }));
+  agent.add(body, glowSprite('#f45ca9', 2.4, .95));
   agent.position.copy(ORIGIN).add(new THREE.Vector3(0, .9, 0));
 }
 const TRAIL_N = 70;
@@ -298,7 +298,7 @@ function tween(ms, update, tag = null) {
 function cancelTweens(tag) { tweens.forEach(t => { if (t.tag === tag) { tweens.delete(t); t.resolve(); } }); }
 function sweep() {
   LEVEL_Y.forEach((y, i) => {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 128), new THREE.MeshBasicMaterial({ ...additive('#46d2ff', .9), side: THREE.DoubleSide }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 128), new THREE.MeshBasicMaterial({ ...additive('#52a3ff', .9), side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = y; scene.add(ring);
     setTimeout(() => tween(1300, t => { ring.scale.setScalar(.5 + t * 13.5); ring.material.opacity = .9 * (1 - t); }).then(() => { scene.remove(ring); ring.geometry.dispose(); ring.material.dispose(); }), i * 160);
   });
@@ -346,7 +346,7 @@ function buildRoute(plan) {
   const pts = [ORIGIN.clone(), ORIGIN.clone().add(climb), ...way.map(p => p.clone()), last.clone().add(out).add(new THREE.Vector3(0, 4.5, 0))];
   const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
   const group = new THREE.Group();
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, ROUTE_SEGS, 0.075, ROUTE_RAD, false), new THREE.MeshBasicMaterial(additive('#f4d88f', .95)));
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, ROUTE_SEGS, 0.075, ROUTE_RAD, false), new THREE.MeshBasicMaterial(additive('#f45ca9', .95)));
   tube.geometry.setDrawRange(0, 0);
   group.add(tube);
   // arc-length position of every control point
@@ -370,12 +370,12 @@ function placeAgent(f) {
 }
 function addWaypoint(i, stage) {
   const n = nodeById(stage.courseIds[0]);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.045, 8, 56), new THREE.MeshBasicMaterial(additive('#f4d88f', .95)));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.045, 8, 56), new THREE.MeshBasicMaterial(additive('#f45ca9', .95)));
   ring.position.copy(n.pos); ring.userData.billboard = true; route.group.add(ring); route.rings.push(ring);
   tween(500, t => ring.scale.setScalar(.2 + ease(t) * .8));
   const second = stage.courseIds[1] && nodeById(stage.courseIds[1]);
   if (second) {
-    const l = line([n.pos, second.pos], new THREE.LineDashedMaterial({ color: '#f4d88f', dashSize: .35, gapSize: .25, transparent: true, opacity: .75 }));
+    const l = line([n.pos, second.pos], new THREE.LineDashedMaterial({ color: '#f45ca9', dashSize: .35, gapSize: .25, transparent: true, opacity: .75 }));
     l.computeLineDistances(); route.group.add(l);
   }
   route.labels.push(addLabel(`${i + 1} · ${stage.stage.toUpperCase()}<small>${esc(n.course.title)}</small>`, 'lbl-way', n.pos));
@@ -505,7 +505,7 @@ async function takeoff() {
   const token = ++planToken, alive = () => token === planToken;
   cancelTweens('route');
   closeCard(); closeEnd(); setBusy(true); state.flying = true; resetTrail();
-  say('<b>Cleared for takeoff.</b> Flying your route…');
+  say('<b>Route locked in.</b> Flying your route…');
   chase = { pos: camera.position.clone(), look: orbit.target.clone(), lookGoal: orbit.target.clone() };
   let next = 0;
   const total = dur(10000);
@@ -599,7 +599,7 @@ function showEnd() {
   const plan = state.plan, ids = plan.stages.flatMap(s => s.courseIds);
   const hours = ids.reduce((h, id) => h + byId(COURSES, id).hours, 0), providers = new Set(ids.map(id => byId(COURSES, id).provider.split(/ on | × | & /)[0]));
   const el = $('#endCard');
-  el.innerHTML = `<p class="fm-eyebrow" style="justify-content:center">Flight plan filed ✓</p><h2>Ready for takeoff</h2>
+  el.innerHTML = `<p class="fm-eyebrow" style="justify-content:center">Flight plan filed ✓</p><h2>Ready to go</h2>
     <p><b>${ids.length} courses</b> from <b>${providers.size} providers</b>, about <b>${Math.round(hours)} hours</b>, centred on <b>${esc(byId(DATA.tracks, plan.primaryTrack).title)}</b>.</p>
     <p style="font-size:.85rem">In the kiosk this hands over to your Agentic AI Passport, with a QR code that opens every course on your phone.</p>
     <div class="row"><button class="fm-btn gold" data-action="takeoff">Fly again</button><button class="fm-btn ghost" data-action="close-end">Adjust my route</button></div>`;

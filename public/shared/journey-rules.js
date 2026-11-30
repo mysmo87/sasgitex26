@@ -1,5 +1,5 @@
 /* =====================================================================
-   CLEARED FOR TAKEOFF — JOURNEY RULES (shared by browser and server)
+   UNLEASH YOUR AGENT — JOURNEY RULES (shared by browser and server)
    - buildRulesPlan(): deterministic recommendations, used offline and as
      the fallback whenever the AI recommender is unavailable.
    - sanitizePlan(): validates any plan (e.g. one produced by Claude)

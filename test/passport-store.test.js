@@ -15,7 +15,7 @@ const catalog = require('../public/data/catalog.js');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'passport-store-'));
 const JPEG = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]).toString('base64');
 const body = (extra = {}) => ({
-  ref: 'CFT-AB12C', consent: true, consentText: 'Save my passport with GDRFA.',
+  ref: 'CFT-AB12C', consent: true, consentText: 'Save my passport with SAS.',
   visitor: { name: 'Aisha Al Mansoori', email: 'aisha@example.com', org: 'Example Org' },
   journey: { track: 'agentic', secondary: 'gov', level: 1, summary: 'A practical start.', source: 'ai',
     stages: [{ key: 'discover', topic: 'Foundations', next: 'Try one agent', courses: ['c1', 'c2', 'nope'] }, { key: 'learn', topic: 'Build', next: 'Ship', courses: ['c4'] }] },
@@ -41,12 +41,12 @@ test('a saved passport opens only with its key, can be updated and deleted, and 
   const dir = tmp(), store = createPassportStore({ dir, retentionDays: 30, now: () => clock });
   try {
     const data = { ref: 'CFT-AB12C', ...cleanPassport(body(), content, catalog) };
-    const r = await store.create(data, decodeImage(JPEG), 'Save my passport with GDRFA.');
+    const r = await store.create(data, decodeImage(JPEG), 'Save my passport with SAS.');
     assert.equal(r.ref, 'CFT-AB12C'); assert.match(r.key, /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
     assert.equal(r.expiresAt, '2026-12-23T10:00:00.000Z');
     await assert.rejects(store.create(data, null, ''), e => e.status === 409); // a passport number is used once
     const rec = await store.get('CFT-AB12C', r.key.toLowerCase());
-    assert.equal(rec.visitor.email, 'aisha@example.com'); assert.equal(rec.consent.text, 'Save my passport with GDRFA.'); assert.ok(!('keyHash' in rec));
+    assert.equal(rec.visitor.email, 'aisha@example.com'); assert.equal(rec.consent.text, 'Save my passport with SAS.'); assert.ok(!('keyHash' in rec));
     assert.equal((await store.getImage('CFT-AB12C', r.key))[0], 0xff);
     await assert.rejects(store.get('CFT-AB12C', 'AAAA-AAAA-AAAA'), e => e.status === 403);
     await assert.rejects(store.get('CFT-AB12C', ''), e => e.status === 403);

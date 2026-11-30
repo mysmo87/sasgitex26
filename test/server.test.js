@@ -105,7 +105,7 @@ test('rejects cross-origin recommendation requests', async () => {
 test('static files always revalidate so a new deploy shows immediately', async () => {
   const s = await start();
   try {
-    for (const p of ['/', '/styles.css', '/app.js', '/assets/gdrfa-logo-light.png']) {
+    for (const p of ['/', '/styles.css', '/app.js', '/assets/sas-logo-light.png']) {
       const res = await fetch(s.base + p);
       assert.equal(res.status, 200, p);
       assert.equal(res.headers.get('cache-control'), 'no-cache', p);

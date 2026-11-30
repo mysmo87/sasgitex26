@@ -1,5 +1,5 @@
 'use strict';
-/* Anonymous interaction log, so GDRFA can count visitors even after passports are deleted.
+/* Anonymous interaction log, so SAS can count visitors even after passports are deleted.
 
    - Append-only JSON Lines file (interactions.jsonl) in INTERACTIONS_DIR, or DATA_DIR/interactions.
    - No personal data: never a name, email, organization, photo, passport number or IP address.

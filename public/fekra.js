@@ -1,13 +1,13 @@
 /* =====================================================================
-   FEKRA (فكرة) — the GDRFA innovation consultant (browser side)
+   FEKRA (فكرة) — the innovation consultant at the SAS booth (browser side)
 
-   The employee explains an idea; Fekra does the heavy lifting:
+   The user explains an idea; Fekra does the heavy lifting:
    - chat:     a natural conversation that asks only high-value questions (POST /api/fekra/chat)
    - update:   after every exchange the structured proposal is rebuilt in the background
                (POST /api/fekra/update) and shown live in the panel, section by section
    - research: once the idea is clear, similar implementations are researched automatically
                (POST /api/fekra/check); the assessment is evidence-based or marked provisional
-   - review:   the employee reviews the full proposal, approves sections (approved sections never
+   - review:   the user reviews the full proposal, approves sections (approved sections never
                change silently), edits, asks Fekra to improve a section, confirms or corrects
                assumptions, requests more research, regenerates, and approves the proposal
    - save:     proposals are saved on the server (POST/PUT /api/fekra/proposals) under a reference
@@ -22,22 +22,22 @@
   const T = {
     en: {
       dir: 'ltr', brand: 'Fekra', tagline: 'Your Idea, Our Future', headline: 'Your Next Big Idea Starts Here.', sub: 'Explore it. Validate it. Bring it to life.',
-      greeting: 'Welcome to Fekra! Every great innovation begins with an idea. Tell me what you have in mind, and let’s explore how we can turn it into something extraordinary for GDRFA.',
+      greeting: 'Welcome to Fekra! Every great innovation begins with an idea. Tell me what you have in mind, and let’s explore how we can turn it into something extraordinary for your organisation.',
       howItWorks: 'Just describe your idea in your own words. Fekra researches it, builds the proposal for you as you talk, and asks only the questions that matter. You review and approve.',
       startHint: 'Choose a starting point, or simply describe your idea below.',
       starts: [['Improve an Existing Service', 'I’d like to improve an existing service: '], ['Automate a Process', 'I want to automate a process that is currently done '], ['Enhance Customer Experience', 'I have an idea to improve the customer experience: '], ['Explore an AI-Powered Idea', 'I’d like to explore how AI could help with '], ['Solve an Operational Challenge', 'There’s an operational challenge I’d like to solve: '], ['I Have a Completely New Idea', 'I have a completely new idea: ']],
       stages: ['Discover', 'Validate', 'Design', 'Evaluate', 'Propose'],
       placeholder: 'Describe your idea, or answer Fekra…', send: 'Send', you: 'You', fekra: 'Fekra', aiLabel: 'AI guidance', edit: 'Edit',
-      privacy: 'Fekra sends your conversation to an AI service and researches the public web. Your work stays on this screen until you save it; saved proposals are stored on the GDRFA server under a private access code. Please don’t share personal data or classified information.',
+      privacy: 'Fekra sends your conversation to an AI service and researches the public web. Your work stays on this screen until you save it; saved proposals are stored on the SAS booth server under a private access code. Please don’t share personal data or classified information.',
       notConfigured: 'Fekra’s AI service isn’t connected on this installation, so it can’t respond yet. Please ask the booth team for help. Nothing you type is sent anywhere.',
       offline: 'Fekra needs the kiosk server. Open the app through its web address rather than as a local file.',
-      thinking: 'Fekra is thinking…', updating: 'Updating your proposal…', researching: 'Researching similar implementations…', researchSteps: ['Searching GDRFA and UAE government sources…', 'Reviewing other governments and industries…', 'Writing the assessment…'],
+      thinking: 'Fekra is thinking…', updating: 'Updating your proposal…', researching: 'Researching similar implementations…', researchSteps: ['Searching your organisation and sector…', 'Reviewing other organisations and industries…', 'Writing the assessment…'],
       updated: n => `Proposal updated · ${n} section${n === 1 ? '' : 's'}`, updateFailed: 'The proposal couldn’t be updated just now.', researchFailed: 'Research couldn’t be completed just now.', retry: 'Try again', saving: 'Saving…', submitting: 'Sending…', writingPdf: 'Preparing the PDF…',
       errors: { not_configured: 'Fekra’s AI service isn’t connected yet.', ai_disabled: 'Fekra’s AI service is switched off.', hourly_budget: 'Fekra has reached its usage limit for this hour. Please try again later.', circuit_open: 'The AI service is briefly unavailable. Please try again in a minute.', timeout: 'That took too long. Please try again.', refusal: 'Fekra can’t help with that request.', rate: 'Too many requests at once. Please wait a moment.', offline: 'Fekra needs the kiosk server.', forbidden: 'That access code doesn’t match this proposal.', not_found: 'No saved proposal has that reference.', version_conflict: 'This proposal was saved from another screen. Reopen it to continue.', no_store: 'Saving isn’t available on this installation.', default: 'Fekra couldn’t respond just now. Your work is safe; please try again.' },
       panel: 'Live proposal', hidePanel: 'Hide', showPanel: 'Live proposal', titlePh: 'Your proposal’s title will appear here as Fekra develops it.', emptyPanel: 'Describe your idea in the conversation. Fekra fills in every section for you.',
       parts: (n, total) => `${n} of ${total} sections drafted`,
       statusName: { draft: 'Draft', under_review: 'Under review', finalized: 'Finalized' },
-      sections: { overview: 'Idea overview', problem: 'Problem statement', assessment: 'Existing implementation assessment', customerBenefits: 'Benefits to customers', orgBenefits: 'Benefits to GDRFA', technology: 'Recommended technology stack', roadmap: 'Implementation approach', assumptions: 'Assumptions and validation', references: 'Research references' },
+      sections: { overview: 'Idea overview', problem: 'Problem statement', assessment: 'Existing implementation assessment', customerBenefits: 'Benefits to customers', orgBenefits: 'Benefits to the organisation', technology: 'Recommended technology stack', roadmap: 'Implementation approach', assumptions: 'Assumptions and validation', references: 'Research references' },
       fields: { executiveSummary: 'Executive summary', solution: 'Proposed solution', scope: 'Scope and target users', current: 'Current situation', issue: 'The problem', whyItMatters: 'Why it matters', affected: 'Who is affected', ifUnresolved: 'If it stays unresolved', reasoning: 'Reasoning', kpi: 'Suggested KPI', measurement: 'How to measure', role: 'Role in the solution', why: 'Why it is needed', dependencies: 'Data and system dependencies', considerations: 'Implementation considerations', architecture: 'Illustrative architecture', activities: 'What to do', validation: 'Validate before moving on', depsList: 'Dependencies', risks: 'Risks and mitigation', mitigation: 'Mitigation', openQuestions: 'Open questions', confirmed: 'Confirmed by you', title: 'Title', benefit: 'Benefit', name: 'Technology or capability', phase: 'Phase', risk: 'Risk', text: 'Assumption', area: 'Area' },
       phases: { discovery: 'Discovery and feasibility', poc: 'Proof of concept', pilot: 'Pilot', evaluation: 'Evaluation', rollout: 'Production rollout' },
       areas: { problem: 'Problem', solution: 'Solution', scope: 'Scope', benefits: 'Benefits', technology: 'Technology', data: 'Data', roadmap: 'Roadmap' },
@@ -45,11 +45,11 @@
       tags: { updated: 'Updated', approved: 'Approved', suggestion: 'Suggested change', empty: 'Not yet' },
       status: { already_implemented: 'Already Implemented', partially_implemented: 'Partially Implemented', not_found: 'Not Identified as Implemented', inconclusive: 'Unable to Verify' },
       provisional: 'Provisional: research has not run yet', provisionalNote: 'Fekra researches similar implementations automatically once the idea is clear. Until then, nothing is claimed about whether the idea is new.',
-      scopeNames: { gdrfa: 'Within GDRFA', uae_government: 'UAE government', international_government: 'Other governments', other_industry: 'Other industries' },
-      withinGdrfa: 'Within GDRFA (public sources)', otherOrgs: 'Other organisations', noneInGdrfa: 'No GDRFA initiative of this kind turned up in public sources.',
+      scopeNames: { own_org: 'Your organisation', same_sector: 'Same sector', other_industry: 'Other industries' },
+      withinOwn: 'Within your organisation (public sources)', otherOrgs: 'Other organisations', noneInOwn: 'No initiative of this kind by your organisation turned up in public sources.',
       similarities: 'Similar', differences: 'Different', closeness: { high: 'very similar', partial: 'partly similar', low: 'loosely related' },
       exists: 'What already exists', different: 'What could be different', opportunities: 'Opportunities', limitations: 'Research limitations',
-      internalNote: 'GDRFA internal systems and documents were not searched: only public sources. An internal check is still needed.', notProof: 'Not finding a match does not prove the idea has never been implemented anywhere.',
+      internalNote: 'Internal systems and documents were not searched: only public sources. An internal check is still needed.', notProof: 'Not finding a match does not prove the idea has never been implemented anywhere.',
       checkMeta: (n, d) => `Live public web research · ${n} source${n === 1 ? '' : 's'} · ${d}`, checkMetaNone: d => `No web research was possible · ${d}`, aiWritten: 'Assessment written by AI from the sources listed. Check the sources before relying on it.',
       researchNow: 'Research now', researchAgain: 'Request additional research', researchFocusPh: 'Optional: what should Fekra look into? (e.g. how Singapore handles this)', researchGo: 'Research',
       checkFollow: ['What do these findings mean for my idea?', 'How can my idea be different?'],
@@ -58,40 +58,40 @@
       lang: 'العربية', langTitle: 'Switch to Arabic', newIdea: 'New idea', open: 'Open', translating: 'Rewriting the proposal in English…',
       newIdeaTitle: 'Start a new idea?', newIdeaText: 'The current conversation and proposal will be cleared from this screen. Save first if you want to keep them.', cancel: 'Cancel', clear: 'Clear',
       tabs: ['Conversation', 'Proposal'],
-      doc: { kicker: 'Innovation Proposal', back: 'Back to conversation', approve: 'Approve', approved: 'Approved', unapprove: 'Unlock', edit: 'Edit', improve: 'Improve with AI', saveEdit: 'Save changes', cancel: 'Cancel', improvePh: 'How should Fekra improve this section?', improveGo: 'Improve', quick: ['More concise', 'More specific to GDRFA', 'More detail', 'Simpler language'], add: 'Add', remove: 'Remove',
+      doc: { kicker: 'Innovation Proposal', back: 'Back to conversation', approve: 'Approve', approved: 'Approved', unapprove: 'Unlock', edit: 'Edit', improve: 'Improve with AI', saveEdit: 'Save changes', cancel: 'Cancel', improvePh: 'How should Fekra improve this section?', improveGo: 'Improve', quick: ['More concise', 'More specific to my organisation', 'More detail', 'Simpler language'], add: 'Add', remove: 'Remove',
         approveAll: 'Approve proposal', reopen: 'Reopen for editing', regenerate: 'Regenerate', submit: 'Submit for Management Review', reference: 'Reference', date: 'Date', status: 'Status', preparedWith: 'Prepared with', unsavedRef: 'Not saved yet',
         reviewHint: 'Fekra drafted every section from your conversation and research. Check the highlighted assumptions, correct anything that’s wrong, and approve the sections you agree with.',
         pendingTitle: 'Fekra suggests an update to this approved section', acceptPending: 'Use the update', keepMine: 'Keep approved version',
         confirm: 'Confirm', correct: 'Correct', correctPrefix: a => `Correction to “${a}”: `, finalizedNote: 'Finalized: approved by you. Reopen it to make changes.', regenerateTitle: 'Regenerate the proposal?', regenerateText: 'Fekra rebuilds every unlocked section from the whole conversation and research. Approved sections stay as they are.', go: 'Regenerate' },
-      pdfLabels: { kicker: 'Innovation Proposal · Fekra', reference: 'Reference', unsaved: 'Unsaved draft', footer: 'Prepared with Fekra, the GDRFA innovation consultant · For management consideration · Assumptions require validation', page: (i, n) => `Page ${i} of ${n}`, untitled: 'Untitled proposal', language: 'Language', langName: 'English', assumptionsIntro: 'These points were inferred by Fekra and need confirmation before a decision:', unverified: 'Items marked “Needs validation” are expected outcomes that still require evidence.', noSources: 'No research references: the existing-implementation assessment is provisional.', none: 'None recorded.', org: 'Organisation', initiative: 'Initiative', simDiff: 'Similar / different', source: 'Source', tech: 'Technology', phase: 'Phase', basisCol: 'Basis', desc: 'Description' },
+      pdfLabels: { kicker: 'Innovation Proposal · Fekra', reference: 'Reference', unsaved: 'Unsaved draft', footer: 'Prepared with Fekra at the SAS booth, GITEX Global 2026 · For management consideration · Assumptions require validation', page: (i, n) => `Page ${i} of ${n}`, untitled: 'Untitled proposal', language: 'Language', langName: 'English', assumptionsIntro: 'These points were inferred by Fekra and need confirmation before a decision:', unverified: 'Items marked “Needs validation” are expected outcomes that still require evidence.', noSources: 'No research references: the existing-implementation assessment is provisional.', none: 'None recorded.', org: 'Organisation', initiative: 'Initiative', simDiff: 'Similar / different', source: 'Source', tech: 'Technology', phase: 'Phase', basisCol: 'Basis', desc: 'Description' },
       saveTitle: 'Proposal saved', saveIntro: 'Keep this reference and access code to reopen the proposal later, on any device:', accessCode: 'Access code', scanToResume: 'Scan to continue on your phone', notPersistent: 'Note: this installation has no persistent storage configured yet, so saved proposals may be lost when the service is updated. An administrator needs to set DATA_DIR to a persistent volume.', savedVersion: v => `Saved · version ${v}`,
       openTitle: 'Open a saved proposal', openIntro: 'Enter the reference and access code you received when the proposal was saved.', refPh: 'FK-261123-ABCD', codePh: 'XXXX-XXXX-XXXX', openGo: 'Open', opened: 'Proposal opened.',
-      pendingSubmitTitle: 'Submission isn’t connected yet', pendingSubmitText: 'Your proposal has not been sent. The management review system hasn’t been connected to Fekra yet. Save it or generate the PDF, and share it through your usual channel. Once GDRFA connects the review system, this button will send the proposal and show its reference number.',
+      pendingSubmitTitle: 'Submission isn’t connected yet', pendingSubmitText: 'Your proposal has not been sent. The management review system hasn’t been connected to Fekra yet. Save it or generate the PDF, and share it through your usual channel. Once the review system is connected, this button will send the proposal and show its reference number.',
       sentTitle: 'Proposal submitted', sentText: ref => ref ? `Your proposal was sent for management review. Reference: ${ref}` : 'Your proposal was sent for management review.', ok: 'OK',
       pdfDone: 'PDF downloaded.', pdfFailed: 'The PDF couldn’t be created in this browser.', needIdea: 'Describe your idea first.',
-      emailTitle: 'Get your proposal', emailIntro: 'Enter your email address. The PDF downloads here, and the GDRFA innovation team will send your proposal to this address.',
-      emailLabel: 'Email address', optionalTag: '(optional)', emailPh: 'name@example.ae', emailNote: 'GDRFA keeps your email and a copy of this proposal so its innovation team can send it to you and follow up.',
+      emailTitle: 'Get your proposal', emailIntro: 'Enter your email address. The PDF downloads here, and the SAS team will send your proposal to this address.',
+      emailLabel: 'Email address', optionalTag: '(optional)', emailPh: 'name@example.ae', emailNote: 'SAS keeps your email and a copy of this proposal so the SAS team can send it to you and follow up.',
       emailGo: 'Download', emailSkip: 'Download without email', emailBad: 'Please enter a valid email address.',
-      emailSaved: e => `PDF downloaded. The GDRFA team will send your proposal to ${e}.`, emailNotSaved: 'PDF downloaded, but your email couldn’t be saved. Please try again.'
+      emailSaved: e => `PDF downloaded. The SAS team will send your proposal to ${e}.`, emailNotSaved: 'PDF downloaded, but your email couldn’t be saved. Please try again.'
     },
     ar: {
       dir: 'rtl', brand: 'فكرة', tagline: 'فكرتك، مستقبلنا', headline: 'فكرتك الكبيرة القادمة تبدأ هنا.', sub: 'استكشفها. تحقّق منها. اجعلها واقعاً.',
-      greeting: 'أهلاً بك في فكرة! كل ابتكار عظيم يبدأ بفكرة. شاركني فكرتك، وخلّينا نستكشف معاً كيف نحولها إلى مشروع مبتكر يصنع فرقاً في إقامة دبي.',
+      greeting: 'أهلاً بك في فكرة! كل ابتكار عظيم يبدأ بفكرة. شاركني فكرتك، وخلّينا نستكشف معاً كيف نحولها إلى مشروع مبتكر يصنع فرقاً في مؤسستك.',
       howItWorks: 'صف فكرتك بكلماتك فقط. تبحث فكرة فيها وتبني المقترح نيابةً عنك أثناء الحديث، ولا تسأل إلا ما يهم. أنت تراجع وتعتمد.',
       startHint: 'اختر نقطة بداية، أو صف فكرتك ببساطة في الأسفل.',
       starts: [['تحسين خدمة قائمة', 'أريد تحسين خدمة قائمة: '], ['أتمتة إجراء', 'أريد أتمتة إجراء يتم حالياً '], ['تعزيز تجربة المتعاملين', 'لدي فكرة لتحسين تجربة المتعاملين: '], ['استكشاف فكرة بالذكاء الاصطناعي', 'أود استكشاف كيف يمكن للذكاء الاصطناعي أن يساعد في '], ['حل تحدٍّ تشغيلي', 'هناك تحدٍّ تشغيلي أود حله: '], ['لدي فكرة جديدة كلياً', 'لدي فكرة جديدة كلياً: ']],
       stages: ['اكتشف', 'تحقّق', 'صمّم', 'قيّم', 'اقترح'],
       placeholder: 'صف فكرتك، أو أجب على فكرة…', send: 'إرسال', you: 'أنت', fekra: 'فكرة', aiLabel: 'إرشاد بالذكاء الاصطناعي', edit: 'تعديل',
-      privacy: 'ترسل فكرة محادثتك إلى خدمة ذكاء اصطناعي وتبحث في المصادر العامة على الإنترنت. يبقى عملك على هذه الشاشة حتى تحفظه؛ وتُحفظ المقترحات على خادم إقامة دبي برمز وصول خاص. يُرجى عدم مشاركة بيانات شخصية أو معلومات مصنّفة.',
+      privacy: 'ترسل فكرة محادثتك إلى خدمة ذكاء اصطناعي وتبحث في المصادر العامة على الإنترنت. يبقى عملك على هذه الشاشة حتى تحفظه؛ وتُحفظ المقترحات على خادم جناح SAS برمز وصول خاص. يُرجى عدم مشاركة بيانات شخصية أو معلومات مصنّفة.',
       notConfigured: 'خدمة الذكاء الاصطناعي في فكرة غير متصلة في هذا التثبيت، لذا لا يمكنها الرد بعد. يُرجى طلب المساعدة من فريق الجناح. لا يُرسل أي شيء تكتبه إلى أي مكان.',
       offline: 'تحتاج فكرة إلى خادم الكشك. افتح التطبيق من عنوانه على الويب وليس كملف محلي.',
-      thinking: 'فكرة تفكّر…', updating: 'تحديث مقترحك…', researching: 'البحث عن تطبيقات مشابهة…', researchSteps: ['البحث في مصادر إقامة دبي والجهات الحكومية الإماراتية…', 'مراجعة الحكومات والقطاعات الأخرى…', 'كتابة التقييم…'],
+      thinking: 'فكرة تفكّر…', updating: 'تحديث مقترحك…', researching: 'البحث عن تطبيقات مشابهة…', researchSteps: ['البحث في مؤسستك وقطاعك…', 'مراجعة الجهات والقطاعات الأخرى…', 'كتابة التقييم…'],
       updated: n => `تم تحديث المقترح · ${n} أقسام`, updateFailed: 'تعذّر تحديث المقترح الآن.', researchFailed: 'تعذّر إكمال البحث الآن.', retry: 'حاول مرة أخرى', saving: 'جارٍ الحفظ…', submitting: 'جارٍ الإرسال…', writingPdf: 'جارٍ إعداد ملف PDF…',
       errors: { not_configured: 'خدمة الذكاء الاصطناعي في فكرة غير متصلة بعد.', ai_disabled: 'خدمة الذكاء الاصطناعي في فكرة متوقفة.', hourly_budget: 'بلغت فكرة حد الاستخدام لهذه الساعة. يُرجى المحاولة لاحقاً.', circuit_open: 'خدمة الذكاء الاصطناعي غير متاحة مؤقتاً. حاول بعد دقيقة.', timeout: 'استغرق الأمر وقتاً طويلاً. يُرجى المحاولة مرة أخرى.', refusal: 'لا يمكن لفكرة المساعدة في هذا الطلب.', rate: 'طلبات كثيرة في وقت واحد. انتظر لحظة.', offline: 'تحتاج فكرة إلى خادم الكشك.', forbidden: 'رمز الوصول لا يطابق هذا المقترح.', not_found: 'لا يوجد مقترح محفوظ بهذا المرجع.', version_conflict: 'حُفظ هذا المقترح من شاشة أخرى. أعد فتحه للمتابعة.', no_store: 'الحفظ غير متاح في هذا التثبيت.', default: 'تعذّر على فكرة الرد الآن. عملك محفوظ؛ يُرجى المحاولة مرة أخرى.' },
       panel: 'المقترح المباشر', hidePanel: 'إخفاء', showPanel: 'المقترح المباشر', titlePh: 'سيظهر عنوان مقترحك هنا عندما تطوّره فكرة.', emptyPanel: 'صف فكرتك في المحادثة، وستملأ فكرة كل الأقسام نيابةً عنك.',
       parts: (n, total) => `${n} من ${total} أقسام مكتملة`,
       statusName: { draft: 'مسودة', under_review: 'قيد المراجعة', finalized: 'معتمد' },
-      sections: { overview: 'نظرة عامة على الفكرة', problem: 'بيان المشكلة', assessment: 'تقييم التطبيقات القائمة', customerBenefits: 'الفوائد للمتعاملين', orgBenefits: 'الفوائد لإقامة دبي', technology: 'التقنيات الموصى بها', roadmap: 'نهج التنفيذ', assumptions: 'الافتراضات والتحقق', references: 'مراجع البحث' },
+      sections: { overview: 'نظرة عامة على الفكرة', problem: 'بيان المشكلة', assessment: 'تقييم التطبيقات القائمة', customerBenefits: 'الفوائد للمتعاملين', orgBenefits: 'الفوائد للمؤسسة', technology: 'التقنيات الموصى بها', roadmap: 'نهج التنفيذ', assumptions: 'الافتراضات والتحقق', references: 'مراجع البحث' },
       fields: { executiveSummary: 'الملخص التنفيذي', solution: 'الحل المقترح', scope: 'النطاق والفئات المستهدفة', current: 'الوضع الحالي', issue: 'المشكلة', whyItMatters: 'لماذا تهم', affected: 'المتأثرون', ifUnresolved: 'إذا بقيت دون حل', reasoning: 'المبرر', kpi: 'مؤشر الأداء المقترح', measurement: 'طريقة القياس', role: 'دورها في الحل', why: 'سبب الحاجة إليها', dependencies: 'اعتماديات البيانات والأنظمة', considerations: 'اعتبارات التنفيذ', architecture: 'بنية توضيحية', activities: 'ما يجب عمله', validation: 'ما يجب التحقق منه قبل الانتقال', depsList: 'الاعتماديات', risks: 'المخاطر وإجراءات الحد منها', mitigation: 'إجراء الحد', openQuestions: 'أسئلة مفتوحة', confirmed: 'أكّدتها أنت', title: 'العنوان', benefit: 'الفائدة', name: 'التقنية أو القدرة', phase: 'المرحلة', risk: 'الخطر', text: 'الافتراض', area: 'المجال' },
       phases: { discovery: 'الاستكشاف ودراسة الجدوى', poc: 'إثبات المفهوم', pilot: 'التجربة', evaluation: 'التقييم', rollout: 'الإطلاق الفعلي' },
       areas: { problem: 'المشكلة', solution: 'الحل', scope: 'النطاق', benefits: 'الفوائد', technology: 'التقنية', data: 'البيانات', roadmap: 'خطة التنفيذ' },
@@ -99,11 +99,11 @@
       tags: { updated: 'محدّث', approved: 'معتمد', suggestion: 'تعديل مقترح', empty: 'لم يبدأ' },
       status: { already_implemented: 'مطبّقة مسبقاً', partially_implemented: 'مطبّقة جزئياً', not_found: 'لم يُعثر على تطبيق مماثل', inconclusive: 'تعذّر التحقق' },
       provisional: 'مبدئي: لم يُجرَ البحث بعد', provisionalNote: 'تبحث فكرة تلقائياً عن تطبيقات مشابهة عندما تتضح الفكرة. حتى ذلك الحين لا يُدّعى شيء بشأن جِدّة الفكرة.',
-      scopeNames: { gdrfa: 'داخل إقامة دبي', uae_government: 'الحكومة الإماراتية', international_government: 'حكومات أخرى', other_industry: 'قطاعات أخرى' },
-      withinGdrfa: 'داخل إقامة دبي (مصادر عامة)', otherOrgs: 'جهات أخرى', noneInGdrfa: 'لم تظهر في المصادر العامة مبادرة مماثلة لإقامة دبي.',
+      scopeNames: { own_org: 'مؤسستك', same_sector: 'القطاع نفسه', other_industry: 'قطاعات أخرى' },
+      withinOwn: 'داخل مؤسستك (مصادر عامة)', otherOrgs: 'جهات أخرى', noneInOwn: 'لم تظهر في المصادر العامة مبادرة مماثلة لدى مؤسستك.',
       similarities: 'أوجه التشابه', differences: 'أوجه الاختلاف', closeness: { high: 'مشابه جداً', partial: 'مشابه جزئياً', low: 'ذو صلة بعيدة' },
       exists: 'ما هو موجود بالفعل', different: 'ما يمكن أن يميّز الفكرة', opportunities: 'الفرص', limitations: 'حدود البحث',
-      internalNote: 'لم يُبحث في الأنظمة والوثائق الداخلية لإقامة دبي، بل في المصادر العامة فقط. ما زال التحقق الداخلي مطلوباً.', notProof: 'عدم العثور على مثيل لا يثبت أن الفكرة لم تُطبّق في أي مكان.',
+      internalNote: 'لم يُبحث في الأنظمة والوثائق الداخلية، بل في المصادر العامة فقط. ما زال التحقق الداخلي مطلوباً.', notProof: 'عدم العثور على مثيل لا يثبت أن الفكرة لم تُطبّق في أي مكان.',
       checkMeta: (n, d) => `بحث مباشر في المصادر العامة · ${n} مصادر · ${d}`, checkMetaNone: d => `لم يكن البحث على الإنترنت ممكناً · ${d}`, aiWritten: 'كتب الذكاء الاصطناعي هذا التقييم استناداً إلى المصادر المذكورة. راجع المصادر قبل الاعتماد عليه.',
       researchNow: 'ابحث الآن', researchAgain: 'طلب بحث إضافي', researchFocusPh: 'اختياري: ما الذي تريد أن تبحث فيه فكرة؟ (مثلاً: كيف تتعامل سنغافورة مع ذلك)', researchGo: 'ابحث',
       checkFollow: ['ماذا تعني هذه النتائج لفكرتي؟', 'كيف يمكن أن تتميز فكرتي؟'],
@@ -112,21 +112,21 @@
       lang: 'English', langTitle: 'التبديل إلى الإنجليزية', newIdea: 'فكرة جديدة', open: 'فتح', translating: 'إعادة كتابة المقترح بالعربية…',
       newIdeaTitle: 'بدء فكرة جديدة؟', newIdeaText: 'سيتم مسح المحادثة والمقترح الحاليين من هذه الشاشة. احفظهما أولاً إذا أردت الاحتفاظ بهما.', cancel: 'إلغاء', clear: 'مسح',
       tabs: ['المحادثة', 'المقترح'],
-      doc: { kicker: 'مقترح ابتكاري', back: 'العودة إلى المحادثة', approve: 'اعتماد', approved: 'معتمد', unapprove: 'إلغاء القفل', edit: 'تعديل', improve: 'تحسين بالذكاء الاصطناعي', saveEdit: 'حفظ التعديلات', cancel: 'إلغاء', improvePh: 'كيف تريد أن تحسّن فكرة هذا القسم؟', improveGo: 'تحسين', quick: ['أكثر إيجازاً', 'أكثر تحديداً لإقامة دبي', 'تفاصيل أكثر', 'لغة أبسط'], add: 'إضافة', remove: 'حذف',
+      doc: { kicker: 'مقترح ابتكاري', back: 'العودة إلى المحادثة', approve: 'اعتماد', approved: 'معتمد', unapprove: 'إلغاء القفل', edit: 'تعديل', improve: 'تحسين بالذكاء الاصطناعي', saveEdit: 'حفظ التعديلات', cancel: 'إلغاء', improvePh: 'كيف تريد أن تحسّن فكرة هذا القسم؟', improveGo: 'تحسين', quick: ['أكثر إيجازاً', 'أكثر تحديداً لمؤسستي', 'تفاصيل أكثر', 'لغة أبسط'], add: 'إضافة', remove: 'حذف',
         approveAll: 'اعتماد المقترح', reopen: 'إعادة الفتح للتعديل', regenerate: 'إعادة الإنشاء', submit: 'إرسال للمراجعة الإدارية', reference: 'المرجع', date: 'التاريخ', status: 'الحالة', preparedWith: 'أُعدّ بواسطة', unsavedRef: 'لم يُحفظ بعد',
         reviewHint: 'صاغت فكرة كل الأقسام من محادثتك والبحث. راجع الافتراضات المميزة، وصحّح ما هو غير دقيق، واعتمد الأقسام التي توافق عليها.',
         pendingTitle: 'تقترح فكرة تحديثاً لهذا القسم المعتمد', acceptPending: 'استخدام التحديث', keepMine: 'الإبقاء على النسخة المعتمدة',
         confirm: 'تأكيد', correct: 'تصحيح', correctPrefix: a => `تصحيح على «${a}»: `, finalizedNote: 'معتمد: اعتمدته أنت. أعد فتحه لإجراء تغييرات.', regenerateTitle: 'إعادة إنشاء المقترح؟', regenerateText: 'تعيد فكرة بناء كل الأقسام غير المعتمدة من المحادثة كاملة والبحث. تبقى الأقسام المعتمدة كما هي.', go: 'إعادة الإنشاء' },
-      pdfLabels: { kicker: 'مقترح ابتكاري · فكرة', reference: 'المرجع', unsaved: 'مسودة غير محفوظة', footer: 'أُعدّ بمساعدة فكرة، مستشار الابتكار في إقامة دبي · لعرضه على الإدارة · الافتراضات تتطلب تحققاً', page: (i, n) => `صفحة ${i} من ${n}`, untitled: 'مقترح بلا عنوان', language: 'اللغة', langName: 'العربية', assumptionsIntro: 'استنتجت فكرة هذه النقاط، وتحتاج إلى تأكيد قبل اتخاذ القرار:', unverified: 'البنود المعلّمة «يحتاج تحقق» نتائج متوقعة ما زالت تحتاج إلى أدلة.', noSources: 'لا توجد مراجع بحث: تقييم التطبيقات القائمة مبدئي.', none: 'لا يوجد.', org: 'الجهة', initiative: 'المبادرة', simDiff: 'التشابه / الاختلاف', source: 'المصدر', tech: 'التقنية', phase: 'المرحلة', basisCol: 'الأساس', desc: 'الوصف' },
+      pdfLabels: { kicker: 'مقترح ابتكاري · فكرة', reference: 'المرجع', unsaved: 'مسودة غير محفوظة', footer: 'أُعدّ بمساعدة فكرة في جناح SAS، جيتكس جلوبال 2026 · لعرضه على الإدارة · الافتراضات تتطلب تحققاً', page: (i, n) => `صفحة ${i} من ${n}`, untitled: 'مقترح بلا عنوان', language: 'اللغة', langName: 'العربية', assumptionsIntro: 'استنتجت فكرة هذه النقاط، وتحتاج إلى تأكيد قبل اتخاذ القرار:', unverified: 'البنود المعلّمة «يحتاج تحقق» نتائج متوقعة ما زالت تحتاج إلى أدلة.', noSources: 'لا توجد مراجع بحث: تقييم التطبيقات القائمة مبدئي.', none: 'لا يوجد.', org: 'الجهة', initiative: 'المبادرة', simDiff: 'التشابه / الاختلاف', source: 'المصدر', tech: 'التقنية', phase: 'المرحلة', basisCol: 'الأساس', desc: 'الوصف' },
       saveTitle: 'تم حفظ المقترح', saveIntro: 'احتفظ بالمرجع ورمز الوصول لإعادة فتح المقترح لاحقاً من أي جهاز:', accessCode: 'رمز الوصول', scanToResume: 'امسح للمتابعة على هاتفك', notPersistent: 'ملاحظة: لم تُضبط بعد مساحة تخزين دائمة في هذا التثبيت، لذا قد تُفقد المقترحات المحفوظة عند تحديث الخدمة. يحتاج المسؤول إلى ضبط DATA_DIR على وحدة تخزين دائمة.', savedVersion: v => `محفوظ · الإصدار ${v}`,
       openTitle: 'فتح مقترح محفوظ', openIntro: 'أدخل المرجع ورمز الوصول اللذين حصلت عليهما عند حفظ المقترح.', refPh: 'FK-261123-ABCD', codePh: 'XXXX-XXXX-XXXX', openGo: 'فتح', opened: 'تم فتح المقترح.',
       pendingSubmitTitle: 'الإرسال غير متصل بعد', pendingSubmitText: 'لم يتم إرسال مقترحك. لم يُربط نظام المراجعة الإدارية بفكرة بعد. احفظه أو أنشئ ملف PDF وشاركه عبر القناة المعتادة. عند ربط نظام المراجعة، سيرسل هذا الزر المقترح ويعرض رقمه المرجعي.',
       sentTitle: 'تم إرسال المقترح', sentText: ref => ref ? `تم إرسال مقترحك للمراجعة الإدارية. الرقم المرجعي: ${ref}` : 'تم إرسال مقترحك للمراجعة الإدارية.', ok: 'حسناً',
       pdfDone: 'تم تنزيل ملف PDF.', pdfFailed: 'تعذّر إنشاء ملف PDF في هذا المتصفح.', needIdea: 'صف فكرتك أولاً.',
-      emailTitle: 'احصل على مقترحك', emailIntro: 'أدخل بريدك الإلكتروني. سيُنزَّل ملف PDF هنا، وسيرسل فريق الابتكار في إقامة دبي مقترحك إلى هذا العنوان.',
-      emailLabel: 'البريد الإلكتروني', optionalTag: '(اختياري)', emailPh: 'name@example.ae', emailNote: 'تحتفظ إقامة دبي ببريدك الإلكتروني ونسخة من هذا المقترح ليرسله فريق الابتكار إليك ويتواصل معك.',
+      emailTitle: 'احصل على مقترحك', emailIntro: 'أدخل بريدك الإلكتروني. سيُنزَّل ملف PDF هنا، وسيرسل فريق SAS مقترحك إلى هذا العنوان.',
+      emailLabel: 'البريد الإلكتروني', optionalTag: '(اختياري)', emailPh: 'name@example.ae', emailNote: 'تحتفظ SAS ببريدك الإلكتروني ونسخة من هذا المقترح ليرسله فريق SAS إليك ويتواصل معك.',
       emailGo: 'تنزيل', emailSkip: 'التنزيل دون بريد', emailBad: 'يُرجى إدخال بريد إلكتروني صحيح.',
-      emailSaved: e => `تم تنزيل ملف PDF. سيرسل فريق إقامة دبي مقترحك إلى ${e}.`, emailNotSaved: 'تم تنزيل ملف PDF، لكن تعذّر حفظ بريدك الإلكتروني. يُرجى المحاولة مرة أخرى.'
+      emailSaved: e => `تم تنزيل ملف PDF. سيرسل فريق SAS مقترحك إلى ${e}.`, emailNotSaved: 'تم تنزيل ملف PDF، لكن تعذّر حفظ بريدك الإلكتروني. يُرجى المحاولة مرة أخرى.'
     }
   };
 
@@ -135,7 +135,7 @@
   const SECTION_FIELDS = { overview: ['title', 'executiveSummary', 'solution', 'scope'], problem: ['problem'], customerBenefits: ['customerBenefits'], orgBenefits: ['orgBenefits'], technology: ['technologies', 'architecture'], roadmap: ['roadmap', 'dependencies', 'risks'], assumptions: ['assumptions', 'openQuestions'] };
   const PHASES = ['discovery', 'poc', 'pilot', 'evaluation', 'rollout'];
   const AREAS = ['problem', 'solution', 'scope', 'benefits', 'technology', 'data', 'roadmap'];
-  const STATUS_COLORS = { already_implemented: ['#FFF1DC', '#8A5300'], partially_implemented: ['#E7F1FC', '#1F5FA8'], not_found: ['#E7F6EF', '#17694A'], inconclusive: ['#EEF0F4', '#4A5568'] };
+  const STATUS_COLORS = { already_implemented: ['#FFF1DC', '#8A5300'], partially_implemented: ['#E7F1FC', '#0766D1'], not_found: ['#E7F6EF', '#17694A'], inconclusive: ['#EEF0F4', '#4A5568'] };
 
   const emptyProposal = () => ({ title: '', executiveSummary: '', solution: '', scope: '', problem: { current: '', issue: '', whyItMatters: '', affected: '', ifUnresolved: '', basis: 'inferred' }, customerBenefits: [], orgBenefits: [], technologies: [], architecture: '', roadmap: [], dependencies: [], risks: [], assumptions: [], openQuestions: [] });
   const fresh = (lang = 'en') => ({
@@ -313,11 +313,11 @@
     const extraCites = x => cite((x.sources || []).filter(id => ![x.description, x.similarities, x.differences].some(f => String(f || '').includes(`[${id}]`)))); // no source number twice
     const item = x => `<li><b>${esc(x.initiative || x.entity)}</b>${x.entity && x.initiative ? ` <span class="fk-where">${esc(x.entity)}</span>` : ''} <span class="fk-scope s-${esc(x.scope)}">${esc(L.scopeNames[x.scope] || '')}</span>${L.closeness[x.closeness] ? ` <span class="fk-close c-${esc(x.closeness)}">${esc(L.closeness[x.closeness])}</span>` : ''}<br>${inl(x.description)} ${extraCites(x)}
       ${x.similarities ? `<div class="fk-sd"><span>${esc(L.similarities)}:</span> ${inl(x.similarities)}</div>` : ''}${x.differences ? `<div class="fk-sd"><span>${esc(L.differences)}:</span> ${inl(x.differences)}</div>` : ''}</li>`;
-    const g = (c.similar || []).filter(x => x.scope === 'gdrfa'), o = (c.similar || []).filter(x => x.scope !== 'gdrfa');
+    const g = (c.similar || []).filter(x => x.scope === 'own_org'), o = (c.similar || []).filter(x => x.scope !== 'own_org');
     return `<article class="fk-check st-${esc(c.status)}${inDoc ? ' in-doc' : ''}">
       <div class="fk-check-head"><span class="fk-badge">${esc(L.status[c.status] || c.status)}</span><span class="fk-check-meta">${esc(c.searched ? L.checkMeta(srcs.length, dateStr(c.checkedAt)) : L.checkMetaNone(dateStr(c.checkedAt)))}</span></div>
       ${c.summary ? `<p class="fk-check-sum">${inl(c.summary)}</p>` : ''}
-      ${c.searched ? `<h5>${esc(L.withinGdrfa)}</h5>${g.length ? `<ul class="fk-similar">${g.map(item).join('')}</ul>` : `<p class="fk-muted">${esc(L.noneInGdrfa)}</p>`}` : ''}
+      ${c.searched ? `<h5>${esc(L.withinOwn)}</h5>${g.length ? `<ul class="fk-similar">${g.map(item).join('')}</ul>` : `<p class="fk-muted">${esc(L.noneInOwn)}</p>`}` : ''}
       ${o.length ? `<h5>${esc(L.otherOrgs)}</h5><ul class="fk-similar">${o.map(item).join('')}</ul>` : ''}
       <div class="fk-cols">${list(L.exists, c.alreadyExists)}${list(L.different, c.different)}</div>
       ${list(L.opportunities, c.opportunities)}
@@ -453,7 +453,7 @@
         <button class="btn btn-gold btn-sm" data-action="fk-submit" ${fk.busy ? 'disabled' : ''}>${ic('send')} ${esc(fk.busy === 'submit' ? L.submitting : D.submit)}</button>
       </div>
       <div class="fk-paper-scroll"><article class="fk-paper" id="fkPaper">
-        <header class="fk-paper-head"><img src="assets/gdrfa-logo.png" alt="GDRFA"><div><p class="fk-paper-kicker">${esc(D.kicker)} · <span lang="ar">فكرة</span> Fekra</p><p class="fk-paper-meta">${esc(D.reference)}: ${esc(fk.saved ? fk.saved.ref : D.unsavedRef)} · ${esc(D.date)}: ${esc(dateStr())} · ${esc(D.status)}: ${esc(L.statusName[fk.status])}</p></div></header>
+        <header class="fk-paper-head"><img src="assets/sas-logo.png" alt="SAS"><div><p class="fk-paper-kicker">${esc(D.kicker)} · <span lang="ar">فكرة</span> Fekra</p><p class="fk-paper-meta">${esc(D.reference)}: ${esc(fk.saved ? fk.saved.ref : D.unsavedRef)} · ${esc(D.date)}: ${esc(dateStr())} · ${esc(D.status)}: ${esc(L.statusName[fk.status])}</p></div></header>
         <p class="fk-review-hint">${ic('info')}${esc(final ? D.finalizedNote : D.reviewHint)}</p>
         <section class="fk-sec fk-sec-title"><h1>${esc(p.title || L.pdfLabels.untitled)}</h1></section>
         ${SECTION_ORDER.map((k, i) => docSection(k, i + 1)).join('')}
@@ -637,8 +637,8 @@
       const idx = id => { const i = c.sources.findIndex(s => s.id === id); return i >= 0 ? `[${i + 1}]` : ''; };
       const rows = list => list.map(x => [`${x.entity || ''}${x.entity && x.initiative ? ' — ' : ''}${x.initiative || ''}`, x.description, [x.similarities && `${L.similarities}: ${x.similarities}`, x.differences && `${L.differences}: ${x.differences}`].filter(Boolean).join('\n'), (x.sources || []).map(idx).join(' ')]);
       const cols = [{ title: `${PL.org} / ${PL.initiative}`, w: 2.6 }, { title: PL.desc, w: 3 }, { title: PL.simDiff, w: 3.4 }, { title: PL.source, w: 1 }];
-      const g = c.similar.filter(x => x.scope === 'gdrfa'), o = c.similar.filter(x => x.scope !== 'gdrfa');
-      if (c.searched) { blocks.push({ type: 'labelled', label: L.withinGdrfa, text: g.length ? '' : L.noneInGdrfa }); if (g.length) blocks.push({ type: 'table', cols, rows: rows(g) }); }
+      const g = c.similar.filter(x => x.scope === 'own_org'), o = c.similar.filter(x => x.scope !== 'own_org');
+      if (c.searched) { blocks.push({ type: 'labelled', label: L.withinOwn, text: g.length ? '' : L.noneInOwn }); if (g.length) blocks.push({ type: 'table', cols, rows: rows(g) }); }
       if (o.length) { blocks.push({ type: 'labelled', label: L.otherOrgs, text: '' }); blocks.push({ type: 'table', cols, rows: rows(o) }); }
       [[L.exists, c.alreadyExists], [L.different, c.different], [L.opportunities, c.opportunities]].forEach(([lab, items]) => { if (items.length) { blocks.push({ type: 'labelled', label: lab, text: '' }); blocks.push({ type: 'bullets', items: items.map(x => ({ text: x })) }); } });
       blocks.push({ type: 'labelled', label: L.limitations, text: '' }); blocks.push({ type: 'bullets', items: [...c.limitations, L.internalNote, L.notProof].map(x => ({ text: x })) });
@@ -663,7 +663,7 @@
     return { dir: L.dir, lang: fk.lang, title: p.title || PL.untitled, reference: fk.saved ? fk.saved.ref : null, labels: PL, logo: ORG_LOGO, blocks };
   }
   /* "Generate Proposal PDF": first ask for an email (FEKRA_PDF_EMAIL: required | optional | off). The email and a copy of
-     the PDF are kept with the proposal so the GDRFA team can send it on later; nothing is emailed automatically. */
+     the PDF are kept with the proposal so the SAS team can send it on later; nothing is emailed automatically. */
   const pdfEmailMode = () => (CONFIG.served && storage().available && CONFIG.fekra && CONFIG.fekra.pdfEmail) || 'off';
   const EMAIL_OK = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
   function pdfDialog() {

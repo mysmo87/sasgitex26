@@ -1,15 +1,15 @@
-# Agentic AI: Cleared for Takeoff
+# Agentic AI: Unleash Your Agent
 
-Interactive touchscreen kiosk for the GDRFA booth at GITEX 2026. Visitors answer three questions (role, AI experience, interests). Claude, Anthropic's model, then picks real courses for their level from a curated catalogue and lays them out as a Discover → Learn → Practice → Innovate journey. Visitors leave with an Agentic AI Passport whose QR code opens their course list on their phone. If they agree, the passport is also saved with GDRFA, so the same QR code opens the saved passport later.
+Interactive touchscreen kiosk for the SAS booth at GITEX Global 2026 in Dubai. Branding: the SAS logo (`public/assets/sas-logo.png`, white `sas-logo-light.png`, icon `sas-icon.png`) and SAS colours: blue `#0766D1`, navy `#032954`, light blue `#52A3FF` and magenta `#DB127D` for calls to action. Visitors answer three questions (role, AI experience, interests). Claude, Anthropic's model, then picks real courses for their level from a curated catalogue and lays them out as a Discover → Learn → Practice → Innovate journey. Visitors leave with an Agentic AI Passport whose QR code opens their course list on their phone. If they agree, the passport is also saved with SAS, so the same QR code opens the saved passport later.
 
 ```
-cleared-for-takeoff/
+unleash-your-agent/       (the repository root)
   public/                 static kiosk (no build step)
     index.html, styles.css, app.js
     fekra.js, fekra.css   Fekra, the innovation assistant page
     i18n.js               English → Arabic interface text, and the language switch's tr()
     journey.html/.js/.css phone page opened from the passport QR code
-    staff.html/.js        GDRFA staff list of saved passports (CSV export)
+    staff.html/.js        SAS booth team list of saved passports (CSV export)
     data/content.js       tracks, demos, sessions, news, journey rules  ← edit content here
     data/catalog.js       the course catalogue Claude may choose from   ← edit courses here
     data/content-ar.js    Arabic text for content.js and the course descriptions
@@ -61,27 +61,27 @@ The **العربية / English** button in the header (also in the journey build
   - `public/i18n.js` holds the interface text: English → Arabic, with the English as the key.
   - `public/data/content-ar.js` holds the Arabic booth content, keyed by the ids in `content.js`.
   - `test/i18n.test.js` fails if any string on screen has no Arabic translation, or if the Arabic content stops lining up with the English.
-- **Not translated:** the staff page, which is for GDRFA staff.
+- **Not translated:** the staff page, which is for the SAS booth team.
 
 ## Fekra (فكرة): the autonomous proposal builder
 
-Fekra turns an employee's idea into a management-ready innovation proposal. **The employee explains the idea; Fekra does the heavy lifting; the employee reviews and approves.** Open it from **Fekra | Submit a Proposal** on Home. It works in English and Arabic (right-to-left).
+Fekra turns anyone's idea into a management-ready innovation proposal. It is generic: any visitor, from any organisation or sector, can use it for their own organisation. **The user explains the idea; Fekra does the heavy lifting; the user reviews and approves.** It stays vendor-neutral and recommends technology by capability, not brand. Open it from **Fekra | Submit a Proposal** on Home. It works in English and Arabic (right-to-left).
 
 - **Natural conversation (`POST /api/fekra/chat`):** Fekra discusses the idea like a consultant and asks at most one or two high-value questions, only when the answer would materially change the proposal. Everything else it infers, researches, or records as an assumption to confirm.
 - **Autonomous proposal (`POST /api/fekra/update`):** after every exchange Fekra rebuilds a structured proposal in the background:
   - idea overview (title, executive summary, solution, scope);
   - problem statement (current situation, problem, why it matters, who is affected, if unresolved);
-  - customer benefits and GDRFA benefits as separate lists, each with reasoning, a suggested KPI and how to measure it;
+  - customer benefits and benefits to the organisation as separate lists, each with reasoning, a suggested KPI and how to measure it;
   - technology stack (role, why needed, dependencies, considerations) and an illustrative architecture;
   - implementation roadmap (discovery, proof of concept, pilot, evaluation, rollout) with dependencies and risks;
   - assumptions and open questions.
-  Each item is labelled by where it came from: **from you**, **assumption**, **verified research** or **Fekra's recommendation**, plus **needs validation** for expected benefits. The prompt forbids invented GDRFA facts and invented figures.
+  Each item is labelled by where it came from: **from you**, **assumption**, **verified research** or **Fekra's recommendation**, plus **needs validation** for expected benefits. The prompt forbids invented facts about the user's organisation and invented figures.
   The **Live proposal** panel shows each section as it fills in.
 - **Existing-implementation assessment (`POST /api/fekra/check`):**
   - **Automatic:** research starts on its own once the idea is clear, and runs again if the idea changes substantially. An employee can also ask for more research with a specific focus.
-  - **Sources:** it uses Anthropic's web search. Only URLs that the search actually returned can be cited, and GDRFA's own initiatives are listed separately from other organisations'.
+  - **Sources:** it uses Anthropic's web search. Only URLs that the search actually returned can be cited, and initiatives of the user's own organisation (when they name it) are listed separately from other organisations' (same sector, then other industries).
   - **Result:** Already Implemented, Partially Implemented, Not Identified as Implemented, or Unable to Verify. It stays "provisional" until research has run.
-  - **Scope:** internal GDRFA systems are not searched, and the assessment says so.
+  - **Scope:** internal systems are not searched, and the assessment says so.
 - **Review and approval:** when the draft is complete enough, Fekra offers a review. On the full proposal the employee can:
   - approve sections;
   - edit any section;
@@ -92,17 +92,17 @@ Fekra turns an employee's idea into a management-ready innovation proposal. **Th
   - approve the whole proposal.
 
   **Approved sections never change silently.** If a later update would change one, the server keeps the approved text and shows the change as a suggestion to accept or dismiss.
-- **Status:** Draft, Under review (the employee is reviewing it), Finalized (approved by the employee).
+- **Status:** Draft, Under review (the user is reviewing it), Finalized (approved by the user).
 - **Saving (`/api/fekra/proposals`):**
   - **Storage:** proposals are saved on the server as JSON files in `FEKRA_STORE_DIR`, one per proposal, with every earlier version kept. Saving from two places at once is refused rather than overwriting.
   - **Reopening:** each proposal gets a reference (`FK-yymmdd-XXXX`) and a private 12-character access code, which is stored only as a hash. It can be reopened with the reference and code, or by scanning the QR link shown when saving.
   - **Autosave:** once a proposal has been saved, later changes are saved automatically.
-  - **Ownership:** the app has no employee login of its own. Behind GDRFA single sign-on, set `FEKRA_IDENTITY_HEADER` to the header the identity proxy sets. The signed-in user then becomes the owner, nobody else can open the proposal even with its code, and `GET /api/fekra/proposals` lists the user's own proposals. Only set it when the proxy controls that header.
+  - **Ownership:** the app has no employee login of its own. Behind a single sign-on proxy, set `FEKRA_IDENTITY_HEADER` to the header the identity proxy sets. The signed-in user then becomes the owner, nobody else can open the proposal even with its code, and `GET /api/fekra/proposals` lists the user's own proposals. Only set it when the proxy controls that header.
 - **PDF ("Generate Proposal PDF"):**
-  - **Format:** a downloadable A4 PDF with GDRFA branding, the reference, date, status and page numbers.
+  - **Format:** a downloadable A4 PDF with the SAS logo and colours, the reference, date, status and page numbers.
   - **Content:**
     - the executive summary, problem statement and assessment with its sources;
-    - customer and GDRFA benefits and the technology table;
+    - customer and organisation benefits and the technology table;
     - the roadmap, risks and assumptions with validation items;
     - the research references as clickable links.
   - **How it is built:** pages are laid out in the browser (`public/fekra-pdf.js`) so Arabic shaping and right-to-left order are correct, then written into a real PDF file without libraries. The PDF holds the latest saved content: unsaved changes are saved first. Its text is part of the page images, so it is not selectable.
@@ -111,11 +111,11 @@ Fekra turns an employee's idea into a management-ready innovation proposal. **Th
 
 ### Capturing an email when the PDF is downloaded
 
-When someone taps **Generate Proposal PDF**, Fekra first asks for their email address. The dialog says GDRFA keeps it, with a copy of the proposal, so the innovation team can send the proposal to them.
+When someone taps **Generate Proposal PDF**, Fekra first asks for their email address. The dialog says SAS keeps it, with a copy of the proposal, so the SAS team can send the proposal to them.
 
 1. The PDF downloads in the browser as before.
 2. The email address and a copy of that PDF are kept with the saved proposal, on the same data volume. A later download replaces the copy.
-3. **Nothing is emailed automatically.** The GDRFA team sends the proposal themselves.
+3. **Nothing is emailed automatically.** The SAS booth team sends the proposal themselves.
 4. The anonymous interaction log counts *Fekra PDFs downloaded*. It never stores the address.
 
 - **Staff view:** `/staff.html` (same staff key) lists every saved proposal with the email to send to and a **Download PDF** button for the copy.
@@ -139,7 +139,7 @@ When a visitor creates their passport, the form offers **"Save my passport so I 
   - The email is never printed on the passport or put in the QR code.
 - **Retention:** each saved passport is deleted automatically after `PASSPORT_RETENTION_DAYS` (default 180). The server checks every hour.
 - **Staff access:** open `/staff.html` and enter the staff key (`PASSPORT_ADMIN_TOKEN`). It lists every saved passport (passport number, time, name, email, organization, track, level, attended session, deletion date) with a filter and **Download CSV (Excel)**. The same data is available at `GET /api/passports/export?format=csv` with `Authorization: Bearer <PASSPORT_ADMIN_TOKEN>`. Without the variable, staff access is off.
-- **Saving mode:** by default (`PASSPORT_SAVE=always`) every passport is saved, with no checkbox; the form shows a notice explaining what is kept and for how long, as approved by GDRFA. `optional` brings back the "Save my passport" checkbox, `required` makes ticking it a condition of creating a passport, and `off` never saves.
+- **Saving mode:** by default (`PASSPORT_SAVE=always`) every passport is saved, with no checkbox; the form shows a notice explaining what is kept and for how long, as configured for this booth. `optional` brings back the "Save my passport" checkbox, `required` makes ticking it a condition of creating a passport, and `off` never saves.
 - **Persistence:** saved passports are files on the server. **On Railway, attach a volume and set `DATA_DIR`**, or they are lost on every deploy. The staff page shows a warning while storage is temporary.
 
 ## Interaction counts (staff page)
@@ -155,7 +155,7 @@ The staff page (`/staff.html`) opens with an **Interactions** section above the 
 
 With `FAL_KEY` set, the passport's "Choose your avatar" step gets a fourth tab, **AI 3D Traveler**, next to Select avatar, Upload photo and Use camera.
 
-- **Flow:** the visitor sees a notice that their photo goes to an external AI service (no checkbox, as approved by GDRFA), takes a selfie or uploads a photo, then taps **Create my 3D traveler**. About 15 seconds later, the stylised 3D "digital traveler" becomes their avatar. It is used on the passport image, the download and the big-screen welcome.
+- **Flow:** the visitor sees a notice that their photo goes to an external AI service (no checkbox), takes a selfie or uploads a photo, then taps **Create my 3D traveler**. About 15 seconds later, the stylised 3D "digital traveler" becomes their avatar. It is used on the passport image, the download and the big-screen welcome.
 - **What is sent:** only the 512 px photo, and only when the visitor taps **Create**. The server forwards it to fal (`AVATAR_AI_MODEL`, default FLUX Kontext Pro) with `sync_mode`, so fal returns the image inline and does not keep it in its request history. The server stores neither the photo nor the result. The result is kept only in the kiosk's memory, unless the visitor saves their passport (the passport image then includes it, as with any photo).
 - **Cost and limits:** each generation is billed by fal (about $0.04 with FLUX Kontext Pro). It is never resubmitted automatically. `AVATAR_AI_MAX_CALLS_PER_HOUR` and `AVATAR_AI_MAX_CONCURRENT` cap spend and load, on top of the per-IP rate limit. A 403 "Exhausted balance" from fal shows the visitor "out of credits", and they can pick another option.
 - **Turning it off:** remove `FAL_KEY` or set `AVATAR_AI_ENABLED=false`. The tab disappears and the other three options work as before.
@@ -183,7 +183,7 @@ The ticker across the top shows real headlines from the publishers' own RSS feed
 | Arabian Business | Live |
 | Gulf News | Live (its public feed carries only a few top stories) |
 | MIT Technology Review, TechCrunch (AI and main feeds), Biometric Update, Future Travel Experience | Live |
-| GDRFA Dubai, Dubai Media Office, Digital Dubai, UAE Government Portal | Needs configuration: no RSS feed is published or linked on these sites. Add an official feed or API URL in `news-sources.js` and set `enabled: true`. |
+| Dubai Media Office, Digital Dubai, UAE Government Portal | Needs configuration: no RSS feed is published or linked on these sites. Add an official feed or API URL in `news-sources.js` and set `enabled: true`. |
 | WAM (English and Arabic) | Needs configuration: no public feed. WAM's news service is for subscribers, so add the licensed feed URL. |
 | World Economic Forum | Needs configuration: no feed published (`/stories/feed` returns 404). |
 | Reuters | Needs a licence: there is no public Reuters feed. Add a licensed feed (for example Reuters Connect) when available. |
@@ -197,14 +197,14 @@ Only headlines, links, publisher names and dates are used. No article text is st
 - **Planning:** the visitor answers the same three questions. The agent then visibly scans, filters, weighs and plots a four-waypoint route.
 - **Steering:** time per course, free only, prefer hands-on, and adding a course. Each change makes the agent re-plan, and the waypoints that changed are highlighted.
 - **Explanations:** tapping any star shows the agent's reason for picking it or filtering it out.
-- **Takeoff:** *Cleared for takeoff* flies the route with a chase camera. After 60 s without input the page demonstrates itself.
+- **Fly:** *Fly my route* flies the route with a chase camera. After 60 s without input the page demonstrates itself.
 - **Planner:** the prototype plans on the device with the shared rules (`buildRulesPlan` with steering options). Connecting it to Claude means passing the same options to `/api/recommend`.
 - **three.js:** loaded from `public/vendor/three.min.js`, a tree-shaken bundle of three.js r187 (MIT), so it works offline under the CSP. See `scripts/build-three.md`.
 
 ## Run locally
 
 ```bash
-cd cleared-for-takeoff
+cd sasgitex26
 npm ci
 cp .env.example .env          # add ANTHROPIC_API_KEY (optional: without it, offline rules are used)
 node --env-file=.env server/index.js
@@ -219,19 +219,18 @@ npm run check                 # validates content + catalogue
 
 1. **New Project → Deploy from GitHub repo** → choose this repository.
 2. Under **Service → Settings**:
-   - **Root Directory:** leave it empty. The repository root is an npm workspace containing `cleared-for-takeoff`, and the root `railway.json` holds the start command and health check, so no other build settings are needed.
+   - **Root Directory:** leave it empty. The app is at the repository root, and `railway.json` there holds the start command and health check, so no other build settings are needed.
    - **Networking → Generate Domain**, or add your custom domain.
 3. Under **Service → Variables**, add at least `ANTHROPIC_API_KEY`; the full list is in the next section.
 4. Deploy. Railpack detects Node from the root `package.json`, runs `npm ci`, starts with `npm start` and waits for `GET /api/health`. If the content files are invalid the server refuses to start, so a bad edit never replaces a working deployment.
 
-Setting **Root Directory** to `cleared-for-takeoff` also works; the app folder has its own `package.json`, lockfile and `railway.json`.
 
 ### Variables
 
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
 | `ANTHROPIC_API_KEY` | **Yes, for AI** | — | Claude API key (mark it as a secret). Without it the kiosk runs on the offline rules. |
-| `PUBLIC_BASE_URL` | Recommended | page URL | Base URL put in passport QR codes, e.g. `https://takeoff.example.ae`. Set it if you use a custom domain. |
+| `PUBLIC_BASE_URL` | Recommended | page URL | Base URL put in passport QR codes, e.g. `https://sasgitex26-production.up.railway.app`. Set it if you use a custom domain. |
 | `SCHEDULE_MODE` | Recommended on event day | `relative` | `relative` builds a demo schedule around "now"; `fixed` uses each session's `time` in `content.js`. |
 | `EVENT_TIMEZONE` | No | `Asia/Dubai` | Time zone for fixed session times and the on-screen clock. |
 | `ANTHROPIC_MODEL` | No | `claude-opus-5-5` | Model used by the recommender. |
@@ -256,15 +255,15 @@ Setting **Root Directory** to `cleared-for-takeoff` also works; the app folder h
 | `FEKRA_MAX_CALLS_PER_HOUR` | No | `300` | Spend guard for Fekra (an innovation check counts as 2). |
 | `FEKRA_IDLE_RESET_SECONDS` | No | `600` | Inactivity reset while an idea is in progress. |
 | `DATA_DIR` | **Recommended** | system temp dir | One persistent folder for everything the app saves: proposals go in `DATA_DIR/fekra`, passports in `DATA_DIR/passports`. **On Railway, attach a volume (for example at `/data`) and set `DATA_DIR=/data`**; otherwise saved proposals and passports are lost on the next deploy. |
-| `PASSPORT_SAVE` | No | `always` | `always`: every passport is saved, with no checkbox; the visitor sees a notice saying so (approved by GDRFA). `optional`: visitors may tick "Save my passport". `required`: they must tick it to create a passport. `off`: passports are never saved. |
+| `PASSPORT_SAVE` | No | `always` | `always`: every passport is saved, with no checkbox; the visitor sees a notice saying so (the default). `optional`: visitors may tick "Save my passport". `required`: they must tick it to create a passport. `off`: passports are never saved. |
 | `PASSPORT_RETENTION_DAYS` | No | `180` | Saved passports are deleted automatically after this many days. |
 | `PASSPORT_ADMIN_TOKEN` | For staff access | — | Staff key for `/staff.html` and the CSV export. At least 20 random characters; mark it as a secret. Without it, nobody can list saved passports. |
 | `PASSPORT_STORE_DIR` | No | `DATA_DIR/passports` | Overrides the passports folder. |
 | `FEKRA_STORE_DIR` | No | `DATA_DIR/fekra` | Overrides the saved-proposals folder. |
-| `FEKRA_IDENTITY_HEADER` | No | — | Header set by GDRFA single sign-on (for example `x-ms-client-principal-name`). When set, proposals belong to the signed-in user. Only use it behind a proxy that controls this header. |
+| `FEKRA_IDENTITY_HEADER` | No | — | Header set by your single sign-on proxy (for example `x-ms-client-principal-name`). When set, proposals belong to the signed-in user. Only use it behind a proxy that controls this header. |
 | `FEKRA_SUBMIT_URL` | No | — | Management review endpoint that receives submitted proposals. Without it, submission reports "not connected". |
 | `FEKRA_SUBMIT_TOKEN` | No | — | Bearer token sent to `FEKRA_SUBMIT_URL` (mark it as a secret). |
-| `FEKRA_PDF_EMAIL` | No | `required` | Before a proposal PDF downloads: `required` asks for an email (kept with the proposal for GDRFA to send it on), `optional` lets people skip, `off` never asks. |
+| `FEKRA_PDF_EMAIL` | No | `required` | Before a proposal PDF downloads: `required` asks for an email (kept with the proposal for the SAS team to send it on), `optional` lets people skip, `off` never asks. |
 | `FAL_KEY` | For the AI avatar | — | fal.ai API key. Turns on the **AI 3D Traveler** avatar tab. Mark it as a secret. Without it, the tab is hidden. |
 | `AVATAR_AI_ENABLED` | No | `true` | Kill switch for the AI avatar without removing the key. |
 | `AVATAR_AI_MODEL` | No | `fal-ai/flux-pro/kontext` | fal endpoint id for the avatar. |
@@ -302,17 +301,17 @@ Setting **Root Directory** to `cleared-for-takeoff` also works; the app folder h
 - **Saved passports:**
   - Attach a Railway volume and set `DATA_DIR`.
   - Set `PASSPORT_ADMIN_TOKEN` to a long random value and give it only to the booth team.
-  - Have GDRFA's data-protection team approve the consent wording on the passport form (`consentBody()` in `public/app.js`) and the retention period.
-  - Saving is automatic (`PASSPORT_SAVE=always`), as approved by GDRFA. Keep the on-screen notice in step with what is actually stored.
+  - Have SAS's data-protection team approve the consent wording on the passport form (`consentBody()` in `public/app.js`) and the retention period.
+  - Saving is automatic (`PASSPORT_SAVE=always`), as configured for this booth. Keep the on-screen notice in step with what is actually stored.
 - **AI 3D Traveler avatar:**
-  - Have GDRFA's data-protection team approve sending visitor photos to fal.ai, and the notice wording in the AI tab (`renderAiPanel()` in `public/app.js`).
+  - Have SAS's data-protection team approve sending visitor photos to fal.ai, and the notice wording in the AI tab (`renderAiPanel()` in `public/app.js`).
   - Add credits to the fal account and set a spend limit there.
 - **Fekra:**
   - Confirm with your data-governance team that employees may send idea descriptions to Claude. The page asks them not to share personal or classified information.
   - Connect the management review system with `FEKRA_SUBMIT_URL` (and `FEKRA_SUBMIT_TOKEN`).
   - Have the data-protection team approve the email notice in the PDF download dialog, and agree who sends the proposals on and when.
-  - Give saved proposals persistent storage: attach a Railway volume and set `DATA_DIR` to it. For named ownership, put the site behind GDRFA single sign-on and set `FEKRA_IDENTITY_HEADER`.
-  - Fekra does not see internal GDRFA projects. The innovation check searches only the public web, and its limitations say so.
+  - Give saved proposals persistent storage: attach a Railway volume and set `DATA_DIR` to it. For named ownership, put the site behind single sign-on and set `FEKRA_IDENTITY_HEADER`.
+  - Fekra does not see anyone's internal projects. The innovation check searches only the public web, and its limitations say so.
 
 ## Security notes
 
