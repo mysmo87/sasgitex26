@@ -15,7 +15,7 @@
   const PAGE = { w: 595.28, h: 841.89 };                 // A4 in points
   const S = 2.5;                                          // canvas pixels per point (180 dpi)
   const M = { l: 54, r: 54, top: 96, bottom: 70 };
-  const C = { navy: '#032954', ink: '#1C2B44', muted: '#5B6B86', gold: '#a30d5d', blue: '#0766D1', line: '#D8E0EC', soft: '#F3F6FB', softGold: '#fdf0f7' };
+  const C = { navy: '#032954', ink: '#1C2B44', muted: '#5B6B86', gold: '#4a5366', blue: '#0766D1', line: '#D8E0EC', soft: '#F3F6FB', softGold: '#f5f6f8' };
   const FONT = rtl => rtl ? '"Noto Sans Arabic", "Noto Kufi Arabic", "Inter Variable", Tahoma, sans-serif' : '"Inter Variable", Inter, "Noto Sans Arabic", "Segoe UI", Arial, sans-serif';
   const TAG = { research: ['#E7F6EF', '#17694A'], user: ['#EAF1FB', '#0766D1'], inferred: ['#FFF3E0', '#9A5B00'], recommendation: ['#EEF0F7', '#3E4A6B'], validate: ['#FFF3E0', '#9A5B00'] };
 

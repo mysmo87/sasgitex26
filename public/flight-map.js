@@ -14,8 +14,8 @@ const COURSES = CATALOG.courses, LEVELS = RULES.LEVELS, STAGES = RULES.STAGES;
 const LEVEL_LABEL = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
 const FLIGHT_LEVEL = ['FL100', 'FL200', 'FL300'];
 const LEVEL_Y = [0, 4.4, 8.8];
-const TRACK_COLORS = { agentic: '#52a3ff', gov: '#3be3a1', cyber: '#a98bff', cx: '#ff7ab6', data: '#ff9f43', emerging: '#e8f36b' };
-const GOLD = new THREE.Color('#f45ca9');
+const TRACK_COLORS = { agentic: '#52a3ff', gov: '#3be3a1', cyber: '#a98bff', cx: '#d8dce3', data: '#ff9f43', emerging: '#e8f36b' };
+const GOLD = new THREE.Color('#cdd1da');
 const ORIGIN = new THREE.Vector3(0, -1.8, 0);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TIME_OPTIONS = [['any', 'Any length'], ['medium', '≤ 10 h'], ['short', '≤ 2 h']];
@@ -115,9 +115,9 @@ LEVEL_Y.forEach((y, li) => {
 /* origin ("you") */
 const originGroup = new THREE.Group(); originGroup.position.copy(ORIGIN); scene.add(originGroup);
 {
-  const pad = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.05, 64), new THREE.MeshBasicMaterial(additive('#f45ca9', .8)));
-  pad.rotation.x = -Math.PI / 2; originGroup.add(pad, glowSprite('#f45ca9', 2.6, .9));
-  originGroup.add(line([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, LEVEL_Y[0] - ORIGIN.y - .3, 0)], new THREE.LineBasicMaterial(additive('#f45ca9', .35))));
+  const pad = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.05, 64), new THREE.MeshBasicMaterial(additive('#cdd1da', .8)));
+  pad.rotation.x = -Math.PI / 2; originGroup.add(pad, glowSprite('#cdd1da', 2.6, .9));
+  originGroup.add(line([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, LEVEL_Y[0] - ORIGIN.y - .3, 0)], new THREE.LineBasicMaterial(additive('#cdd1da', .35))));
 }
 
 /* courses as stars */
@@ -163,8 +163,8 @@ DATA.tracks.forEach(t => {
 /* the learning agent */
 const agent = new THREE.Group(); scene.add(agent);
 {
-  const body = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.85, 14).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd6ec' }));
-  agent.add(body, glowSprite('#f45ca9', 2.4, .95));
+  const body = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.85, 14).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#e7e9ee' }));
+  agent.add(body, glowSprite('#cdd1da', 2.4, .95));
   agent.position.copy(ORIGIN).add(new THREE.Vector3(0, .9, 0));
 }
 const TRAIL_N = 70;
@@ -346,7 +346,7 @@ function buildRoute(plan) {
   const pts = [ORIGIN.clone(), ORIGIN.clone().add(climb), ...way.map(p => p.clone()), last.clone().add(out).add(new THREE.Vector3(0, 4.5, 0))];
   const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
   const group = new THREE.Group();
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, ROUTE_SEGS, 0.075, ROUTE_RAD, false), new THREE.MeshBasicMaterial(additive('#f45ca9', .95)));
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, ROUTE_SEGS, 0.075, ROUTE_RAD, false), new THREE.MeshBasicMaterial(additive('#cdd1da', .95)));
   tube.geometry.setDrawRange(0, 0);
   group.add(tube);
   // arc-length position of every control point
@@ -370,12 +370,12 @@ function placeAgent(f) {
 }
 function addWaypoint(i, stage) {
   const n = nodeById(stage.courseIds[0]);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.045, 8, 56), new THREE.MeshBasicMaterial(additive('#f45ca9', .95)));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.045, 8, 56), new THREE.MeshBasicMaterial(additive('#cdd1da', .95)));
   ring.position.copy(n.pos); ring.userData.billboard = true; route.group.add(ring); route.rings.push(ring);
   tween(500, t => ring.scale.setScalar(.2 + ease(t) * .8));
   const second = stage.courseIds[1] && nodeById(stage.courseIds[1]);
   if (second) {
-    const l = line([n.pos, second.pos], new THREE.LineDashedMaterial({ color: '#f45ca9', dashSize: .35, gapSize: .25, transparent: true, opacity: .75 }));
+    const l = line([n.pos, second.pos], new THREE.LineDashedMaterial({ color: '#cdd1da', dashSize: .35, gapSize: .25, transparent: true, opacity: .75 }));
     l.computeLineDistances(); route.group.add(l);
   }
   route.labels.push(addLabel(`${i + 1} · ${stage.stage.toUpperCase()}<small>${esc(n.course.title)}</small>`, 'lbl-way', n.pos));

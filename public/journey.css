@@ -1,4 +1,4 @@
-:root{--bg:#021b38;--panel:#032954;--line:rgba(96,170,255,.25);--text:#eaf3ff;--text-2:#a9bfdf;--text-3:#7189b2;--cyan:#52a3ff;--gold:#db127d;--gold-2:#f45ca9}
+:root{--bg:#021b38;--panel:#032954;--line:rgba(96,170,255,.25);--text:#eaf3ff;--text-2:#a9bfdf;--text-3:#7189b2;--cyan:#52a3ff;--gold:#b0b7c6;--gold-2:#cdd1da}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--text);background:radial-gradient(800px 500px at 70% 0%,rgba(24,128,236,.22),transparent 60%),linear-gradient(180deg,#022142,#01142b);background-color:var(--bg);-webkit-font-smoothing:antialiased}
 .j-top{position:relative;display:flex;flex-direction:column;align-items:center;gap:.8rem;padding:1.4rem 1rem 1rem;border-bottom:1px solid var(--line)}
@@ -29,11 +29,11 @@ body{margin:0;min-height:100vh;font-family:"Segoe UI",system-ui,-apple-system,Ro
 .j-pass-img{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:.9rem;background:#e5f3ff;box-shadow:0 1rem 2.4rem rgba(0,0,0,.45)}
 .j-actions{display:flex;gap:.6rem;margin-top:.8rem;flex-wrap:wrap}
 .j-btn{flex:1 1 10rem;display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;padding:.6rem 1rem;border-radius:.8rem;border:1px solid var(--line);background:rgba(24,128,236,.12);color:var(--text);font:inherit;font-weight:600;font-size:.95rem;text-decoration:none;cursor:pointer}
-.j-btn.gold{background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#ffffff;border-color:transparent}
+.j-btn.gold{background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#032954;border-color:transparent}
 .j-btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
 .j-btn.danger{flex:none;background:transparent;border-color:rgba(255,120,120,.5);color:#ffb3b3}
 .j-btn:disabled{opacity:.6}
-.j-tip{margin:1rem 0 0;padding:.8rem .9rem;border-radius:.8rem;border:1px solid rgba(244,92,169,.35);background:rgba(244,92,169,.07);color:var(--text-2);font-size:.88rem;line-height:1.5}
+.j-tip{margin:1rem 0 0;padding:.8rem .9rem;border-radius:.8rem;border:1px solid rgba(205,209,218,.35);background:rgba(205,209,218,.07);color:var(--text-2);font-size:.88rem;line-height:1.5}
 .j-tip b{color:var(--gold-2)}
 .j-note{margin:0 0 1rem;padding:.8rem .9rem;border-radius:.8rem;border:1px solid var(--line);background:rgba(24,128,236,.08);color:var(--text-2);font-size:.88rem;line-height:1.5}
 .j-note.ok{border-color:rgba(59,227,161,.4);background:rgba(59,227,161,.08)}
