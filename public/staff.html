@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Saved Passports — GDRFA staff</title>
+<link rel="icon" href="assets/gdrfa-logo.png">
+<link rel="stylesheet" href="journey.css">
+<style>
+  .s-main{max-width:72rem;margin:0 auto;padding:1.2rem 1rem 2rem}
+  .s-card{padding:1rem;border:1px solid var(--line);border-radius:1rem;background:linear-gradient(165deg,rgba(16,42,100,.75),rgba(5,14,38,.85));margin-top:1rem}
+  .s-card h1{margin:.2rem 0 .4rem;font-size:1.5rem}
+  .s-card p{color:var(--text-2);font-size:.9rem;line-height:1.5;margin:.2rem 0 .8rem}
+  .s-form{display:flex;gap:.6rem;flex-wrap:wrap}
+  .s-form input{flex:1 1 16rem;min-width:0;font:inherit;font-size:1rem;color:var(--text);padding:.75rem .9rem;border-radius:.75rem;border:1px solid var(--line);background:rgba(3,12,32,.65)}
+  .s-form .j-btn{flex:0 1 auto}
+  .s-msg{margin:.8rem 0 0;font-size:.88rem;line-height:1.5}
+  .s-msg.err{color:#ffb3b3}
+  .s-msg.warn{padding:.7rem .9rem;border-radius:.8rem;border:1px solid rgba(244,216,143,.45);background:rgba(244,216,143,.08);color:var(--gold-2)}
+  .s-bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.8rem}
+  .s-bar b{font-size:1.1rem}
+  .s-bar .grow{flex:1}
+  .s-bar input{flex:1 1 14rem;min-width:0;font:inherit;color:var(--text);padding:.6rem .8rem;border-radius:.7rem;border:1px solid var(--line);background:rgba(3,12,32,.65)}
+  .s-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:.8rem}
+  table{border-collapse:collapse;width:100%;font-size:.84rem;min-width:52rem}
+  th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid rgba(96,170,255,.15);vertical-align:top}
+  th{color:var(--text-3);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;background:rgba(3,12,32,.6)}
+  td.mono{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+  [hidden]{display:none !important}
+  /* Interactions */
+  .i-head{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.3rem}
+  .i-head h2{margin:0;font-size:1.15rem}
+  .i-head .grow{flex:1}
+  .i-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.6rem;margin:.6rem 0 1rem}
+  .i-tile{padding:.75rem .85rem;border:1px solid var(--line);border-radius:.8rem;background:rgba(3,12,32,.55)}
+  .i-tile small{display:block;font-size:.72rem;letter-spacing:.06em;color:var(--text-3);text-transform:uppercase;line-height:1.35;min-height:2em}
+  .i-tile b{display:block;font-size:1.9rem;line-height:1.1;margin-top:.3rem;color:var(--text);font-variant-numeric:tabular-nums}
+  .i-tile span{font-size:.78rem;color:var(--text-2)}
+  .i-tile.hero{border-color:rgba(244,216,143,.45);background:rgba(244,216,143,.06)}
+  .i-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.8rem;margin-bottom:1rem}
+  .i-box{padding:.75rem .85rem;border:1px solid var(--line);border-radius:.8rem;background:rgba(3,12,32,.45)}
+  .i-box h3{margin:0 0 .55rem;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600}
+  .i-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .6rem;align-items:center;font-size:.84rem;margin-bottom:.45rem}
+  .i-row .lbl{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .i-row .val{color:var(--text-2);font-variant-numeric:tabular-nums}
+  .i-row .bar{grid-column:1 / -1;height:.4rem;border-radius:.2rem;background:rgba(96,170,255,.12);overflow:hidden}
+  .i-row .bar i{display:block;height:100%;border-radius:0 .2rem .2rem 0;background:#2e8bff}
+  .i-empty{color:var(--text-3);font-size:.84rem}
+  table.i-days{min-width:40rem}
+  table.i-days td.n{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header class="j-top">
+  <div class="j-logo"><img src="assets/gdrfa-logo.png" alt="Federal Authority for Identity &amp; Citizenship — General Directorate of Residency and Foreigners Affairs, Dubai"></div>
+  <p class="j-brand">AGENTIC AI: <span>CLEARED FOR TAKEOFF</span></p>
+</header>
+<main class="s-main">
+  <section class="s-card" id="sLogin">
+    <p class="j-eyebrow">GDRFA staff only</p>
+    <h1>Saved Agentic AI Passports</h1>
+    <p>Visitor interactions, every saved passport, and the Fekra proposals people downloaded with their email. Enter the staff key (the server’s PASSPORT_ADMIN_TOKEN) to see the list and download it for Excel. The key is kept only while this page is open.</p>
+    <form class="s-form" id="sForm" autocomplete="off">
+      <input type="password" id="sKey" placeholder="Staff key" aria-label="Staff key" autocomplete="off" required>
+      <button class="j-btn gold" type="submit">Show saved passports</button>
+    </form>
+    <p class="s-msg err" id="sErr" role="alert" hidden></p>
+  </section>
+  <section class="s-card" id="sInter" hidden>
+    <div class="i-head"><h2>Interactions</h2><span class="grow"></span><button class="j-btn gold" type="button" id="iCsv">Download interactions CSV</button></div>
+    <p class="s-msg" id="iInfo">Anonymous counts of everything visitors did at the kiosk: no names, emails or photos. They are kept even when a visitor deletes their passport.</p>
+    <p class="s-msg err" id="iErr" hidden></p>
+    <div class="i-tiles" id="iTiles"></div>
+    <div class="i-grid" id="iBreak"></div>
+    <div class="s-scroll"><table class="i-days"><thead><tr id="iDaysHead"></tr></thead><tbody id="iDays"></tbody></table></div>
+  </section>
+  <section class="s-card" id="sList" hidden>
+    <div class="s-bar"><b id="sCount"></b><span class="grow"></span><input type="search" id="sFilter" placeholder="Filter by name, email, organization or track" aria-label="Filter"><button class="j-btn gold" type="button" id="sCsv">Download CSV (Excel)</button><button class="j-btn" type="button" id="sLock">Lock</button></div>
+    <p class="s-msg" id="sInfo"></p>
+    <p class="s-msg warn" id="sWarn" hidden>Temporary storage: saved passports are lost whenever the server is redeployed. Attach a volume on Railway and set DATA_DIR to keep them.</p>
+    <div class="s-scroll"><table><thead><tr><th>Passport</th><th>Saved</th><th>Name</th><th>Email</th><th>Organization</th><th>Track</th><th>Level</th><th>Attended</th><th>Delete after</th></tr></thead><tbody id="sRows"></tbody></table></div>
+  </section>
+  <section class="s-card" id="sFekra" hidden>
+    <div class="s-bar"><b id="fCount"></b><span class="grow"></span><input type="search" id="fFilter" placeholder="Filter by title, reference or email" aria-label="Filter Fekra proposals"><button class="j-btn gold" type="button" id="fCsv">Download Fekra CSV</button></div>
+    <p class="s-msg" id="fInfo">Every saved Fekra proposal. When someone downloads its PDF, the email they entered and a copy of that PDF are kept here, so the team can send it to them. Nothing is emailed automatically.</p>
+    <p class="s-msg warn" id="fWarn" hidden></p>
+    <div class="s-scroll"><table><thead><tr><th>Reference</th><th>Title</th><th>Status</th><th>Updated</th><th>Email to send to</th><th>Downloaded</th><th>PDF</th></tr></thead><tbody id="fRows"></tbody></table></div>
+  </section>
+</main>
+<script src="staff.js"></script>
+</body>
+</html>
