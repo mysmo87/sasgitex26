@@ -1120,3 +1120,52 @@ html[dir="rtl"] .v4-btn:hover .v4-go svg{transform:scaleX(-1) translateX(3px)}
 @media (max-width:380px){ .clock{display:none} .gitex-badge::before{display:none} .v4-copy{--u:.56rem} }
 @media (prefers-reduced-motion:reduce){ .tk-dot::after{animation:none} }
 .v4-actions .v4-btn .v4-go{margin-left:0;margin-right:0;margin-inline-start:auto}
+
+/* ---------- v5 final refinements ---------- */
+/* headline: one solid Platinum White, no gradient, glow or shadow (English and Arabic) */
+.v4-title,.v4-title span{color:var(--platinum);background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:currentColor;text-shadow:none;filter:none;padding:0}
+/* primary action: controlled electric blue, matte, no gloss */
+.v4-btn-gold,.btn-primary,.btn-gold{color:#fff;border:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,#3384ea 0%,#2b78de 100%);box-shadow:0 .35rem 1rem rgba(2,9,19,.35)}
+.v4-btn-gold:hover,.btn-primary:hover:not(:disabled),.btn-gold:hover:not(:disabled){background:linear-gradient(180deg,#3a8bf0 0%,#307fe4 100%);box-shadow:0 .45rem 1.2rem rgba(2,9,19,.4)}
+/* header: even spacing between clock, language and badge */
+.clock{margin-inline:auto 1.1rem}
+.lang-btn{margin-inline:0 .65rem}
+html[dir="rtl"] .clock{margin-inline:auto 1.1rem}
+html[dir="rtl"] .lang-btn{margin-inline:0 .65rem}
+.clock,.lang-btn,.gitex-badge{align-self:center}
+@media (max-width:760px){
+  .top{gap:0}
+  .brand{margin-inline-end:auto}
+  .clock{margin-inline:0 .7rem}
+  .lang-btn{margin-inline:0 .5rem}
+  html[dir="rtl"] .clock{margin-inline:0 .7rem}
+  html[dir="rtl"] .lang-btn{margin-inline:0 .5rem}
+  /* a quiet light behind the partly visible globe */
+  #view-home .v4{background:
+      radial-gradient(70% 38% at 100% 26%,rgba(55,141,245,.1),rgba(55,141,245,0) 70%),
+      radial-gradient(90% 40% at 50% 90%,rgba(11,35,64,.8),rgba(11,35,64,0) 72%),
+      linear-gradient(180deg,#041020 0%,#030d1b 60%,#020913 100%)}
+  .v4-copy::before{background:radial-gradient(85% 70% at 30% 45%,rgba(2,8,17,.62),rgba(2,8,17,0) 100%)}
+  /* bottom navigation: larger labels, comfortable targets */
+  .rail{padding:.35rem .5rem calc(.4rem + env(safe-area-inset-bottom))}
+  .rail-items{gap:.15rem}
+  .rail-btn{min-height:3.5rem;gap:.28rem;padding:.45rem .15rem;font-size:.7rem;line-height:1.2}
+  .rail-btn .ic{width:1.4rem;height:1.4rem}
+  .rail-reset{flex:0 0 3.4rem}
+  html[dir="rtl"] .rail-btn{font-family:var(--f-ar),var(--f-body);font-size:.72rem;line-height:1.35}
+}
+@media (max-width:380px){ .rail-btn{font-size:.64rem} html[dir="rtl"] .rail-btn{font-size:.66rem} }
+@media (max-width:760px){
+  .rail-reset{flex:0 0 2.9rem}
+  .rail-label{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%;overflow-wrap:normal}
+  html[dir="rtl"] .rail-btn{font-size:.68rem;line-height:1.3;padding-inline:.1rem}
+}
+@media (max-width:760px){ .rail-btn{width:auto;height:auto} }
+@media (max-width:760px){
+  .rail-btn{justify-content:flex-start}
+  html[dir="rtl"] .rail-label{-webkit-line-clamp:3;line-height:1.22}
+}
+@media (max-width:760px){ .rail-items{align-items:stretch} .rail-reset{justify-content:flex-start} }
+/* the event badge reads the same in both languages */
+.gitex-badge,html[dir="rtl"] .gitex-badge{direction:ltr;font-family:var(--f-body);letter-spacing:.2em}
+@media (max-width:760px){ .gitex-badge,html[dir="rtl"] .gitex-badge{letter-spacing:.16em} }

@@ -341,7 +341,8 @@ const globe = (() => {
     const ps = getComputedStyle(copy, '::before'), px = k => Math.max(0, -parseFloat(ps[k]) || 0);
     const right = cr.right - hr.left + px('right'), bottom = cr.bottom - hr.top + px('bottom');
     const box = { top: cr.top - hr.top - px('top'), left: cr.left - hr.left - px('left'), right, bottom };
-    if (W < 700) { const R = Math.min(W * .46, 200); return { cx: W * .5, cy: bottom + R + 22, R, horizon: H * .97, box, mobile: true }; } // phones: the globe rises below the actions, never behind them
+    // phones: a large globe, partly off the right edge behind the headline (drawn dimmed); the skyline stays centred
+    if (W < 700) { const R = Math.min(W * .62, 300); return { cx: W * 1.04, cy: box.top + (box.bottom - box.top) * .34, R, horizon: H * .97, box, mobile: true, skyX: W * .5 }; }
     let R = Math.min(W * .1924, H * .3616), cx = W * .7557;
     const minLeft = right + Math.max(18, W * .012);
     if (cx - R < minLeft) { R = Math.min(R, (W - minLeft) / 1.95); cx = Math.max(cx, minLeft + R); }
@@ -365,7 +366,7 @@ const globe = (() => {
     const x = sctx, { cx, R, horizon: hy } = geo, u = H / 843, rnd = rng(20261015), dpr = sky.width / W;
     x.clearRect(0, 0, W, H);
     drawAurora(x);
-    const mobile = W < 700, x0 = mobile ? 0 : Math.max(W * .3, cx - R * 2.15), bx = cx - R * .02, mofX = bx + 150 * u, span = W - x0;
+    const mobile = W < 700, x0 = mobile ? 0 : Math.max(W * .3, cx - R * 2.15), bx = (geo.skyX != null ? geo.skyX : cx) - R * .02, mofX = bx + 150 * u, span = W - x0;
     // haze: the lower part of the globe dissolves into the city glow
     let g = x.createLinearGradient(0, hy - R * .9, 0, hy);
     g.addColorStop(0, 'rgba(4,16,32,0)'); g.addColorStop(.7, 'rgba(4,16,32,.6)'); g.addColorStop(1, 'rgba(4,16,32,.92)');
@@ -540,6 +541,7 @@ const globe = (() => {
     const lon0 = (41 + Math.sin(t * .000055) * 5) * DEG; cL = Math.cos(lon0); sL = Math.sin(lon0);
     x.clearRect(0, 0, W, H);
     drawStars(t);
+    x.save(); if (geo.mobile) x.globalAlpha = .5; // on phones the globe sits behind the copy, so it stays quiet
     // atmosphere: a wide soft bloom and a brighter rim
     let g = x.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.6); g.addColorStop(0, 'rgba(55,141,245,.16)'); g.addColorStop(.3, 'rgba(55,141,245,.05)'); g.addColorStop(1, 'rgba(55,141,245,0)');
     x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R * 1.6, 0, 7); x.fill();
@@ -593,6 +595,7 @@ const globe = (() => {
       x.textBaseline = 'middle'; x.fillStyle = '#f4f7fc'; x.fillText('DUBAI', d[0] + R * .085, d[1] - R * .04);
       if ('letterSpacing' in x) x.letterSpacing = '0px';
     }
+    x.restore();
   }
   // two restrained orbits: a gold ring that fades out towards the copy column, and a faint blue ellipse
   function orbit(t, front) {
