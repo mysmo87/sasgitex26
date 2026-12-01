@@ -27,6 +27,13 @@
   table{border-collapse:collapse;width:100%;font-size:.84rem;min-width:52rem}
   th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid rgba(96,170,255,.15);vertical-align:top}
   th{color:var(--text-3);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;background:rgba(3,12,32,.6)}
+  td.s-img{white-space:nowrap}
+  .s-thumb{display:flex;align-items:center;gap:.55rem}
+  .s-thumb img{display:block;height:2.6rem;width:auto;min-width:4rem;border-radius:.3rem;border:1px solid rgba(52,81,111,.6);background:#0b2340}
+  .s-thumb .ph{display:block;width:4.1rem;height:2.6rem;border-radius:.3rem;border:1px dashed rgba(52,81,111,.6)}
+  .s-dl{font:inherit;font-size:.75rem;padding:.3rem .55rem;border-radius:.4rem;border:1px solid rgba(52,81,111,.8);background:transparent;color:var(--text);cursor:pointer}
+  .s-dl:hover{border-color:rgba(148,169,194,.6)}
+  .s-noimg{color:var(--text-3);font-size:.75rem}
   td.mono{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
   [hidden]{display:none !important}
   /* Interactions */
@@ -77,10 +84,10 @@
     <div class="s-scroll"><table class="i-days"><thead><tr id="iDaysHead"></tr></thead><tbody id="iDays"></tbody></table></div>
   </section>
   <section class="s-card" id="sList" hidden>
-    <div class="s-bar"><b id="sCount"></b><span class="grow"></span><input type="search" id="sFilter" placeholder="Filter by name, email, organization or track" aria-label="Filter"><button class="j-btn gold" type="button" id="sCsv">Download CSV (Excel)</button><button class="j-btn" type="button" id="sLock">Lock</button></div>
+    <div class="s-bar"><b id="sCount"></b><span class="grow"></span><input type="search" id="sFilter" placeholder="Filter by name, email, organization or track" aria-label="Filter"><button class="j-btn gold" type="button" id="sCsv">Download CSV (Excel)</button><button class="j-btn" type="button" id="sZip">Download all images (ZIP)</button><button class="j-btn" type="button" id="sLock">Lock</button></div>
     <p class="s-msg" id="sInfo"></p>
     <p class="s-msg warn" id="sWarn" hidden>Temporary storage: saved passports are lost whenever the server is redeployed. Attach a volume on Railway and set DATA_DIR to keep them.</p>
-    <div class="s-scroll"><table><thead><tr><th>Passport</th><th>Saved</th><th>Name</th><th>Email</th><th>Organization</th><th>Track</th><th>Level</th><th>Attended</th><th>Delete after</th></tr></thead><tbody id="sRows"></tbody></table></div>
+    <div class="s-scroll"><table><thead><tr><th>Image</th><th>Passport</th><th>Saved</th><th>Name</th><th>Email</th><th>Organization</th><th>Track</th><th>Level</th><th>Attended</th><th>Delete after</th></tr></thead><tbody id="sRows"></tbody></table></div>
   </section>
   <section class="s-card" id="sFekra" hidden>
     <div class="s-bar"><b id="fCount"></b><span class="grow"></span><input type="search" id="fFilter" placeholder="Filter by title, reference or email" aria-label="Filter Fekra proposals"><button class="j-btn gold" type="button" id="fCsv">Download Fekra CSV</button></div>

@@ -18,6 +18,8 @@
      GET|PUT|DELETE /api/passports/CFT-…       open / update / delete a saved passport (X-Passport-Key header)
      GET  /api/passports/CFT-…/image           the saved passport image (X-Passport-Key header)
      GET  /api/passports/export[?format=csv]   every saved passport, for the SAS booth team (Authorization: Bearer PASSPORT_ADMIN_TOKEN)
+     GET  /api/passports/export/CFT-…/image    one saved passport image, for the SAS booth team (same key)
+     GET  /api/passports/export/images.zip     every saved passport image in one ZIP, for the SAS booth team (same key)
      GET  /api/news       live headlines for the ticker (see server/news.js)
      GET  /api/news/sources  which news sources are working, cached or need configuration
    No framework: Node's http module keeps the dependency surface small. */
@@ -28,6 +30,7 @@ const zlib = require('zlib');
 const crypto = require('crypto');
 const { cleanProposal, cleanCheck, SECTION_KEYS, SECTION_FIELDS } = require('./fekra');
 const { cleanPassport, decodeImage } = require('./passport-store');
+const { createZip } = require('./zip');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -353,7 +356,7 @@ function createApp({ config, recommender, fekra, store, passports, avatar = null
       passport: r.ref, created: r.createdAt, name: r.visitor.name, email: r.visitor.email, organization: r.visitor.org,
       track: trackTitle(r.journey.track), secondTrack: trackTitle(r.journey.secondary), level: (content.levels || [])[r.journey.level] || '',
       attended: sessionTitle(r.attended), courses: r.journey.stages.flatMap(s => s.courses).map(courseTitle).join('; '),
-      recommendedBy: r.journey.source === 'ai' ? 'AI' : 'Booth rules', consentAt: r.consent && r.consent.at, deleteAfter: r.expiresAt
+      recommendedBy: r.journey.source === 'ai' ? 'AI' : 'Booth rules', consentAt: r.consent && r.consent.at, deleteAfter: r.expiresAt, image: !!r.image
     };
   }
   function staffAuthorized(req) {
@@ -361,6 +364,41 @@ function createApp({ config, recommender, fekra, store, passports, avatar = null
     if (!token || !m) return false;
     const a = crypto.createHash('sha256').update(m[1].trim()).digest(), b = crypto.createHash('sha256').update(token).digest();
     return crypto.timingSafeEqual(a, b);
+  }
+  /* file name for a downloaded passport image: "CFT-AB12C Aisha Al Mansoori.jpg" (characters file systems reject are dropped) */
+  const imageName = (ref, name) => `${ref}${(name = String(name || '').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)) ? ' ' + name : ''}.jpg`;
+  const asciiName = n => n.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, '');
+  async function handlePassportFiles(req, res, ref, zip) {
+    if (!sameOrigin(req)) return sendJson(res, 403, { error: 'Cross-origin requests are not allowed.' });
+    if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'GET' });
+    const rl = limiter.take(clientIp(req, config.trustProxy));
+    if (!rl.ok) return sendJson(res, 429, { error: 'Too many requests. Please wait a moment.' }, { 'Retry-After': String(rl.retryAfter) });
+    if (!passports || config.passport.save === 'off') return sendJson(res, 503, { error: 'Saving passports is not available.', reason: 'no_store' });
+    if (!config.passport.adminToken) return sendJson(res, 503, { error: 'Staff access is not configured (PASSPORT_ADMIN_TOKEN).', reason: 'not_configured' });
+    if (!staffAuthorized(req)) { logger.warn('passport_images_denied', { ip: clientIp(req, config.trustProxy) }); return sendJson(res, 401, { error: 'The staff key is not correct.', reason: 'unauthorized' }); }
+    try {
+      if (ref) {
+        const { image, name } = await passports.staffImage(ref), file = imageName(ref, name);
+        res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store', 'Content-Length': image.length,
+          'Content-Disposition': `attachment; filename="${asciiName(file)}"; filename*=UTF-8''${encodeURIComponent(file)}` });
+        return res.end(image);
+      }
+      const list = await passports.staffImageList(), day = new Date().toISOString().slice(0, 10);
+      res.writeHead(200, { 'Content-Type': 'application/zip', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="agentic-ai-passport-images-${day}.zip"` });
+      const write = buf => new Promise(resolve => { if (res.write(buf)) resolve(); else res.once('drain', resolve); });
+      const z = createZip(write), used = new Set();
+      for (const p of list) {
+        let item; try { item = await passports.staffImage(p.ref); } catch { continue; } // deleted or expired meanwhile
+        let file = imageName(p.ref, item.name); if (used.has(file)) file = imageName(p.ref, ''); used.add(file);
+        await z.add(file, item.image, item.createdAt ? new Date(item.createdAt) : new Date());
+      }
+      const count = await z.finish();
+      logger.info('passport_images_export', { count });
+      return res.end();
+    } catch (err) {
+      if (res.headersSent) { logger.error('passport_images_export_failed', { message: err.message }); return res.destroy(); }
+      return sendJson(res, err.status || 500, { error: err.message, reason: err.reason || 'error' });
+    }
   }
   async function handlePassports(req, res, ref, sub) {
     if (!sameOrigin(req)) return sendJson(res, 403, { error: 'Cross-origin requests are not allowed.' });
@@ -457,6 +495,8 @@ function createApp({ config, recommender, fekra, store, passports, avatar = null
         if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'POST' });
         return await handleAvatar(req, res);
       }
+      const ppf = /^\/api\/passports\/export\/(?:(CFT-[0-9A-Z]{5})\/image|(images\.zip))$/.exec(pathname);
+      if (ppf) return await handlePassportFiles(req, res, ppf[1] || null, !!ppf[2]);
       const ppm = /^\/api\/passports(?:\/(export|CFT-[0-9A-Z]{5}))?(?:\/(image))?$/.exec(pathname);
       if (ppm && !(ppm[1] === 'export' && ppm[2])) return await handlePassports(req, res, ppm[1] || null, ppm[2] || null);
       const fx = /^\/api\/fekra\/export(?:\/(FK-[0-9A-Z-]{6,20})\/pdf)?$/.exec(pathname);

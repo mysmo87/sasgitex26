@@ -8,12 +8,43 @@
   const day = iso => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
   const cell = (text, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = text || ''; return td; };
 
+  /* passport images: thumbnails load (with the staff key) only when their row scrolls into view */
+  const thumbs = new Map(); // ref -> object URL
+  const authed = path => fetch(path, { headers: { Authorization: `Bearer ${key}` }, cache: 'no-store' });
+  const saveBlob = (blob, name) => { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); };
+  const fileName = r => `${r.passport}${r.name ? ' ' + String(r.name).replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) : ''}.jpg`;
+  const seen = 'IntersectionObserver' in window ? new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); loadThumb(e.target); } }), { rootMargin: '200px' }) : null;
+  async function loadThumb(box) {
+    const ref = box.dataset.ref;
+    if (!thumbs.has(ref)) {
+      try { const res = await authed(`api/passports/export/${ref}/image`); if (!res.ok) throw new Error(); thumbs.set(ref, URL.createObjectURL(await res.blob())); } catch { return; }
+    }
+    const img = document.createElement('img'); img.alt = `Passport ${ref}`; img.src = thumbs.get(ref);
+    box.querySelector('.ph').replaceWith(img);
+  }
+  function imageCell(r) {
+    const td = document.createElement('td'); td.className = 's-img';
+    if (!r.image) { td.append(el('span', 's-noimg', 'No image')); return td; }
+    const box = el('div', 's-thumb'); box.dataset.ref = r.passport; box.append(el('span', 'ph'));
+    const btn = el('button', 's-dl', 'Download'); btn.type = 'button'; btn.title = `Download the passport image for ${r.passport}`;
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try { const res = await authed(`api/passports/export/${r.passport}/image`); if (!res.ok) throw new Error(); saveBlob(await res.blob(), fileName(r)); }
+      catch { window.alert('The image could not be downloaded. Try again.'); }
+      btn.disabled = false;
+    });
+    box.append(btn); td.append(box);
+    if (thumbs.has(r.passport) || !seen) loadThumb(box); else seen.observe(box);
+    return td;
+  }
+  function forgetThumbs() { thumbs.forEach(u => URL.revokeObjectURL(u)); thumbs.clear(); if (seen) seen.disconnect(); }
+
   function render() {
     const q = $('sFilter').value.trim().toLowerCase();
     const shown = q ? rows.filter(r => [r.name, r.email, r.organization, r.track, r.passport].join(' ').toLowerCase().includes(q)) : rows;
     $('sRows').replaceChildren(...shown.map(r => {
       const tr = document.createElement('tr');
-      tr.append(cell(r.passport, 'mono'), cell(when(r.created)), cell(r.name), cell(r.email), cell(r.organization), cell(r.track), cell(r.level), cell(r.attended), cell(day(r.deleteAfter)));
+      tr.append(imageCell(r), cell(r.passport, 'mono'), cell(when(r.created)), cell(r.name), cell(r.email), cell(r.organization), cell(r.track), cell(r.level), cell(r.attended), cell(day(r.deleteAfter)));
       return tr;
     }));
     $('sCount').textContent = q ? `${shown.length} of ${rows.length} saved passports` : `${rows.length} saved passport${rows.length === 1 ? '' : 's'}`;
@@ -148,7 +179,7 @@
   }
   $('sForm').addEventListener('submit', e => { e.preventDefault(); key = $('sKey').value.trim(); $('sKey').value = ''; if (key) load(); });
   $('sFilter').addEventListener('input', render);
-  $('sLock').addEventListener('click', () => { key = ''; rows = []; $('sRows').replaceChildren(); $('sFilter').value = ''; $('sList').hidden = true; $('sInter').hidden = true; $('sFekra').hidden = true; proposals = []; $('fRows').replaceChildren(); $('fFilter').value = ''; $('iTiles').replaceChildren(); $('iBreak').replaceChildren(); $('iDays').replaceChildren(); $('sLogin').hidden = false; $('sKey').focus(); });
+  $('sLock').addEventListener('click', () => { forgetThumbs(); key = ''; rows = []; $('sRows').replaceChildren(); $('sFilter').value = ''; $('sList').hidden = true; $('sInter').hidden = true; $('sFekra').hidden = true; proposals = []; $('fRows').replaceChildren(); $('fFilter').value = ''; $('iTiles').replaceChildren(); $('iBreak').replaceChildren(); $('iDays').replaceChildren(); $('sLogin').hidden = false; $('sKey').focus(); });
   $('iCsv').addEventListener('click', async () => {
     const btn = $('iCsv'); btn.disabled = true;
     try {
@@ -159,6 +190,15 @@
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
     } catch { window.alert('The interactions CSV could not be downloaded. Try again.'); }
     btn.disabled = false;
+  });
+  $('sZip').addEventListener('click', async () => {
+    const btn = $('sZip'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing ZIP…';
+    try {
+      const res = await authed('api/passports/export/images.zip');
+      if (!res.ok) throw new Error();
+      saveBlob(await res.blob(), `agentic-ai-passport-images-${new Date().toISOString().slice(0, 10)}.zip`);
+    } catch { window.alert('The images could not be downloaded. Try again.'); }
+    btn.disabled = false; btn.textContent = label;
   });
   $('sCsv').addEventListener('click', async () => {
     const btn = $('sCsv'); btn.disabled = true;

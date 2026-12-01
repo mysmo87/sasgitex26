@@ -135,6 +135,19 @@ function createPassportStore({ dir, persistent = false, retentionDays = 180, log
     const at = now().toISOString();
     return all().filter(r => !r.expiresAt || r.expiresAt > at).map(publicView).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   }
+  /* passport images for the SAS booth team (the staff key is checked by the route, not here) */
+  async function staffImage(ref) {
+    if (!REF_RE.test(String(ref))) throw fail(404, 'not_found', 'Passport not found.');
+    const rec = read(ref), at = now().toISOString();
+    if (rec.expiresAt && rec.expiresAt <= at) throw fail(404, 'not_found', 'Passport not found.');
+    try { return { image: fs.readFileSync(imageFile(ref)), name: rec.visitor && rec.visitor.name, createdAt: rec.createdAt }; } catch { throw fail(404, 'not_found', 'This passport has no saved image.'); }
+  }
+  /* every saved passport that has an image, newest first: { ref, name, createdAt }; read each image with staffImage */
+  async function staffImageList() {
+    const at = now().toISOString();
+    return all().filter(r => REF_RE.test(r.ref) && (!r.expiresAt || r.expiresAt > at) && fs.existsSync(imageFile(r.ref)))
+      .map(r => ({ ref: r.ref, name: r.visitor && r.visitor.name, createdAt: r.createdAt })).sort((x, y) => (x.createdAt < y.createdAt ? 1 : -1));
+  }
   function purgeExpired() {
     const at = now().toISOString(); let n = 0;
     all().forEach(r => { if (r.expiresAt && r.expiresAt <= at && REF_RE.test(r.ref)) { remove(r.ref); n++; } });
@@ -144,7 +157,7 @@ function createPassportStore({ dir, persistent = false, retentionDays = 180, log
   try { purgeExpired(); } catch { /* best effort at start-up */ }
   const timer = setInterval(() => { try { purgeExpired(); } catch { /* next hour */ } }, 3600000);
   if (timer.unref) timer.unref();
-  return { create, get, getImage, update, delete: del, list, purgeExpired, status: () => ({ available: true, persistent, retentionDays }), stop: () => clearInterval(timer) };
+  return { create, get, getImage, update, delete: del, list, staffImage, staffImageList, purgeExpired, status: () => ({ available: true, persistent, retentionDays }), stop: () => clearInterval(timer) };
 }
 
 module.exports = { createPassportStore, cleanPassport, decodeImage, REF_RE, CONSENT_VERSION };

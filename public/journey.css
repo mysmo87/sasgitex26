@@ -29,7 +29,7 @@ body{margin:0;min-height:100vh;font-family:"Segoe UI",system-ui,-apple-system,Ro
 .j-pass-img{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:.9rem;background:#e5f3ff;box-shadow:0 1rem 2.4rem rgba(0,0,0,.45)}
 .j-actions{display:flex;gap:.6rem;margin-top:.8rem;flex-wrap:wrap}
 .j-btn{flex:1 1 10rem;display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;padding:.6rem 1rem;border-radius:.8rem;border:1px solid var(--line);background:rgba(55,141,245,.12);color:var(--text);font:inherit;font-weight:600;font-size:.95rem;text-decoration:none;cursor:pointer}
-.j-btn.gold{background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#032954;border-color:transparent}
+.j-btn.gold{background:linear-gradient(180deg,#3384ea,#2b78de);color:#fff;border-color:rgba(255,255,255,.07)}
 .j-btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
 .j-btn.danger{flex:none;background:transparent;border-color:rgba(255,120,120,.5);color:#ffb3b3}
 .j-btn:disabled{opacity:.6}
