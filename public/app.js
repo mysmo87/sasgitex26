@@ -1940,7 +1940,7 @@ function applyStatic(root = document) {
   $$('[data-i18n-aria]', root).forEach(el => el.setAttribute('aria-label', tr(el.dataset.i18nAria)));
   $$('[data-i18n-title]', root).forEach(el => el.setAttribute('title', tr(el.dataset.i18nTitle)));
   $$('[data-i18n-placeholder]', root).forEach(el => el.setAttribute('placeholder', tr(el.dataset.i18nPlaceholder)));
-  const h = $('#homeTitle'); if (h) h.innerHTML = tr('Unleash Your {t}', { t: `<span>${tr('Agent.')}</span>` });
+  const h = $('#homeTitle'); if (h) h.innerHTML = tr('Unleash Your {t}', { t: `<span>${tr('Agent')}</span>` });
   const w = $('#wizTitle'); if (w) w.innerHTML = tr('START YOUR {a}', { a: `<span>${tr('AI JOURNEY')}</span>` });
   const other = I18N.lang === 'ar' ? 'en' : 'ar', hint = tr(other === 'ar' ? 'Switch to Arabic' : 'Switch to English');
   $$('[data-action="lang"]').forEach(b => { b.textContent = other === 'ar' ? 'العربية' : 'English'; b.lang = other; b.title = hint; b.setAttribute('aria-label', hint); });

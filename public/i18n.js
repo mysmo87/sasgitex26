@@ -547,7 +547,7 @@
     "Reset experience: clear everything and return to the start": "إعادة ضبط التجربة: مسح كل شيء والعودة إلى البداية",
     "Your passport to the future of AI": "جوازك إلى مستقبل الذكاء الاصطناعي",
     "Unleash Your {t}": "أطلق العنان {t}",
-    "Agent.": "لوكيلك.",
+    "Agent": "لوكيلك",
     "Your journey into the future of AI starts here with SAS.": "رحلتك إلى مستقبل الذكاء الاصطناعي تبدأ هنا مع SAS.",
     "Meet Your AI Copilot": "تعرّف على مساعدك الذكي",
     "Explore AI Destinations": "استكشف وجهات الذكاء الاصطناعي",
