@@ -1,6 +1,8 @@
 # Agentic AI: Unleash Your Agent
 
-Interactive touchscreen kiosk for the SAS booth at GITEX Global 2026 in Dubai. Branding: the SAS logo (`public/assets/sas-logo.png`, white `sas-logo-light.png`, icon `sas-icon.png`) and SAS colours: blue `#0766D1`, navy `#032954`, light blue `#52A3FF` and magenta `#DB127D` for calls to action. Visitors answer three questions (role, AI experience, interests). Claude, Anthropic's model, then picks real courses for their level from a curated catalogue and lays them out as a Discover → Learn → Practice → Innovate journey. Visitors leave with an Agentic AI Passport whose QR code opens their course list on their phone. If they agree, the passport is also saved with SAS, so the same QR code opens the saved passport later.
+Interactive touchscreen kiosk for the SAS booth at GITEX Global 2026 in Dubai.
+
+**SAS brand guidelines (reference for all design work):** https://brand.sas.com/en/home.html. Check new logos, colours, typography and imagery against them. Branding: the SAS logo (`public/assets/sas-logo.png`, white `sas-logo-light.png`, icon `sas-icon.png`) and SAS colours: blue `#0766D1`, navy `#032954`, light blue `#52A3FF` and magenta `#DB127D` for calls to action. Visitors answer three questions (role, AI experience, interests). Claude, Anthropic's model, then picks real courses for their level from a curated catalogue and lays them out as a Discover → Learn → Practice → Innovate journey. Visitors leave with an Agentic AI Passport whose QR code opens their course list on their phone. If they agree, the passport is also saved with SAS, so the same QR code opens the saved passport later.
 
 ```
 unleash-your-agent/       (the repository root)
