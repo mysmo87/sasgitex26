@@ -359,3 +359,14 @@ npm run check                 # validates content + catalogue
   - CSV cells that start with `=`, `+`, `-` or `@` are neutralised so a name cannot run as a spreadsheet formula.
 - The AI avatar sends the visitor's photo to fal.ai only when they tap **Create**, after an on-screen notice. `POST /api/avatar` requires `consent: true`, accepts only a JPEG, PNG or WebP data URI under 1 MB, and stores nothing. `FAL_KEY` never leaves the server. The result is returned as a data URI (a fal-hosted URL is fetched by the server first), so the page's CSP stays unchanged.
 - The passport QR code contains, in the URL fragment (never sent to the server), a journey code, track, level and short course codes. A saved passport's code also contains its reference and key, and anyone holding the code can open that passport. The phone page says so and sends no referrer.
+
+## Explore AI Destinations
+
+The Experiences page has three destinations:
+
+- **My AI Journey** is the main one. Its card shows the real passport design and opens the existing wizard.
+- **AI Learning Paths** opens the learning tracks and course catalogue. The path and course counts come from the live data.
+- **AI Across Industries** is backed by `public/data/industries.js`.
+  - Its English text is quoted word for word from https://www.sas.com/en_ae/industry.html and the industry pages that page links to. Every link in it appears on those pages.
+  - The Arabic is a translation, because SAS publishes no Arabic version of these pages.
+  - When the SAS pages change, update this file. Don't add solutions, customers or figures that aren't on the official pages.

@@ -51,6 +51,18 @@ function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >
 const cleanText = (s, max) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 const ICONS = {
+  bank: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/><circle cx="17" cy="15" r="1.3"/>',
+  school: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/>',
+  health: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 11h6M12 8v6"/>',
+  umbrella: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6a2 2 0 0 0 4 0M12 3v0"/>',
+  factory: '<path d="M3 20V10l5 3V10l5 3V6h4l1 14z"/><path d="M3 20h18M8 17h2M13 17h2"/>',
+  cart: '<path d="M3 4h2l2.4 11h10.2L20 7H6.3"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+  signal: '<path d="M12 20v-8"/><circle cx="12" cy="10" r="1.6"/><path d="M8.5 13.5a5 5 0 0 1 0-7M15.5 6.5a5 5 0 0 1 0 7M5.6 16.4a9 9 0 0 1 0-12.8M18.4 3.6a9 9 0 0 1 0 12.8"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  hotel: '<path d="M4 20V6h10v14M14 10h6v10M3 20h18"/><path d="M7 9h2M7 13h2M7 17h2M10 9h1M10 13h1"/>',
+  drop: '<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>',
+  plane: '<path d="M10.5 13.5L3 11l1.5-1.5 8 1L17 6a2 2 0 0 1 3 3l-4.5 4.5 1 8L15 23l-2.5-7.5L9 19v3l-1.5 1-1-3.5L3 18l1-1.5h3z"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h8"/>',
   demos: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 8.5v5l4-2.5z"/>',
@@ -136,7 +148,7 @@ function artSVG(colors, variant = 0, cls = '') {
    STATE  (application state is kept separate from rendering)
    ===================================================================== */
 const freshState = () => ({
-  view: 'home', newsFilter: 'all', newsQuery: '', trackFilter: 'all', sessionFilter: 'all', zoneFilter: null,
+  view: 'home', industry: null, newsFilter: 'all', newsQuery: '', trackFilter: 'all', sessionFilter: 'all', zoneFilter: null,
   schedule: [], chat: { busy: false, epoch: 0 },
   wizard: { open: false, step: 1, role: null, experience: null, interests: [], focusTrack: null, token: 0 },
   journey: null,
@@ -642,15 +654,15 @@ const NAV = [
   { id: 'ask', label: _t('AI Assistant'), icon: 'ask' },
   { id: 'about', label: _t('About'), rail: _t('About Agentic AI'), icon: 'info' }
 ];
-const VIEWS = ['home', 'experiences', 'news', 'demos', 'tracks', 'sessions', 'ask', 'journey', 'about'];
-const NAV_OF = { news: 'experiences', demos: 'experiences', tracks: 'experiences', sessions: 'experiences' }; // pages that live under Experiences
+const VIEWS = ['home', 'experiences', 'industries', 'news', 'demos', 'tracks', 'sessions', 'ask', 'journey', 'about'];
+const NAV_OF = { industries: 'experiences', news: 'experiences', demos: 'experiences', tracks: 'experiences', sessions: 'experiences' }; // pages that live under Experiences
 function renderNav() {
   $('#topNav').innerHTML = NAV.map(n => `<button class="tn-item" data-action="nav" data-view="${n.id}" data-label="${esc(tr(n.label))}">${esc(tr(n.label))}</button>`).join('');
   $('#railItems').innerHTML = NAV.map(n => `<button class="rail-btn" data-action="nav" data-view="${n.id}" aria-label="${esc(tr(n.rail || n.label))}" title="${esc(tr(n.rail || n.label))}">${ic(n.icon)}<span class="rail-label">${esc(tr(n.rail || n.label))}</span></button>`).join('');
   const active = state.view && (NAV_OF[state.view] || state.view);
   $$('.tn-item, .rail-btn[data-view]').forEach(b => { if (b.dataset.view === active) { b.classList.add('active'); b.setAttribute('aria-current', 'page'); } });
 }
-const RENDER = { home: () => {}, experiences: renderExperiences, news: renderNews, demos: renderDemos, tracks: renderTracks, sessions: renderSessions, ask: renderAskSide, journey: renderJourney, about: renderAbout };
+const RENDER = { home: () => {}, experiences: renderExperiences, industries: renderIndustries, news: renderNews, demos: renderDemos, tracks: renderTracks, sessions: renderSessions, ask: renderAskSide, journey: renderJourney, about: renderAbout };
 function navigate(view) {
   if (!VIEWS.includes(view)) view = 'home';
   state.view = view; document.body.dataset.view = view;
@@ -665,41 +677,109 @@ function navigate(view) {
 }
 
 /* =====================================================================
-   EXPERIENCES (hub for demos, learning tracks, news and live sessions)
+   EXPLORE AI DESTINATIONS: My AI Journey (flagship), AI Learning Paths and AI Across Industries
    ===================================================================== */
-const EXP_TABS = [['experiences', _t('Overview')], ['demos', _t('Demos')], ['tracks', _t('Learning tracks')], ['news', _t('AI news')], ['sessions', _t('Live sessions')]];
-const expTabs = cur => `<nav class="xp-tabs" aria-label="${esc(tr('Experiences'))}">${EXP_TABS.map(([v, l]) => `<button class="xp-tab${v === cur ? ' active' : ''}" data-action="nav" data-view="${v}"${v === cur ? ' aria-current="page"' : ''}>${tr(l)}</button>`).join('')}</nav>`;
+/* pages reached from the hub get a way back to it instead of the old tab row */
+const expTabs = () => `<nav class="xp-back-row" aria-label="${esc(tr('Explore AI Destinations'))}"><button class="xp-back" data-action="nav" data-view="experiences">${ic('arrow')}<span>${tr('Explore AI Destinations')}</span></button></nav>`;
 const pageHead = (kicker, title, text) => `<header class="xp-head"><p class="xp-kicker">${esc(kicker)}<b aria-hidden="true"></b></p><h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}</header>`;
+const JOURNEY_STAGES = [[_t('Discover'), 'radar'], [_t('Learn'), 'book'], [_t('Practice'), 'lab'], [_t('Innovate'), 'rocket']];
+/* the hero shows the real passport design: the visitor's own once they have one, otherwise a blank specimen */
+function specimenPassport() {
+  return { name: 'Your Name', org: '', avatar: { kind: 'preset', id: (DATA.avatars[0] || {}).id }, number: 'CFT-2026',
+    date: new Date(), journey: { primary: { id: DATA.tracks[0].id }, level: 0 } };
+}
 function renderExperiences() {
-  const ss = sessionsWithStatus(), live = ss.filter(s => s.status === 'live').length, left = ss.filter(s => s.status !== 'done').length;
-  const dest = [
-    { v: 'demos', i: 'demos', t: tr('Booth demos'), d: tr('Six experiences showing how Agentic AI could shape residency, travel and government services.'), m: tr('{n} demos', { n: DATA.demos.length }), flag: sample(DATA.meta.demosAreIllustrative, tr('Illustrative')) },
-    { v: 'tracks', i: 'tracks', t: tr('Learning tracks'), d: tr('Six curated tracks — from first steps with AI agents to leading innovation programmes.'), m: tr('{n} tracks · {c} courses', { n: DATA.tracks.length, c: CATALOG.courses.length }) },
-    { v: 'news', i: 'news', t: tr('Latest AI news'), d: tr('Curated highlights on Agentic AI, government innovation, research and emerging technology.'), m: tr('{n} stories', { n: DATA.news.length }), flag: sample(DATA.meta.newsIsSample, tr('Sample')) },
-    { v: 'sessions', i: 'sessions', t: tr('Live sessions'), d: tr('Talks, showcases and hands-on workshops running throughout the day.'), m: live ? tr('{live} live now · {left} left today', { live, left }) : tr('{left} left today', { left }), flag: sample(DATA.meta.sessionsAreSample, tr('Sample')) }
-  ];
-  $('#experiencesRoot').innerHTML = `<div class="xp">${expTabs('experiences')}
-    ${pageHead(tr('Experiences'), tr('Explore the SAS booth'), tr('Demos, learning tracks, the latest AI news and today’s sessions.'))}
-    <div class="xp-grid">${dest.map(c => `<button class="xp-card" data-action="nav" data-view="${c.v}"><span class="xp-ic">${ic(c.i)}</span><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p><span class="xp-meta"><span>${esc(c.m)}${c.flag ? ' ' + c.flag : ''}</span>${ic('arrow')}</span></button>`).join('')}</div>
-    <div class="xp-lower">
-      <div class="glass booth" id="boothPanel"></div>
-      <section class="xp-journey" aria-label="${esc(tr('My AI Journey'))}"><span class="xp-ic gold">${ic('journey')}</span><h3>${tr('My AI Journey')}</h3>
-        <p>${tr('Answer three quick questions and your AI agent will build a personalised Discover → Learn → Practice → Innovate journey.')}</p>
-        <p class="small">${tr('Build your journey in under 2 minutes and take home a personalised Agentic AI Passport.')}</p>
-        ${state.journey ? `<button class="btn btn-gold" data-action="nav" data-view="journey">${ic('journey')} ${tr('View my journey')}</button>` : `<button class="btn btn-gold" data-action="start-journey">${ic('journey')} ${tr('Start My AI Journey')}</button>`}
-      </section>
+  const nPaths = DATA.tracks.length, nCourses = CATALOG.courses.length, inds = SAS_IND ? SAS_IND.industries.length + (SAS_IND.more || []).length : 0;
+  const stages = JOURNEY_STAGES.map(([t, i], k) => `<li class="xj-stage"><span class="xj-node">${ic(i)}</span><b>${tr(t)}</b></li>`).join('');
+  const benefits = [['clock', _t('Under 2 minutes')], ['spark', _t('Personalized learning experience')], ['passport', _t('Your own Agentic AI Learning Passport')]]
+    .map(([i, t]) => `<li>${ic(i)}<span>${tr(t)}</span></li>`).join('');
+  const pathRise = DATA.tracks.map((t, k) => { const x = 24 + k * (232 / Math.max(1, nPaths - 1)), y = 118 - k * (88 / Math.max(1, nPaths - 1)); return [x, y]; });
+  const pathsArt = `<svg class="xl-art" viewBox="0 0 280 140" aria-hidden="true" direction="ltr">
+      <defs><linearGradient id="xlG" x1="0" x2="1"><stop offset="0" stop-color="#378df5" stop-opacity=".25"/><stop offset="1" stop-color="#62d9ed"/></linearGradient></defs>
+      ${[0, 1, 2, 3].map(r => `<path d="M10 ${128 - r * 30}H270" stroke="rgba(148,169,194,.12)"/>`).join('')}
+      <path d="M${pathRise.map(p => p.join(' ')).join('L')}" fill="none" stroke="url(#xlG)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${pathRise.map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="${k === pathRise.length - 1 ? 7 : 5}" fill="#041020" stroke="${k === pathRise.length - 1 ? '#62d9ed' : '#378df5'}" stroke-width="2"/>`).join('')}
+    </svg>`;
+  const indIcons = SAS_IND ? SAS_IND.industries.slice(0, 8).map(d => `<span class="xi-tile">${ic(d.icon)}</span>`).join('') : '';
+  $('#experiencesRoot').innerHTML = `<div class="xp xp-dest">
+    ${pageHead(tr('Discover & Explore'), tr('Explore AI Destinations'), tr('Build your AI knowledge. Discover what’s possible for your industry.'))}
+    <section class="xj" aria-labelledby="xjTitle">
+      <div class="xj-copy">
+        <p class="xj-kicker">${ic('journey')}<span>${tr('My AI Journey')}</span></p>
+        <h3 id="xjTitle">${tr('Start Your AI Journey')}</h3>
+        <p class="xj-lead">${tr('Answer three quick questions and let your AI agent create a personalized learning journey tailored to your ambitions.')}</p>
+        <ol class="xj-stages" aria-label="${esc(tr('Discover → Learn → Practice → Innovate'))}">${stages}</ol>
+        <ul class="xj-benefits">${benefits}</ul>
+        <div class="xj-actions"><button class="btn btn-gold xj-cta" data-action="start-journey">${ic('journey')}<span>${tr('Start My AI Journey')}</span>${ic('arrow')}</button>
+          ${state.journey ? `<button class="btn btn-ghost" data-action="nav" data-view="journey">${tr('View my journey')}</button>` : ''}</div>
+      </div>
+      <div class="xj-visual" aria-hidden="true"><div class="xj-pp"><canvas id="xpPassport"></canvas></div></div>
+    </section>
+    <div class="xd-row">
+      <button class="xd-card xd-paths" data-action="nav" data-view="tracks">
+        <div class="xd-body"><span class="xp-ic">${ic('tracks')}</span>
+          <h3>${tr('AI Learning Paths')}</h3>
+          <p>${tr('From AI fundamentals to building intelligent agents, discover curated learning paths that match your ambitions.')}</p>
+          <span class="xd-stat"><b>${nPaths}</b> ${tr('learning paths')}<i></i><b>${nCourses}</b> ${tr('courses')}</span>
+          <span class="xd-cta">${tr('Explore Learning Paths')}${ic('arrow')}</span></div>
+        <div class="xd-vis">${pathsArt}</div>
+      </button>
+      <button class="xd-card xd-ind" data-action="nav" data-view="industries">
+        <div class="xd-body"><span class="xp-ic">${ic('globe')}</span>
+          <h3>${tr('AI Across Industries')}</h3>
+          <p>${tr('Discover how SAS transforms industries through AI, advanced analytics and intelligent decision-making.')}</p>
+          <span class="xd-stat"><b>${inds}</b> ${tr('industries')}<i></i>${tr('Official SAS sources')}</span>
+          <span class="xd-cta">${tr('Explore Industry Solutions')}${ic('arrow')}</span></div>
+        <div class="xd-vis"><div class="xi-mosaic">${indIcons}</div></div>
+      </button>
     </div></div>`;
-  renderBooth();
+  const cv = $('#xpPassport'), pp = () => state.passport || specimenPassport();
+  if (cv) { drawPassport(cv, pp()); fontsReady().then(() => { if (document.contains(cv)) drawPassport(cv, pp()); }); }
 }
 const levelPill = l => `<span class="pill${l === 'Advanced' ? ' gold' : ''}">${esc(tr(l))}</span>`;
-function renderBooth() {
-  const ss = sessionsWithStatus(), live = ss.find(s => s.status === 'live'), up = ss.filter(s => s.status === 'upcoming'), next = up[0], later = up.slice(1, 3), now = Date.now();
-  let html = `<div class="panel-head">${ic('pin')}<h3>${tr('Today at the booth')}</h3>${sample(DATA.meta.sessionsAreSample, tr('Sample'))}<span class="spacer"></span><button class="link-btn" data-action="nav" data-view="sessions">${tr('Full schedule')} ${ic('arrow')}</button></div><div class="booth-body">`;
-  if (live) { const pct = Math.round((now - live.start) / (live.end - live.start) * 100); html += `<button class="sess-live" data-action="open-session" data-id="${live.id}"><div class="sess-top"><i class="dot"></i>${tr('Live now')} · ${esc(tr(live.type))}</div><div class="sess-title">${esc(live.title)}</div><div class="sess-meta"><span>${ic('clock')}${sessRange(live)}</span><span>${ic('pin')}${esc(zone(live.zone).label)}</span></div><div class="progress"><i style="width:${pct}%"></i></div></button>`; }
-  if (next) { const mins = Math.max(1, Math.round((next.start - now) / 60000)); html += `<button class="sess-next" data-action="open-session" data-id="${next.id}"><div class="sess-top">${ic('clock')}${tr('Up next · starts in {m} min', { m: mins })}</div><div class="sess-title">${esc(next.title)}</div><div class="sess-meta"><span>${ic('clock')}${sessRange(next)}</span><span>${ic('pin')}${esc(zone(next.zone).label)}</span></div></button>`; }
-  if (later.length) html += `<div class="sub-label">${tr('Later today')}</div>` + later.map(s => `<button class="sess-row" data-action="open-session" data-id="${s.id}"><time>${fmtTime(s.start)}</time><div><div class="t">${esc(s.title)}</div><div class="z">${esc(tr(s.type))} · ${esc(zone(s.zone).label)}</div></div></button>`).join('');
-  html += `<div class="sub-label">${tr('Available demos')}</div><div class="demo-chips">${DATA.demos.map(d => `<button class="demo-chip" data-action="open-demo" data-id="${d.id}">${ic(d.icon)}${esc(tr(DEMO_SHORT[d.id]))} <b>${esc(zone(d.zone).short)}</b></button>`).join('')}</div></div>`;
-  const el = $('#boothPanel'); if (el) el.innerHTML = html;
+
+/* =====================================================================
+   AI ACROSS INDUSTRIES (content from the official SAS industry pages, see data/industries.js)
+   ===================================================================== */
+const SAS_IND = window.SAS_INDUSTRIES || null;
+const indL = (d, k) => (I18N.lang === 'ar' && d.ar && d.ar[k] != null ? d.ar[k] : d[k]);
+const indItems = (d, k) => (d[k] || []).map((it, i) => (I18N.lang === 'ar' && d.ar && d.ar[k] && d.ar[k][i] ? { ...it, ...d.ar[k][i] } : it));
+const extLink = (url, label, cls = 'xi-link') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}${ic('ext')}</a>`;
+function renderIndustries() {
+  const root = $('#industriesRoot');
+  if (!SAS_IND) { root.innerHTML = `<div class="xp">${expTabs()}<div class="empty">${tr('Industry content is not available right now.')}</div></div>`; return; }
+  const d = state.industry && SAS_IND.industries.find(x => x.id === state.industry);
+  if (d) { root.innerHTML = industryDetailHTML(d); drawIndustryQr(d); return; }
+  root.innerHTML = `<div class="xp xi">${expTabs()}
+    ${pageHead(tr('AI Across Industries'), tr('Industry solutions from SAS'), tr('Choose an industry to see how SAS applies data and AI: solutions, real-world use cases and customer stories, from the official SAS industry pages.'))}
+    <div class="xi-grid">${SAS_IND.industries.map(x => `<button class="xi-card" data-action="open-industry" data-id="${x.id}"><span class="xp-ic">${ic(x.icon)}</span><h3>${esc(indL(x, 'name'))}</h3><p>${esc(indL(x, 'summary'))}</p><span class="xd-cta">${tr('Explore')}${ic('arrow')}</span></button>`).join('')}</div>
+    ${(SAS_IND.more || []).length ? `<h3 class="xi-sub">${tr('More industries')}</h3><div class="xi-more">${SAS_IND.more.map(x => `<div class="xi-mini"><span class="xp-ic">${ic(x.icon)}</span><div><h4>${esc(indL(x, 'name'))}</h4><p>${esc(indL(x, 'summary'))}</p>${extLink(x.url, tr('Customer stories on sas.com'))}</div></div>`).join('')}</div>` : ''}
+    <p class="xi-source">${ic('info')}<span>${tr('Source: SAS industry solutions, sas.com. Content is quoted or translated from the official pages; follow the links for the latest information.')}</span> ${extLink(SAS_IND.source, 'sas.com/en_ae/industry')}</p></div>`;
+}
+function industryDetailHTML(d) {
+  const sols = indItems(d, 'solutions'), uses = indItems(d, 'useCases'), stories = indItems(d, 'stories');
+  return `<div class="xp xi xi-detail">
+    <nav class="xp-back-row"><button class="xp-back" data-action="close-industry">${ic('arrow')}<span>${tr('All industries')}</span></button></nav>
+    <header class="xi-hero"><span class="xp-ic xi-hero-ic">${ic(d.icon)}</span><div><p class="xp-kicker">${tr('AI Across Industries')}<b aria-hidden="true"></b></p><h2>${esc(indL(d, 'name'))}</h2><p>${esc(indL(d, 'summary'))}</p></div></header>
+    <div class="xi-cols">
+      <div class="xi-main">
+        <section class="xi-block"><h3>${tr('Industry overview')}</h3><p class="xi-overview">${esc(indL(d, 'overview'))}</p></section>
+        ${sols.length ? `<section class="xi-block"><h3>${tr('SAS solutions')}</h3><div class="xi-sols">${sols.map(x => `<div class="xi-sol"><h4>${esc(x.title)}</h4><p>${esc(x.text)}</p>${x.url ? extLink(x.url, tr('Explore on sas.com')) : ''}</div>`).join('')}</div></section>` : ''}
+        ${uses.length ? `<section class="xi-block"><h3>${tr('AI and analytics use cases')}</h3><ul class="xi-uses">${uses.map(x => `<li><b>${esc(x.title)}</b><span>${esc(x.text)}</span></li>`).join('')}</ul></section>` : ''}
+        ${stories.length ? `<section class="xi-block"><h3>${tr('Customer success stories')}</h3><div class="xi-stories">${stories.map(x => `<div class="xi-story">${x.stat ? `<b class="xi-stat">${esc(x.stat)}</b>` : ''}<h4>${esc(x.customer)}</h4><p>${esc(x.text)}</p>${x.url ? extLink(x.url, tr('Read the story')) : ''}</div>`).join('')}</div></section>` : ''}
+      </div>
+      <aside class="xi-side">
+        <div class="side-box xi-qr"><h4>${tr('Continue on your phone')}</h4><canvas id="indQr" width="260" height="260" aria-label="${esc(tr('QR code linking to the SAS {i} page', { i: indL(d, 'name') }))}"></canvas><p class="small" dir="ltr">${esc(d.url.replace(/^https?:\/\//, ''))}</p>${extLink(d.url, tr('Open the official SAS page'), 'btn btn-ghost btn-sm')}</div>
+        ${(d.links || []).length ? `<div class="side-box"><h4>${tr('Explore further')}</h4><div class="xi-links">${d.links.map(l => extLink(l.url, l.label)).join('')}</div></div>` : ''}
+        <div class="side-box xi-next"><h4>${tr('Build your skills')}</h4><p class="small">${tr('Turn this into a personal plan: your AI agent builds a learning journey around your role and interests.')}</p><button class="btn btn-gold btn-sm" data-action="start-journey">${ic('journey')} ${tr('Start My AI Journey')}</button></div>
+      </aside>
+    </div>
+    <p class="xi-source">${ic('info')}<span>${tr('Source: the official SAS {i} page on sas.com. Statements are quoted or translated from it; SAS may update its pages.', { i: indL(d, 'name') })}</span></p></div>`;
+}
+function drawIndustryQr(d) {
+  const cv = $('#indQr'); if (!cv) return;
+  try { const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 260, 260); QR.draw(x, QR.encode(d.url), 0, 0, 260); }
+  catch (e) { cv.remove(); }
 }
 
 /* =====================================================================
@@ -707,7 +787,7 @@ function renderBooth() {
    ===================================================================== */
 const daysAgo = d => d === 0 ? tr('Today') : d === 1 ? tr('Yesterday') : tr('{d} days ago', { d });
 function renderNews() {
-  $('#newsRoot').innerHTML = `${expTabs('news')}
+  $('#newsRoot').innerHTML = `${expTabs()}
     <div class="view-head"><div><div class="eyebrow">${ic('live')} ${tr('SAS AI Intelligence Feed')}</div><h2>${tr('Latest AI News')}</h2><p>${tr('Curated highlights on Agentic AI, government innovation, research and emerging technology.')}</p></div>
       <div class="news-tools">${sample(DATA.meta.newsIsSample, ic('alert') + ' ' + tr('Sample content · not live news'))}<label class="search">${ic('search')}<span class="sr-only">${tr('Search news')}</span><input id="newsSearch" placeholder="${esc(tr('Search the feed'))}" maxlength="60" value="${esc(state.newsQuery)}"></label></div></div>
     <div class="chips" id="newsChips" style="margin-bottom:1rem"></div>
@@ -734,7 +814,7 @@ function renderNewsResults() {
    DEMOS
    ===================================================================== */
 function renderDemos() {
-  $('#demosRoot').innerHTML = `${expTabs('demos')}
+  $('#demosRoot').innerHTML = `${expTabs()}
     <div class="view-head"><div><div class="eyebrow">${ic('pin')} ${tr('Around the SAS booth')}</div><h2>${tr('Explore Demos')}</h2><p>${tr('Six experiences showing how Agentic AI could shape residency, travel and government services.')}</p></div>${sample(DATA.meta.demosAreIllustrative, ic('alert') + ' ' + tr('Illustrative capabilities · not all are generally available SAS products'))}</div>
     <div class="grid grid-3">${DATA.demos.map((d, i) => `
       <button class="card" data-action="open-demo" data-id="${d.id}">
@@ -750,7 +830,7 @@ function renderDemos() {
 function renderTracks() {
   const f = state.trackFilter, levels = ['all', 'Beginner', 'Intermediate', 'Advanced', 'All levels'];
   const list = DATA.tracks.filter(t => f === 'all' || t.level === f);
-  $('#tracksRoot').innerHTML = `${expTabs('tracks')}
+  $('#tracksRoot').innerHTML = `${expTabs()}
     <div class="view-head"><div><div class="eyebrow">${ic('tracks')} ${tr('Agentic AI Academy')}</div><h2>${tr('Learning Tracks')}</h2><p>${tr('Six curated tracks — from first steps with AI agents to leading innovation programmes.')}</p></div>
       <div class="chips">${levels.map(l => `<button class="chip${f === l ? ' active' : ''}" data-action="track-filter" data-filter="${l}">${l === 'all' ? tr('All tracks') : esc(tr(l))}</button>`).join('')}</div></div>
     <div class="grid grid-3">${list.map(t => { const i = DATA.tracks.indexOf(t); return `
@@ -767,7 +847,7 @@ function renderTracks() {
    LIVE SESSIONS
    ===================================================================== */
 function renderSessions() {
-  $('#sessionsRoot').innerHTML = `${expTabs('sessions')}
+  $('#sessionsRoot').innerHTML = `${expTabs()}
     <div class="view-head"><div><div class="eyebrow">${ic('live')} ${tr('SAS booth programme')}</div><h2>${tr('Live Sessions')}</h2><p>${tr('Talks, showcases and hands-on workshops running throughout the day. Tap a session for details.')}</p></div>${sample(DATA.meta.sessionsAreSample, ic('alert') + ' ' + tr('Sample schedule'))}</div>
     <div class="sessions-layout"><div><div class="chips" id="sessChips" style="margin-bottom:1rem"></div><div class="timeline" id="sessList"></div></div>
     <div><div class="glass map"><div class="panel-head">${ic('pin')}<h3>${tr('BOOTH MAP')}</h3><span class="spacer"></span><span class="small">${tr('Tap a zone to filter')}</span></div><div id="boothMap"></div><div class="zone-legend" id="zoneLegend"></div></div>
@@ -2050,7 +2130,7 @@ function setLang(lang, opts = {}) {
   if (!opts.fromFekra && window.fekraSetLang) window.fekraSetLang(lang);
   if (opts.render === false) return;
   renderNav();
-  ['experiencesRoot', 'newsRoot', 'demosRoot', 'tracksRoot', 'sessionsRoot', 'journeyRoot', 'aboutRoot'].forEach(id => { $('#' + id).innerHTML = ''; });
+  ['experiencesRoot', 'industriesRoot', 'newsRoot', 'demosRoot', 'tracksRoot', 'sessionsRoot', 'journeyRoot', 'aboutRoot'].forEach(id => { $('#' + id).innerHTML = ''; });
   if (state.view !== 'fekra' && RENDER[state.view]) RENDER[state.view]();
   if (state.wizard.open && state.wizard.step !== 3) renderWizard();
   if (!$('#chatLog .msg.user')) chatWelcome(); else setSuggestions(state.chat.follow);
@@ -2070,7 +2150,7 @@ function resetExperience(silent) {
   if (I18N.lang !== START_LANG) { setLang(START_LANG, { render: false, fromFekra: true }); renderNav(); NEWS.html = ''; renderTicker(); tickClock(); } // the next visitor starts in the kiosk's own language
   $('#chatInput').value = ''; chatWelcome();
   $('#fileInput').value = '';
-  ['experiencesRoot', 'newsRoot', 'demosRoot', 'tracksRoot', 'sessionsRoot', 'journeyRoot', 'aboutRoot'].forEach(id => { $('#' + id).innerHTML = ''; });
+  ['experiencesRoot', 'industriesRoot', 'newsRoot', 'demosRoot', 'tracksRoot', 'sessionsRoot', 'journeyRoot', 'aboutRoot'].forEach(id => { $('#' + id).innerHTML = ''; });
   if (window.fekraReset) window.fekraReset(); // Fekra keeps its conversation only in the page
   navigate('home');
   if (!silent) toast(tr('Experience reset — all visitor data cleared. Ready for the next visitor!'));
@@ -2101,6 +2181,8 @@ function toast(msg) { const t = $('#toast'); t.innerHTML = ic('info') + '<span><
 const ACTIONS = {
   nav: d => { hideOverlay('modal'); if (state.wizard.open) closeWizard(); navigate(d.view); },
   'start-journey': () => { hideOverlay('modal'); openWizard(); },
+  'open-industry': d => { state.industry = d.id; renderIndustries(); const sc = $('#view-industries .view-scroll'); if (sc) sc.scrollTop = 0; },
+  'close-industry': () => { state.industry = null; renderIndustries(); },
   personalize: d => openWizard({ trackId: d.id }),
   'open-track': d => openTrack(d.id), 'open-course': d => openCourse(d.id), 'open-demo': d => openDemo(d.id), 'open-session': d => openSession(d.id), 'open-news': d => openNews(d.id),
   'close-modal': () => hideOverlay('modal'),
@@ -2253,7 +2335,7 @@ async function init() {
   initTicker();
   tickClock(); setInterval(tickClock, 1000);
   setInterval(idleTick, 1000);
-  setInterval(() => { if (state.view === 'experiences') renderBooth(); else if (state.view === 'sessions') renderSessionList(); }, 30000);
+  setInterval(() => { if (state.view === 'sessions') renderSessionList(); }, 30000);
 }
 init();
 
