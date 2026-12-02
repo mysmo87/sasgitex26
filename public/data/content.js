@@ -281,6 +281,17 @@
       security: { cyber: 2, gov: 1 }, dataai: { data: 2, agentic: 1 }, business: { cx: 1, data: 1, agentic: 1 }, educator: { emerging: 1, agentic: 1, gov: 1 },
       other: { agentic: 1 }
     },
+    /* technical or non-technical profile of each persona (SAS-first matching keeps technical courses away from non-technical beginners) */
+    roleProfile: { gov: 'business', tech: 'technical', student: 'mixed', leader: 'business', security: 'business', dataai: 'technical', business: 'business', educator: 'mixed', other: 'business' },
+    /* industry-specific courses are only considered when the persona and enough specific interests point to that industry
+       (the questionnaire has no industry question, so generic interests such as Data Analytics never unlock them alone) */
+    industryFit: {
+      banking: { roles: ['security', 'business', 'leader', 'student', 'dataai'], interests: ['safety', 'responsible', 'cyber', 'decision'], min: 2 },
+      insurance: { roles: ['business', 'leader', 'student'], interests: ['decision', 'responsible'], min: 2 },
+      healthcare: { roles: ['dataai', 'educator'], interests: ['dataeng', 'responsible', 'decision'], min: 3 },
+      marketing: { roles: ['business', 'leader', 'tech', 'dataai'], interests: ['cx', 'dataeng', 'automation'], min: 2, require: ['cx'] },
+      energy: { roles: ['dataai', 'tech', 'educator'], interests: ['ml', 'decision', 'future'], min: 3 }
+    },
     stageExperience: { discover: 'demo', learn: 'session', practice: 'demo', innovate: 'session' },
     nextSteps: {
       gov: { discover: 'Visit the {demo} demo and note one process in your department it could simplify.', learn: 'Join “{session}” and capture two ideas to share with your team.', practice: 'Apply the {course} to one real service journey this month.', innovate: 'Submit one AI idea to your entity’s innovation programme using the AI Use-Case Canvas.' },

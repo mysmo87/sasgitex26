@@ -490,7 +490,7 @@ async function planRoute(mode = 'initial') {
   // 5 · ready
   state.plan = plan; state.planProfileKey = profileKey();
   setSteps(4);
-  const ids = plan.stages.flatMap(s => s.courseIds), hours = ids.reduce((h, id) => h + byId(COURSES, id).hours, 0);
+  const ids = plan.stages.flatMap(s => s.courseIds), hours = ids.reduce((h, id) => h + (byId(COURSES, id).hours || 0), 0);
   const swaps = prev && quick ? [...changed].length : 0;
   say(`Flight plan ready: <b>${ids.length} courses</b>, about <b>${Math.round(hours)} hours</b>.` +
     (quick ? (swaps ? ` ${swaps} waypoint${swaps > 1 ? 's' : ''} changed to fit ${esc(steerText())}.` : ' Your route already fits — nothing had to change.') : ' Tap any star to ask the agent why, or steer it on the right.'));
@@ -552,7 +552,7 @@ function renderSteer() {
 function renderPlanList(changed = new Set()) {
   const plan = state.plan;
   if (!plan) { $('#planList').innerHTML = '<p class="fm-empty">Plan a route to see your four waypoints here.</p>'; return; }
-  const ids = plan.stages.flatMap(s => s.courseIds), hours = ids.reduce((h, id) => h + byId(COURSES, id).hours, 0);
+  const ids = plan.stages.flatMap(s => s.courseIds), hours = ids.reduce((h, id) => h + (byId(COURSES, id).hours || 0), 0);
   $('#planList').innerHTML = plan.stages.map((s, i) => `
     <div class="fm-stage${changed.has(i) ? ' changed' : ''}">
       <div class="fm-stage-head">${i + 1} · ${s.stage}${changed.has(i) ? '<em>re-planned</em>' : ''}</div>
@@ -587,7 +587,7 @@ function renderCard(id) {
   const card = $('#courseCard');
   card.innerHTML = `<button class="close" data-action="close-card" aria-label="Close">✕</button>
     <div class="fm-pills"><span class="fm-pill" style="color:${TRACK_COLORS[c.tracks[0]]};border-color:${TRACK_COLORS[c.tracks[0]]}">${esc(byId(DATA.tracks, c.tracks[0]).title)}</span><span class="fm-pill">${LEVEL_LABEL[c.level]}</span></div>
-    <h3>${esc(c.title)}</h3><div class="meta">${esc(c.provider)} · ${esc(c.format)} · ≈${fmtHours(c.hours)} · ${c.cost === 'free' ? 'Free' : c.cost === 'membership' ? 'Membership' : 'Free & paid options'}</div>
+    <h3>${esc(c.title)}</h3><div class="meta">${esc(c.provider)} · ${esc(c.format)}${c.hours ? ` · ≈${fmtHours(c.hours)}` : ''} · ${c.cost === 'free' ? 'Free' : c.cost === 'membership' ? 'Membership' : 'Free & paid options'}</div>
     <p>${esc(c.summary)}</p>${view}
     <div class="row">${action}</div>
     <div class="fm-url">${esc(c.url.replace(/^https?:\/\//, ''))}</div>`;
@@ -597,7 +597,7 @@ function closeCard() { state.selected = null; selRing.visible = false; $('#cours
 
 function showEnd() {
   const plan = state.plan, ids = plan.stages.flatMap(s => s.courseIds);
-  const hours = ids.reduce((h, id) => h + byId(COURSES, id).hours, 0), providers = new Set(ids.map(id => byId(COURSES, id).provider.split(/ on | × | & /)[0]));
+  const hours = ids.reduce((h, id) => h + (byId(COURSES, id).hours || 0), 0), providers = new Set(ids.map(id => byId(COURSES, id).provider.split(/ on | × | & /)[0]));
   const el = $('#endCard');
   el.innerHTML = `<p class="fm-eyebrow" style="justify-content:center">Flight plan filed ✓</p><h2>Ready to go</h2>
     <p><b>${ids.length} courses</b> from <b>${providers.size} providers</b>, about <b>${Math.round(hours)} hours</b>, centred on <b>${esc(byId(DATA.tracks, plan.primaryTrack).title)}</b>.</p>

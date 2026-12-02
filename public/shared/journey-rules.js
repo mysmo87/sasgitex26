@@ -40,10 +40,17 @@
   const TIME_LIMITS = { any: Infinity, medium: 10, short: 2 };   // max hours per course
   const HANDS_ON = /hands-on|lab|project|notebook|exercise/i;      // course formats that count as hands-on
   const byId = (list, id) => list.find(x => x.id === id);
-  /* Provider diversity: courses are chosen on fit, but a journey uses several providers. "DeepLearning.AI on Coursera"
-     and "DeepLearning.AI × crewAI" count as DeepLearning.AI. */
+  /* Provider diversity: a journey uses several providers. "DeepLearning.AI on Coursera" and "DeepLearning.AI × crewAI"
+     count as DeepLearning.AI. SAS-first: SAS courses are not capped per journey (each stage still prefers two
+     different providers, so journeys stay mixed); every other provider supplies at most MAX_PER_PROVIDER courses. */
   const MAX_PER_PROVIDER = 2;
   const providerKey = c => String(c.provider || '').split(/ on | × | & /)[0].trim().toLowerCase();
+  const isSAS = c => providerKey(c) === 'sas learning';
+  const capFor = c => (isSAS(c) ? Infinity : MAX_PER_PROVIDER);
+  /* SAS first, not SAS only: a SAS course gets this preference only when it is genuinely relevant for the stage
+     (stage fit, right level, at least one of the visitor's interests, suitable for their profile and industry). A
+     clearly better course from another provider still wins. */
+  const SAS_BONUS = 5;
   const clip = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
   function levelIndex(content, experienceId) {
@@ -100,7 +107,26 @@
     return course.hours <= (TIME_LIMITS[k.time] || Infinity);
   }
 
-  function rankCourses(stage, profile, lvl, primary, secondary, catalog, used, options) {
+  /* technical courses suit technical visitors; a non-technical beginner gets a gentler course instead */
+  function audienceFit(c, profile, lvl, rules) {
+    const prof = ((rules && rules.roleProfile) || {})[profile.role] || 'mixed';
+    if (c.audience === 'technical' && prof === 'business') return lvl === 0 ? -5 : lvl === 1 ? -2 : 0;
+    if (c.audience === 'technical' && prof === 'mixed' && lvl === 0) return -1;
+    return 0;
+  }
+  /* an industry course is only for visitors whose persona and enough specific interests point to that industry (rules.industryFit) */
+  function industryFit(c, profile, rules) {
+    if (!c.industry) return 0;
+    const f = ((rules && rules.industryFit) || {})[c.industry];
+    if (!f) return -12;
+    const hits = f.interests.filter(i => profile.interests.includes(i)).length;
+    return f.roles.includes(profile.role) && hits >= (f.min || 2) && (f.require || []).every(i => profile.interests.includes(i)) ? 0 : -12;
+  }
+  function sasRelevant(c, stage, profile, lvl, rules) {
+    return isSAS(c) && c.stages.includes(stage) && levelFit(c, lvl, stage) >= 2 && c.interests.some(x => profile.interests.includes(x))
+      && audienceFit(c, profile, lvl, rules) >= -1 && industryFit(c, profile, rules) === 0;
+  }
+  function rankCourses(stage, profile, lvl, primary, secondary, catalog, used, options, rules) {
     const handsOn = !!(options && options.constraints && options.constraints.handsOn);
     return catalog.courses
       .map((c, i) => {
@@ -108,6 +134,8 @@
         if (handsOn && HANDS_ON.test(c.format)) s += 3;
         s += c.tracks.includes(primary.id) ? 4 : c.tracks.includes(secondary.id) ? 1 : 0;
         s += c.interests.filter(x => profile.interests.includes(x)).length * 2;
+        s += audienceFit(c, profile, lvl, rules) + industryFit(c, profile, rules);
+        if (sasRelevant(c, stage, profile, lvl, rules)) s += SAS_BONUS;
         if (used.has(c.id)) s -= 20;
         return { c, i, s };
       })
@@ -153,14 +181,14 @@
       if (st) { pinStage[st].push(c); usedC.add(c.id); }
     });
     const stages = STAGES.map(stage => {
-      const rankedCourses = rankCourses(stage, profile, lvl, primary, secondary, catalog, usedC, options);
+      const rankedCourses = rankCourses(stage, profile, lvl, primary, secondary, catalog, usedC, options, R);
       let pool = rankedCourses.filter(c => meetsConstraints(c, k)), relaxed = null;
       if (k && !pool.length && !pinStage[stage].length) {
         pool = rankedCourses.filter(c => meetsConstraints(c, { ...k, time: 'any' })); relaxed = 'time';
         if (!pool.length) { pool = rankedCourses; relaxed = 'all'; }
       }
       const courses = [...pinStage[stage]];
-      const fits = (c, strict) => !courses.includes(c) && (!strict || ((usedP[providerKey(c)] || 0) < MAX_PER_PROVIDER && !courses.some(x => providerKey(x) === providerKey(c))));
+      const fits = (c, strict) => !courses.includes(c) && (!strict || ((usedP[providerKey(c)] || 0) < capFor(c) && !courses.some(x => providerKey(x) === providerKey(c))));
       for (const strict of [true, false]) for (const c of pool) { if (courses.length >= 2) break; if (fits(c, strict)) courses.push(c); } // diversity first, then fit alone
       courses.forEach(c => { usedC.add(c.id); usedP[providerKey(c)] = (usedP[providerKey(c)] || 0) + 1; });
       const expId = rankExperiences(R.stageExperience[stage], profile, primary, ctx, usedE)[0];
@@ -212,7 +240,7 @@
       courseIds = Array.from(new Set(courseIds)).slice(0, 2);
       if (!courseIds.length) {
         repairs++;
-        const alt = rankCourses(stage, profile, lvl, primary, secondary, catalog, usedC)[0];
+        const alt = rankCourses(stage, profile, lvl, primary, secondary, catalog, usedC, null, content.rules)[0];
         if (alt) courseIds = [alt.id];
       }
       courseIds.forEach(id => usedC.add(id));
@@ -235,5 +263,5 @@
     return { plan: { primaryTrack, secondaryTrack, summary, stages }, repairs };
   }
 
-  return { STAGES, LEVELS, MAX_PER_PROVIDER, providerKey, LIMITS, TIME_LIMITS, HANDS_ON, validateProfile, rankTracks, buildRulesPlan, sanitizePlan, levelIndex, courseAllowed, meetsConstraints };
+  return { STAGES, LEVELS, MAX_PER_PROVIDER, SAS_BONUS, providerKey, isSAS, sasRelevant, LIMITS, TIME_LIMITS, HANDS_ON, validateProfile, rankTracks, buildRulesPlan, sanitizePlan, levelIndex, courseAllowed, meetsConstraints };
 });

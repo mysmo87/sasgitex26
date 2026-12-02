@@ -313,8 +313,16 @@ npm run check                 # validates content + catalogue
   - Then set `meta.newsIsSample`, `meta.sessionsAreSample` and `meta.demosAreIllustrative` to `false`; this removes the "sample" labels on screen.
   - Set `SCHEDULE_MODE=fixed`.
 - **Course catalogue** (`public/data/catalog.js`, 37 courses from 17 providers):
-  - It includes seven free SAS Learning courses (trustworthy AI, agentic AI, generative AI, data literacy, visual analytics and data science), checked on learn.sas.com on 22 November 2026. They are marked `verifiedOn`. Each is listed under SAS's "Price: Free" catalogue filter or as a "FREE COURSE" on SAS's free-training page, and opens without signing in. SAS's own level is kept in `providerLevel`; `level` is the kiosk's fit after reading SAS's prerequisites.
-  - Recommendations stay vendor-neutral: courses are chosen on fit, a journey uses at most two courses from any one provider, and a stage prefers two different providers.
+  - It includes 29 SAS Learning courses: the seven checked on 22 November 2026, and 22 more checked on learn.sas.com on 2 December 2026.
+    - **Verified on the page:** title, link, access, stated duration and languages. Three of the 22 need a SAS learning subscription, with a free trial: Programming with an AI Assistant, Mastering AML Compliance and Overview of the IFRS 17 Standard. These are marked `cost: 'membership'`.
+    - **Clinical trials badge:** "Foundations of Clinical Trials Programming" is a free knowledge-badge assessment with no stated duration, so its `hours` is `null` and no effort is shown.
+    - **The booth's own classification:** `level`, tracks, interests, stages, `audience` and `industry` are the booth's own, because SAS states no difficulty level on these pages (`providerLevel: null`). Each new record's `verified` field says what was confirmed.
+  - **SAS first, not SAS only.**
+    - **The preference:** for each stage, a SAS Learning course gets a preference when it is genuinely relevant: it fits the stage, suits the visitor's level, matches at least one of their interests, and suits their technical or non-technical profile (`rules.roleProfile`).
+    - **Relevance comes first:** a clearly better course from another provider still wins, and SAS courses are never forced in or counted towards a quota. When SAS doesn't cover the topic or level, the existing courses fill the stage, so journeys are usually mixed.
+    - **Provider limits:** other providers supply at most two courses per journey, and each stage prefers two different providers.
+    - **Industry courses:** courses for banking, insurance, healthcare, marketing and energy only appear when the persona and specific interests point to that industry (`rules.industryFit`). The questionnaire has no industry question, so generic interests never unlock them.
+    - **AI recommender:** follows the same rules in its instructions.
   - Links, prices and durations change. Re-check every entry before the event and update `reviewedOn`.
   - Some links, including the Anthropic Academy and Cisco ones, were confirmed only through search results, not by opening the page.
   - To add a course, give it a new `id` and the next free `ref`. Never renumber a `ref`: passport QR codes that are already printed use them.

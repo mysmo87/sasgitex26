@@ -52,7 +52,7 @@
     const a = el('a', 'j-course');
     a.href = c.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
     const title = el('strong', null, c.title); title.dir = 'auto';
-    a.append(title, el('span', 'j-prov', `${c.provider} · ${tr(LEVEL[c.level])} · ≈${hours(c.hours)}`), el('span', 'j-sum', c.summary), el('span', 'j-open', tr('Open course ↗')));
+    a.append(title, el('span', 'j-prov', `${c.provider} · ${tr(LEVEL[c.level])}${c.hours ? ` · ≈${hours(c.hours)}` : ''}`), el('span', 'j-sum', c.summary), el('span', 'j-open', tr('Open course ↗')));
     return a;
   }
   function stageSection(key, i, courses, topic, next) {

@@ -32,6 +32,7 @@ function validateContent(content, catalog) {
     if (!(content.rules.roleBoost || {})[r.id]) err(`Role ${r.id}: no rules.roleBoost entry`);
     else Object.keys(content.rules.roleBoost[r.id]).forEach(t => trackIds.has(t) || err(`rules.roleBoost.${r.id}: unknown track ${t}`));
     if (!(content.rules.nextSteps || {})[r.id]) err(`Role ${r.id}: no rules.nextSteps entry`);
+    if (!['technical', 'business', 'mixed'].includes((content.rules.roleProfile || {})[r.id])) err(`Role ${r.id}: rules.roleProfile must be technical, business or mixed`);
   });
 
   content.tracks.forEach(t => {
@@ -60,7 +61,9 @@ function validateContent(content, catalog) {
     try { if (new URL(c.url).protocol !== 'https:') err(`${where}: url must use https`); } catch { err(`${where}: url is not valid`); }
     if (!LEVELS.includes(c.level)) err(`${where}: level must be one of ${LEVELS.join(', ')}`);
     if (!COSTS.includes(c.cost)) err(`${where}: cost must be one of ${COSTS.join(', ')}`);
-    if (!(c.hours > 0)) err(`${where}: hours must be positive`);
+    if (c.hours !== null && !(c.hours > 0)) err(`${where}: hours must be positive, or null when the provider states no duration`);
+    if (c.audience != null && !['technical', 'business', 'everyone'].includes(c.audience)) err(`${where}: audience must be technical, business or everyone`);
+    if (c.industry != null && !((content.rules.industryFit || {})[c.industry])) err(`${where}: unknown industry ${c.industry}`);
     if (c.category != null && (typeof c.category !== 'string' || !c.category.trim())) err(`${where}: category must be a non-empty string`);
     if ('providerLevel' in c && c.providerLevel !== null && typeof c.providerLevel !== 'string') err(`${where}: providerLevel must be text or null`);
     if (c.verifiedOn != null && !/^\d{4}-\d{2}-\d{2}$/.test(c.verifiedOn)) err(`${where}: verifiedOn must be a YYYY-MM-DD date`);
