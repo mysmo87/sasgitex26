@@ -1722,6 +1722,7 @@ function ppSessionStamp(x, cx, cy, session, date, R) {
   }, R);
   x.save(); x.translate(cx, cy); x.rotate(.06); x.globalAlpha = .55; x.drawImage(c, -w / 2, -h / 2, w, h); x.restore();
 }
+function g2Gold(y, h) { const g = document.createElement('canvas').getContext('2d').createLinearGradient(0, y, 0, y + h); G50_STOPS.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
 /* commemorative stamp for SAS's 50th anniversary: navy ring and lettering, SAS logo, 50 YEARS in gold, SINCE 1976 */
 function ppFiftyStamp(x, cx, cy, R) {
   const r = 108, ink = 'rgba(16,43,83,.86)';
@@ -1734,20 +1735,18 @@ function ppFiftyStamp(x, cx, cy, R) {
   x.strokeStyle = ink; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke();
   x.lineWidth = 1.5; x.beginPath(); x.arc(0, 0, r - 9, 0, 7); x.stroke(); x.beginPath(); x.arc(0, 0, r - 40, 0, 7); x.stroke();
   x.fillStyle = ink; ppArcText(x, 'SAS AI LEARNING PASSPORT', r - 24, 13, false); ppArcText(x, 'SINCE 1976', r - 24, 15, true);
-  // gold laurel branches around the centre
-  const gold = x.createLinearGradient(0, -60, 0, 60); gold.addColorStop(0, '#f3d98e'); gold.addColorStop(.5, '#b98a2e'); gold.addColorStop(1, '#e8c56f');
-  x.fillStyle = gold;
-  for (const side of [-1, 1]) for (let k = 0; k < 7; k++) {
-    const ang = (side < 0 ? Math.PI : 0) + side * (-1.05 + k * .3), px = Math.cos(ang) * (r - 54), py = Math.sin(ang) * (r - 54) + 8;
-    x.save(); x.translate(px, py); x.rotate(ang + side * .9); x.beginPath(); x.ellipse(0, 0, 9, 3.6, 0, 0, 7); x.fill(); x.restore();
-  }
-  // SAS logo, then 50 and YEARS in metallic gold
-  const logo = ORG_LOGO;
-  if (logo && logo.complete && logo.naturalWidth) { const lw = 74, lh = lw * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, -lw / 2, -50, lw, lh); }
-  const g2 = x.createLinearGradient(0, -12, 0, 40); g2.addColorStop(0, '#fff1c2'); g2.addColorStop(.4, '#e3bd62'); g2.addColorStop(.7, '#a77a26'); g2.addColorStop(1, '#e9c876');
-  x.fillStyle = g2; x.textAlign = 'center'; x.font = `800 58px ${FB}`; spacing(x, '-2px'); x.fillText('50', 0, 38); spacing(x, '0px');
-  x.strokeStyle = 'rgba(122,86,22,.55)'; x.lineWidth = 1; x.strokeText('50', 0, 38);
-  x.font = `800 14px ${FB}`; spacing(x, '2.5px'); x.fillText('YEARS', 1, 58); spacing(x, '0px');
+  // SAS logo, the geometric 50 and YEARS, centred as one group inside the inner ring
+  const logo = ORG_LOGO, lw = 70, lh = logo && logo.naturalWidth ? lw * logo.naturalHeight / logo.naturalWidth : 29;
+  const mh = 44, mw = mh * 1.52, gapA = 7, gapB = 7, yh = 11, top = -(lh + gapA + mh + gapB + yh) / 2;
+  if (logo && logo.complete && logo.naturalWidth) x.drawImage(logo, -lw / 2, top, lw, lh);
+  const my = top + lh + gapA, sc = mh / 100;
+  x.save(); x.translate(-mw / 2, my); x.scale(sc, sc);
+  const g = x.createLinearGradient(0, 0, 53, 100); G50_STOPS.forEach(([o, c]) => g.addColorStop(o, c));
+  x.fillStyle = g; x.fill(new Path2D(G50.five)); x.fill(new Path2D(G50.zero), 'evenodd');
+  x.fillStyle = 'rgba(255,247,220,.22)'; G50.light.forEach(d => x.fill(new Path2D(d)));
+  x.fillStyle = 'rgba(61,42,7,.2)'; G50.shade.forEach(d => x.fill(new Path2D(d)));
+  x.restore();
+  x.fillStyle = g2Gold(my + mh + gapB, yh); x.textAlign = 'center'; x.font = `800 ${yh + 3}px ${FB}`; spacing(x, '2.5px'); x.fillText('YEARS', 1.5, my + mh + gapB + yh); spacing(x, '0px');
   x.restore();
 }
 /* ICAO biometric (e-passport) symbol */
@@ -1874,18 +1873,29 @@ function ppQrHTML(p) {
     : [_t('Scan for your courses'), _t('Opens your personalised course list on your phone.'), _t('QR code that opens your course list')]).map(x => tr(x));
   return `<div class="pp-qr"><canvas class="pp-qr-code" width="320" height="320" role="img" aria-label="${esc(label)}"></canvas><div><b>${title}</b><span>${line}</span><span class="pp-qr-no">${tr('Passport no. {n}', { n: esc(p.number) })}${p.saved ? ' · ' + tr('saved until {d}', { d: esc(until) }) : ''}</span></div></div>`;
 }
+/* SAS 50th anniversary mark: a custom geometric "50" (paths, not font glyphs), 152 x 100 units.
+   The 5 has a slanted top bar, a leaning stem and a faceted bowl; the 0 is an eight-sided faceted ring.
+   Facet shading gives the metallic finish without any glow. Used by the header emblem, the feature and the stamp. */
+const G50 = {
+  five: 'M14 0H70L64 16H29L27 38H46L62 46L70 60V74L62 90L46 100H6L0 84H42L52 78V58L42 54H8Z',
+  zero: 'M98 0H136L152 18V82L136 100H98L82 82V18Z M104 16L98 22V78L104 84H130L136 78V22L130 16Z',
+  light: ['M14 0H70L64 16H29Z', 'M98 0H136L130 16H104Z', 'M82 18L98 0L104 16L98 22Z'],
+  shade: ['M62 46L70 60V74L62 90L52 78V58Z', 'M136 22L152 18V82L136 78Z', 'M130 84L136 78L152 82L136 100H98L104 84Z']
+};
+const G50_STOPS = [[0, '#fff1c2'], [.34, '#e6c066'], [.58, '#b4852c'], [.8, '#efd387'], [1, '#9a6f22']];
 /* ---------- SAS 50th anniversary (final passport screen only) ---------- */
 let goldN = 0;
 /* metallic gold "50": the 5 as a numeral, the 0 as a ring (with YEARS inside for the header emblem) */
 function gold50SVG(kind) {
   const id = 'g50' + (++goldN), header = kind === 'header';
-  const grad = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c9"/><stop offset=".32" stop-color="#e8c56f"/><stop offset=".55" stop-color="#b98a2e"/><stop offset=".78" stop-color="#f3d98e"/><stop offset="1" stop-color="#9c7124"/></linearGradient>
-    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8dc" stop-opacity=".0"/><stop offset=".5" stop-color="#fff8dc" stop-opacity=".55"/><stop offset="1" stop-color="#fff8dc" stop-opacity="0"/></linearGradient></defs>`;
-  const five = `<text x="2" y="104" font-family="Inter Variable, Inter, Segoe UI, sans-serif" font-weight="800" font-size="122" letter-spacing="-6" fill="url(#${id})">5</text>`;
-  const zero = `<ellipse cx="128" cy="62" rx="38" ry="44" fill="none" stroke="url(#${id})" stroke-width="19"/><ellipse cx="128" cy="62" rx="38" ry="44" fill="none" stroke="url(#${id}s)" stroke-width="3"/>`;
-  const years = header ? `<text x="128" y="67" text-anchor="middle" font-family="Inter Variable, Inter, Segoe UI, sans-serif" font-weight="800" font-size="13" letter-spacing="1.5" fill="url(#${id})">YEARS</text>` : '';
-  const since = header ? `<line x1="40" y1="128" x2="62" y2="128" stroke="url(#${id})" stroke-width="2"/><text x="70" y="133" font-family="Inter Variable, Inter, Segoe UI, sans-serif" font-weight="700" font-size="15" letter-spacing="2" fill="#f1dca0">SINCE 1976</text>` : '';
-  return `<svg class="gold50 ${kind}" direction="ltr" style="direction:ltr;unicode-bidi:isolate" viewBox="0 0 172 ${header ? 140 : 112}" role="img" aria-label="${header ? 'SAS 50 years, since 1976' : '50'}">${grad}${five}${zero}${years}${since}</svg>`;
+  const stops = G50_STOPS.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('');
+  const defs = `<defs><linearGradient id="${id}" x1="0" y1="0" x2=".35" y2="1">${stops}</linearGradient></defs>`;
+  const mark = `<g transform="translate(2 4)"><path d="${G50.five}" fill="url(#${id})"/><path d="${G50.zero}" fill="url(#${id})" fill-rule="evenodd"/>`
+    + G50.light.map(d => `<path d="${d}" fill="#fff7dc" fill-opacity=".22"/>`).join('')
+    + G50.shade.map(d => `<path d="${d}" fill="#3d2a07" fill-opacity=".2"/>`).join('') + `</g>`;
+  const years = '';
+  const since = header ? `<text x="78" y="131" text-anchor="middle" font-family="Inter Variable, Inter, Segoe UI, sans-serif" font-size="13" letter-spacing=".6" textLength="146" lengthAdjust="spacingAndGlyphs"><tspan font-weight="800" fill="url(#${id})">YEARS</tspan><tspan font-weight="500" fill="#f1dca0" dx="3">—</tspan><tspan font-weight="700" fill="#f1dca0" dx="3">SINCE 1976</tspan></text>` : '';
+  return `<svg class="gold50 ${kind}" direction="ltr" style="direction:ltr;unicode-bidi:isolate" viewBox="0 0 156 ${header ? 140 : 108}" role="img" aria-label="${header ? 'SAS 50 years, since 1976' : '50'}">${defs}${mark}${years}${since}</svg>`;
 }
 function ppFeatureHTML() {
   return `<div class="pp-fifty" aria-label="${esc(tr('50 years of SAS'))}">${gold50SVG('feature')}<div class="pf-years">${tr('Years of SAS')}</div><span class="pf-div"></span>
