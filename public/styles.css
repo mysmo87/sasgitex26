@@ -1181,7 +1181,7 @@ html[dir="rtl"] .lang-btn{margin-inline:0 .65rem}
 .wb-logo{height:2.7rem;width:auto;display:block}
 .wb-div{width:1px;height:2.9rem;background:rgba(148,169,194,.45)}
 .wb-emblem{display:block;height:3.6rem}
-.wb-emblem .gold50{height:100%;width:auto;display:block}
+.wb-emblem .gold50{height:100%;width:auto;display:block;filter:drop-shadow(0 0 .35rem rgba(244,202,110,.42))}
 .wb-text{max-width:13.5em;font-size:.86rem;font-weight:500;line-height:1.28;letter-spacing:.04em;text-transform:uppercase;color:var(--platinum)}
 html[dir="rtl"] .wb-text{text-transform:none;letter-spacing:0;font-family:var(--f-ar),var(--f-body);max-width:16em}
 /* a quiet digital globe glowing in behind the header, towards the stepper */
