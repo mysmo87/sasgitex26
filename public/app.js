@@ -1275,7 +1275,6 @@ function wizRefreshSelection() {
 function renderWizard() {
   const w = state.wizard, cur = Math.min(w.step, 5);
   $('#wizard').classList.toggle('pp-final', w.step >= 6);
-  const em = $('#wbEmblem'); if (em && !em.firstChild) em.innerHTML = gold50SVG('header');
   $('#wizStepper').innerHTML = WIZ_STEPS.map((l, i) => `${i ? '<span class="stp-line"></span>' : ''}<div class="stp ${i + 1 === cur ? 'on' : i + 1 < cur ? 'ok' : ''}"><i>${i + 1 < cur ? '✓' : i + 1}</i><span>${tr(l)}</span></div>`).join('');
   const body = $('#wizBody'), foot = $('#wizFoot');
   if (w.step === 1 || w.step === 2) {
@@ -1884,11 +1883,9 @@ const G50 = {
 };
 const G50_STOPS = [[0, '#fff1c2'], [.34, '#e6c066'], [.58, '#b4852c'], [.8, '#efd387'], [1, '#9a6f22']];
 /* ---------- SAS 50th anniversary (final passport screen only) ---------- */
-/* the two anniversary visuals are transparent artwork made from the approved references:
-   the small gold 50 YEARS emblem (header) and the large blue-and-gold crystal 50 (feature). The passport stamp draws its own mark. */
+/* the anniversary feature's crystal 50 is transparent artwork made from the approved reference. The passport stamp draws its own mark. */
 function gold50SVG(kind) {
-  const header = kind === 'header';
-  return `<img class="gold50 ${kind}" src="assets/${header ? 'sas50-gold.svg' : 'sas50-crystal.webp'}" alt="${header ? 'SAS 50 years' : '50'}" decoding="async" draggable="false">`;
+  return `<img class="gold50 ${kind}" src="assets/sas50-crystal.webp" alt="50" decoding="async" draggable="false">`;
 }
 function ppFeatureHTML() {
   return `<div class="pp-fifty" aria-label="${esc(tr('50 years of SAS'))}"><div class="pf-mark">${gold50SVG('feature')}<div class="pf-years">${tr('Years of SAS')}</div></div><span class="pf-div"></span>

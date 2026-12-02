@@ -1180,8 +1180,6 @@ html[dir="rtl"] .lang-btn{margin-inline:0 .65rem}
 #wizard.pp-final .wiz-brand{display:flex;align-items:center;gap:1.1rem;flex:none;position:relative;z-index:1}
 .wb-logo{height:2.7rem;width:auto;display:block}
 .wb-div{width:1px;height:2.9rem;background:rgba(148,169,194,.45)}
-.wb-emblem{display:block;height:3.6rem}
-.wb-emblem .gold50{height:100%;width:auto;display:block}
 .wb-text{max-width:13.5em;font-size:.86rem;font-weight:500;line-height:1.28;letter-spacing:.04em;text-transform:uppercase;color:var(--platinum)}
 html[dir="rtl"] .wb-text{text-transform:none;letter-spacing:0;font-family:var(--f-ar),var(--f-body);max-width:16em}
 /* a quiet digital globe glowing in behind the header, towards the stepper */
@@ -1234,7 +1232,7 @@ html[dir="rtl"] .pf-tag{font-family:var(--f-ar),var(--f-body);font-size:1.05rem}
 /* blue and gold data-particle waves along the bottom */
 #wizard.pp-final .pp-waves{display:block;position:absolute;left:0;right:0;bottom:0;width:100%;pointer-events:none;z-index:0}
 /* smaller screens: the feature and header text step back, nothing overlaps */
-@media (max-width:1400px){ .wb-text{display:none} .pp-fifty .gold50{height:7.6rem;margin-bottom:-1.7rem} .pf-years{font-size:1.2rem} .pf-div{height:5rem} .pf-tag{font-size:1rem} }
+@media (max-width:1400px){ .wb-text,.wb-div{display:none} .pp-fifty .gold50{height:7.6rem;margin-bottom:-1.7rem} .pf-years{font-size:1.2rem} .pf-div{height:5rem} .pf-tag{font-size:1rem} }
 @media (max-width:1200px){
   .pp-final-wrap{grid-template-columns:1fr}
   .pp-side{height:auto}
@@ -1243,7 +1241,7 @@ html[dir="rtl"] .pf-tag{font-family:var(--f-ar),var(--f-body);font-size:1.05rem}
 }
 @media (max-width:760px){
   #wizard.pp-final .wiz-brand{gap:.6rem}
-  .wb-logo{height:1.8rem}.wb-emblem{height:2.6rem}.wb-div{height:2rem}
+  .wb-logo{height:1.8rem}
   .pp-final-title{font-size:1.2rem}
   .pp-final-wrap .pp-actions h3{font-size:1.5rem}
   .pp-final-wrap .pp-qr-code{width:7rem;height:7rem}
