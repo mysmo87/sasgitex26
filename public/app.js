@@ -643,7 +643,7 @@ const globe = (() => {
   };
 })();
 addEventListener('resize', () => { if ($('#wizard').classList.contains('pp-final')) drawPassportWaves(); });
-function updateGlobe() { globe.setActive(state.view === 'home' && !state.wizard.open && !bigscreen.playing && !document.hidden); }
+function updateGlobe() { globe.setActive(state.view === 'home' && !state.wizard.open && !bigscreen.playing && !document.hidden); try { journeyPath.sync(); } catch (e) { /* not set up yet */ } }
 
 /* =====================================================================
    NAVIGATION
@@ -683,11 +683,70 @@ function navigate(view) {
 const expTabs = () => `<nav class="xp-back-row" aria-label="${esc(tr('Explore AI Destinations'))}"><button class="xp-back" data-action="nav" data-view="experiences">${ic('arrow')}<span>${tr('Explore AI Destinations')}</span></button></nav>`;
 const pageHead = (kicker, title, text) => `<header class="xp-head"><p class="xp-kicker">${esc(kicker)}<b aria-hidden="true"></b></p><h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}</header>`;
 const JOURNEY_STAGES = [[_t('Discover'), 'radar'], [_t('Learn'), 'book'], [_t('Practice'), 'lab'], [_t('Innovate'), 'rocket']];
-/* the hero shows the real passport design: the visitor's own once they have one, otherwise a blank specimen */
-function specimenPassport() {
-  return { name: 'Your Name', org: '', avatar: { kind: 'preset', id: (DATA.avatars[0] || {}).id }, number: 'CFT-2026',
-    date: new Date(), journey: { primary: { id: DATA.tracks[0].id }, level: 0 } };
-}
+/* the hero's animated AI pathway: a glowing road running from the foreground to a distant horizon, with
+   light travelling along it (true perspective, drawn on a canvas so it melts into the card with no edges) */
+const journeyPath = (() => {
+  let cv = null, raf = 0, t0 = 0;
+  const N = 46, parts = Array.from({ length: N }, (_, i) => ({ z: 1 + (i / N) * 30, lane: Math.random() * 1.7 - .85, sp: .55 + Math.random() * .6, hue: Math.random() }));
+  const dust = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random() * .62, r: Math.random() * 1.1 + .3, a: Math.random() * .35 + .05, tw: Math.random() * 6.28 }));
+  const curve = z => 1.9 * Math.sin(z * .085 + .5) - 1.9 * Math.sin(.5) + .25 * Math.sin(z * .3); // world lateral offset of the road at depth z
+  function frame(now) {
+    if (!cv || !document.contains(cv)) { stop(); return; }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) { raf = requestAnimationFrame(frame); return; }
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+    const t = REDUCED ? 0 : (now - t0) / 1000, rtl = document.documentElement.dir === 'rtl';
+    const hy = H * .34, cx = W * (rtl ? .46 : .54), z0 = 1, zf = 34, K = (H * 1.02 - hy) * z0, Kx = Math.min(W * .28, H * .5);
+    const P = (z, lat) => [cx + (rtl ? -1 : 1) * (curve(z) + lat) * Kx / z, hy + K / z];
+    // horizon light and a faint dust of stars
+    let g = x.createRadialGradient(cx, hy, 0, cx, hy, W * .55); g.addColorStop(0, 'rgba(98,217,237,.28)'); g.addColorStop(.25, 'rgba(55,141,245,.1)'); g.addColorStop(1, 'rgba(55,141,245,0)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(98,217,237,0)'); g.addColorStop(cx / W, 'rgba(98,217,237,.28)'); g.addColorStop(1, 'rgba(98,217,237,0)'); x.fillStyle = g; x.fillRect(0, hy - .5, W, 1);
+    dust.forEach(d => { x.globalAlpha = d.a * (.6 + .4 * Math.sin(t * .8 + d.tw)); x.fillStyle = '#cfe8fb'; x.beginPath(); x.arc(d.x * W, d.y * H, d.r, 0, 6.283); x.fill(); }); x.globalAlpha = 1;
+    // road surface and its two glowing edges, sampled in depth
+    const zs = []; for (let z = z0; z < zf; z *= 1.045) zs.push(z); zs.push(zf);
+    x.beginPath(); zs.forEach((z, i) => { const [px, py] = P(z, -1); i ? x.lineTo(px, py) : x.moveTo(px, py); }); [...zs].reverse().forEach(z => { const [px, py] = P(z, 1); x.lineTo(px, py); }); x.closePath();
+    g = x.createLinearGradient(0, H, 0, hy); g.addColorStop(0, 'rgba(55,141,245,.22)'); g.addColorStop(.55, 'rgba(55,141,245,.08)'); g.addColorStop(1, 'rgba(98,217,237,.02)'); x.fillStyle = g; x.fill();
+    [-1, 1, -.02].forEach((lat, e) => {
+      for (let i = 0; i < zs.length - 1; i++) {
+        const [ax, ay] = P(zs[i], lat), [bx, by] = P(zs[i + 1], lat), f = 1 - i / zs.length;
+        x.strokeStyle = e === 2 ? `rgba(148,200,250,${.12 * f})` : `rgba(${Math.round(55 + 43 * (1 - f))},${Math.round(141 + 76 * (1 - f))},${Math.round(245 - 8 * (1 - f))},${.25 + .65 * f})`;
+        x.lineWidth = (e === 2 ? 1 : 2.4) * Math.max(.35, f); if (e === 2) x.setLineDash([6 * f + 1, 9 * f + 2]); x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); x.setLineDash([]);
+      }
+    });
+    // soft glow under the near edges (no hard neon: a wide, very transparent stroke)
+    [-1, 1].forEach(lat => { x.beginPath(); zs.slice(0, 28).forEach((z, i) => { const [px, py] = P(z, lat); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.strokeStyle = 'rgba(98,217,237,.08)'; x.lineWidth = 10; x.stroke(); });
+    // two thin ribbons of light flowing beside the road towards the horizon
+    [[-1.75, '55,141,245', 1.3], [1.85, '98,217,237', 2.1]].forEach(([lat, col, ph]) => {
+      for (let i = 0; i < zs.length - 1; i++) {
+        const w = k => lat + .22 * Math.sin(zs[k] * .45 - t * .9 + ph), [ax, ay] = P(zs[i], w(i)), [bx, by] = P(zs[i + 1], w(i + 1)), f = 1 - i / zs.length;
+        x.strokeStyle = `rgba(${col},${.38 * f * f})`; x.lineWidth = 1.6 * f + .2; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke();
+      }
+    });
+    // light pulses crossing the road, moving forward towards the horizon
+    for (let k = 0; k < 6; k++) {
+      const u = ((k + t * .12) % 6) / 6, z = z0 * Math.pow(zf / z0, u), [ax, ay] = P(z, -1), [bx, by] = P(z, 1), f = (1 - u) * Math.min(1, u * 8);
+      x.strokeStyle = `rgba(98,217,237,${.13 * f})`; x.lineWidth = 1.2 * (1 - u) + .3; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke();
+    }
+    // particles of light travelling along the pathway
+    parts.forEach(p => {
+      if (!REDUCED) { p.z *= 1 + .0045 * p.sp; if (p.z > zf) { p.z = z0 * (.85 + Math.random() * .3); p.lane = Math.random() * 1.7 - .85; } }
+      const [px, py] = P(p.z, p.lane), near = 1 / p.z, f = Math.min(1, (zf - p.z) / 6) * Math.min(1, (p.z - z0 * .8) * 2), r = Math.max(.6, 5.5 * near);
+      const col = p.hue > .55 ? '98,217,237' : '120,180,255';
+      const h = x.createRadialGradient(px, py, 0, px, py, r * 4); h.addColorStop(0, `rgba(${col},${.22 * f})`); h.addColorStop(1, `rgba(${col},0)`);
+      x.fillStyle = h; x.beginPath(); x.arc(px, py, r * 4, 0, 6.283); x.fill();
+      const [qx, qy] = P(p.z * .9, p.lane), tr = x.createLinearGradient(qx, qy, px, py); tr.addColorStop(0, `rgba(${col},0)`); tr.addColorStop(1, `rgba(220,245,255,${.55 * f})`);
+      x.strokeStyle = tr; x.lineWidth = Math.max(.6, r * .7); x.lineCap = 'round'; x.beginPath(); x.moveTo(qx, qy); x.lineTo(px, py); x.stroke();
+      x.fillStyle = `rgba(235,250,255,${.9 * f})`; x.beginPath(); x.arc(px, py, r * .5, 0, 6.283); x.fill();
+    });
+    raf = REDUCED ? 0 : requestAnimationFrame(frame);
+  }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+  function start(canvas) { stop(); cv = canvas; if (!cv) return; t0 = performance.now(); raf = requestAnimationFrame(frame); }
+  function sync() { const c = $('#xjPath'); if (c && state.view === 'experiences' && !document.hidden && !state.wizard.open) { if (!raf) start(c); } else stop(); }
+  document.addEventListener('visibilitychange', sync);
+  return { start, stop, sync };
+})();
 function renderExperiences() {
   const nPaths = DATA.tracks.length, nCourses = CATALOG.courses.length, inds = SAS_IND ? SAS_IND.industries.length + (SAS_IND.more || []).length : 0;
   const stages = JOURNEY_STAGES.map(([t, i], k) => `<li class="xj-stage"><span class="xj-node">${ic(i)}</span><b>${tr(t)}</b></li>`).join('');
@@ -713,7 +772,7 @@ function renderExperiences() {
         <div class="xj-actions"><button class="btn btn-gold xj-cta" data-action="start-journey">${ic('journey')}<span>${tr('Start My AI Journey')}</span>${ic('arrow')}</button>
           ${state.journey ? `<button class="btn btn-ghost" data-action="nav" data-view="journey">${tr('View my journey')}</button>` : ''}</div>
       </div>
-      <div class="xj-visual" aria-hidden="true"><div class="xj-pp"><canvas id="xpPassport"></canvas></div></div>
+      <div class="xj-visual" aria-hidden="true"><canvas id="xjPath"></canvas></div>
     </section>
     <div class="xd-row">
       <button class="xd-card xd-paths" data-action="nav" data-view="tracks">
@@ -733,8 +792,7 @@ function renderExperiences() {
         <div class="xd-vis"><div class="xi-mosaic">${indIcons}</div></div>
       </button>
     </div></div>`;
-  const cv = $('#xpPassport'), pp = () => state.passport || specimenPassport();
-  if (cv) { drawPassport(cv, pp()); fontsReady().then(() => { if (document.contains(cv)) drawPassport(cv, pp()); }); }
+  journeyPath.start($('#xjPath'));
 }
 const levelPill = l => `<span class="pill${l === 'Advanced' ? ' gold' : ''}">${esc(tr(l))}</span>`;
 

@@ -1293,12 +1293,15 @@ html[dir="rtl"] .xj-stages::before{background:linear-gradient(-90deg,rgba(55,141
 .xj-cta:hover .ic:last-child{transform:translateX(3px)}
 html[dir="rtl"] .xj-cta .ic:last-child{transform:scaleX(-1)}
 html[dir="rtl"] .xj-cta:hover .ic:last-child{transform:scaleX(-1) translateX(3px)}
-.xj-visual{position:relative;display:flex;justify-content:center;align-items:center;perspective:1600px;min-width:0}
-.xj-pp{width:100%;max-width:34rem;transform:rotateY(-14deg) rotateX(6deg) rotateZ(-2deg);transform-origin:center;transition:transform .6s var(--ease);filter:drop-shadow(0 1.6rem 2rem rgba(1,6,14,.6))}
-html[dir="rtl"] .xj-pp{transform:rotateY(14deg) rotateX(6deg) rotateZ(2deg)}
-.xj:hover .xj-pp{transform:rotateY(-6deg) rotateX(3deg) rotateZ(-1deg)}
-html[dir="rtl"] .xj:hover .xj-pp{transform:rotateY(6deg) rotateX(3deg) rotateZ(1deg)}
-.xj-pp canvas{display:block;width:100%;height:auto;border-radius:.9rem}
+/* the animated pathway fills the inline-end side of the card and fades into it: no box, no edges */
+.xj{min-height:23rem}
+.xj-copy{position:relative;z-index:1}
+.xj-visual{position:absolute;inset-block:0;inset-inline-end:0;width:62%;pointer-events:none;z-index:0;
+  -webkit-mask:linear-gradient(90deg,transparent 0,#000 30%,#000 100%),linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent 0,#000 30%,#000 100%) intersect,linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+html[dir="rtl"] .xj-visual{-webkit-mask:linear-gradient(-90deg,transparent 0,#000 30%,#000 100%),linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);-webkit-mask-composite:source-in;
+  mask:linear-gradient(-90deg,transparent 0,#000 30%,#000 100%) intersect,linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+.xj-visual canvas{display:block;width:100%;height:100%}
 /* secondary destinations */
 .xd-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
 .xd-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.4rem;padding:1.5rem 1.6rem;text-align:start;border-radius:1.1rem;overflow:hidden;
@@ -1372,8 +1375,10 @@ html[dir="rtl"] .xi-block h3{letter-spacing:0}
 /* tablet and phone: the three destinations stack, My AI Journey first */
 @media (max-width:1100px){
   .xj{grid-template-columns:1fr;padding:1.6rem}
-  .xj-visual{order:-1}
-  .xj-pp{max-width:26rem}
+  .xj{min-height:0}
+  .xj-visual{position:relative;order:-1;width:auto;height:12rem;margin:-1.6rem -1.6rem -.4rem;
+    -webkit-mask:linear-gradient(180deg,transparent 0,#000 18%,#000 70%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 18%,#000 70%,transparent 100%)}
+  html[dir="rtl"] .xj-visual{-webkit-mask:linear-gradient(180deg,transparent 0,#000 18%,#000 70%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 18%,#000 70%,transparent 100%)}
   .xi-cols{grid-template-columns:1fr}
 }
 @media (max-width:760px){
@@ -1384,6 +1389,7 @@ html[dir="rtl"] .xi-block h3{letter-spacing:0}
   .xj-stages::before{top:1.15rem}
   .xj-stage b{font-size:.82rem}
   .xj-cta{width:100%;justify-content:center}
+  .xj-visual{height:6.5rem;margin:-1.6rem -1.6rem -1rem}
   .xd-row{grid-template-columns:1fr}
   .xd-card{grid-template-columns:1fr}
   .xd-vis{order:-1;justify-items:start}
@@ -1394,4 +1400,4 @@ html[dir="rtl"] .xi-block h3{letter-spacing:0}
   .xi-hero h2{font-size:1.9rem}
   .xi-uses li{grid-template-columns:1fr;gap:.3rem}
 }
-@media (prefers-reduced-motion:reduce){ .xj-pp,.xd-card,.xi-card{transition:none} }
+@media (prefers-reduced-motion:reduce){ .xd-card,.xi-card{transition:none} }
