@@ -1221,17 +1221,20 @@ html[dir="rtl"] .pp-final-wrap .pp-go .ic{transform:scaleX(-1)}
 .pp-final-wrap .pp-qr .pp-qr-no{font-size:.82rem;color:var(--silver);letter-spacing:.02em}
 /* the 50 YEARS OF SAS feature */
 .pp-fifty{display:flex;align-items:center;gap:1.1rem;margin-top:auto;padding-bottom:.4rem}
-.pp-fifty .gold50{height:7.6rem;width:auto;flex:none;margin-block:-.6rem;margin-inline-start:-2.2rem}
-html[dir="rtl"] .pp-fifty .gold50{margin-inline-start:0}
-.pf-years{font-size:1.85rem;font-weight:800;line-height:1.02;letter-spacing:.01em;text-transform:uppercase;color:var(--platinum);max-width:5.5em}
-html[dir="rtl"] .pf-years{text-transform:none;font-family:var(--f-ar),var(--f-body);font-size:1.6rem}
-.pf-div{flex:none;width:2px;height:4.6rem;background:linear-gradient(180deg,#f3d98e,#b98a2e)}
+.pf-mark{display:flex;flex-direction:column;align-items:center;flex:none;position:relative}
+/* the crystal 50 melts into the navy: soft edges on every side, no visible rectangle */
+.pp-fifty .gold50{height:9.4rem;width:auto;flex:none;margin-block:-1.6rem -2.1rem;transform:translateX(-11%);
+  -webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);
+  -webkit-mask-size:128% 136%;mask-size:128% 136%;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.pf-years{position:relative;font-size:1.45rem;font-weight:800;line-height:1.1;letter-spacing:.06em;text-transform:uppercase;color:#fff;white-space:nowrap;text-align:center;text-shadow:0 .1rem .6rem rgba(4,16,32,.7)}
+html[dir="rtl"] .pf-years{text-transform:none;letter-spacing:0;font-family:var(--f-ar),var(--f-body);font-size:1.35rem}
+.pf-div{flex:none;width:2px;height:6rem;background:linear-gradient(180deg,#f3d98e,#b98a2e)}
 .pf-tag{display:flex;flex-direction:column;font-size:1.15rem;line-height:1.35;color:var(--platinum)}
 html[dir="rtl"] .pf-tag{font-family:var(--f-ar),var(--f-body);font-size:1.05rem}
 /* blue and gold data-particle waves along the bottom */
 #wizard.pp-final .pp-waves{display:block;position:absolute;left:0;right:0;bottom:0;width:100%;pointer-events:none;z-index:0}
 /* smaller screens: the feature and header text step back, nothing overlaps */
-@media (max-width:1400px){ .wb-text{display:none} .pp-fifty .gold50{height:6.5rem} .pf-years{font-size:1.5rem} .pf-tag{font-size:1rem} }
+@media (max-width:1400px){ .wb-text{display:none} .pp-fifty .gold50{height:7.6rem;margin-bottom:-1.7rem} .pf-years{font-size:1.2rem} .pf-div{height:5rem} .pf-tag{font-size:1rem} }
 @media (max-width:1200px){
   .pp-final-wrap{grid-template-columns:1fr}
   .pp-side{height:auto}
@@ -1245,5 +1248,5 @@ html[dir="rtl"] .pf-tag{font-family:var(--f-ar),var(--f-body);font-size:1.05rem}
   .pp-final-wrap .pp-actions h3{font-size:1.5rem}
   .pp-final-wrap .pp-qr-code{width:7rem;height:7rem}
   .pp-fifty{flex-wrap:wrap;gap:.7rem}
-  .pp-fifty .gold50{height:5rem;margin-inline-start:0}.pf-years{font-size:1.2rem}.pf-div{height:3rem}.pf-tag{font-size:.9rem}
+  .pp-fifty .gold50{height:5.8rem;margin-bottom:-1.2rem}.pf-years{font-size:1rem}.pf-div{height:3.6rem}.pf-tag{font-size:.9rem}
 }

@@ -1891,7 +1891,7 @@ function gold50SVG(kind) {
   return `<img class="gold50 ${kind}" src="assets/${header ? 'sas50-gold' : 'sas50-crystal'}.webp" alt="${header ? 'SAS 50 years' : '50'}" decoding="async" draggable="false">`;
 }
 function ppFeatureHTML() {
-  return `<div class="pp-fifty" aria-label="${esc(tr('50 years of SAS'))}">${gold50SVG('feature')}<div class="pf-years">${tr('Years of SAS')}</div><span class="pf-div"></span>
+  return `<div class="pp-fifty" aria-label="${esc(tr('50 years of SAS'))}"><div class="pf-mark">${gold50SVG('feature')}<div class="pf-years">${tr('Years of SAS')}</div></div><span class="pf-div"></span>
     <div class="pf-tag"><span>${tr('Trusted Analytics.')}</span><span>${tr('Real-World Impact.')}</span><span>${tr('A Bold AI Future.')}</span></div></div>`;
 }
 /* flowing blue and gold data-particle waves along the bottom of the final screen (static: drawn once per size) */
