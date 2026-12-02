@@ -630,6 +630,7 @@ const globe = (() => {
     setActive(on) { active = on && !REDUCED; if (active && !raf) raf = requestAnimationFrame(loop); if (!active && REDUCED) frame(performance.now()); }
   };
 })();
+addEventListener('resize', () => { if ($('#wizard').classList.contains('pp-final')) drawPassportWaves(); });
 function updateGlobe() { globe.setActive(state.view === 'home' && !state.wizard.open && !bigscreen.playing && !document.hidden); }
 
 /* =====================================================================
@@ -1273,6 +1274,8 @@ function wizRefreshSelection() {
 }
 function renderWizard() {
   const w = state.wizard, cur = Math.min(w.step, 5);
+  $('#wizard').classList.toggle('pp-final', w.step >= 6);
+  const em = $('#wbEmblem'); if (em && !em.firstChild) em.innerHTML = gold50SVG('header');
   $('#wizStepper').innerHTML = WIZ_STEPS.map((l, i) => `${i ? '<span class="stp-line"></span>' : ''}<div class="stp ${i + 1 === cur ? 'on' : i + 1 < cur ? 'ok' : ''}"><i>${i + 1 < cur ? '✓' : i + 1}</i><span>${tr(l)}</span></div>`).join('');
   const body = $('#wizBody'), foot = $('#wizFoot');
   if (w.step === 1 || w.step === 2) {
@@ -1293,8 +1296,9 @@ function renderWizard() {
   } else if (w.step === 5) {
     renderPassportForm();
   } else {
-    body.innerHTML = `<div class="passport-wrap" style="margin-top:0">${passportPreviewHTML('ppCanvasWiz')}${passportActionsHTML(true)}</div>`;
+    body.innerHTML = `<h2 class="pp-final-title">${tr('START YOUR {a}', { a: `<span>${tr('AI JOURNEY')}</span>` })}</h2><div class="passport-wrap pp-final-wrap" style="margin-top:0">${passportPreviewHTML('ppCanvasWiz')}<div class="pp-side">${passportActionsHTML(true)}${ppFeatureHTML()}</div></div>`;
     paintPassport($('#ppCanvasWiz'));
+    requestAnimationFrame(drawPassportWaves);
     foot.innerHTML = `<button class="btn btn-ghost" data-action="wiz-step" data-id="5">${ic('chevL')} ${tr('Edit passport')}</button><span class="spacer"></span><button class="btn btn-primary" data-action="wiz-done">${tr('Done')} ${ic('check')}</button>`;
   }
   hydrateIcons(body);
@@ -1554,7 +1558,7 @@ function syncSavedPassport() {
 }
 function newPassportNumber() { const a = new Uint32Array(1); crypto.getRandomValues(a); return 'CFT-' + a[0].toString(36).toUpperCase().slice(-5).padStart(5, '0'); }
 function refreshPassportViews() {
-  ['ppCanvasWiz', 'ppCanvasView'].forEach(id => { const cv = $('#' + id); if (!cv) return; const wrap = cv.closest('.passport-wrap'); wrap.innerHTML = passportPreviewHTML(id) + passportActionsHTML(id === 'ppCanvasWiz'); hydrateIcons(wrap); paintPassport($('#' + id)); });
+  ['ppCanvasWiz', 'ppCanvasView'].forEach(id => { const cv = $('#' + id); if (!cv) return; const wrap = cv.closest('.passport-wrap'); if (id === 'ppCanvasWiz') { wrap.innerHTML = passportPreviewHTML(id) + `<div class="pp-side">${passportActionsHTML(true)}${ppFeatureHTML()}</div>`; hydrateIcons(wrap); paintPassport($('#' + id)); return; } wrap.innerHTML = passportPreviewHTML(id) + passportActionsHTML(id === 'ppCanvasWiz'); hydrateIcons(wrap); paintPassport($('#' + id)); });
 }
 
 /* ---------- passport rendering ---------- */
@@ -1718,6 +1722,34 @@ function ppSessionStamp(x, cx, cy, session, date, R) {
   }, R);
   x.save(); x.translate(cx, cy); x.rotate(.06); x.globalAlpha = .55; x.drawImage(c, -w / 2, -h / 2, w, h); x.restore();
 }
+/* commemorative stamp for SAS's 50th anniversary: navy ring and lettering, SAS logo, 50 YEARS in gold, SINCE 1976 */
+function ppFiftyStamp(x, cx, cy, R) {
+  const r = 108, ink = 'rgba(16,43,83,.86)';
+  x.save(); x.translate(cx, cy); x.rotate(-.05);
+  // postal cancel lines running out to the right
+  x.strokeStyle = 'rgba(16,43,83,.5)'; x.lineWidth = 2;
+  for (let k = 0; k < 5; k++) { x.beginPath(); for (let t = 0; t <= 150; t += 3) { const yy = -46 + k * 23 + Math.sin(t / 15) * 6; t ? x.lineTo(r + 8 + t, yy) : x.moveTo(r + 8, yy); } x.stroke(); }
+  // paper disc so the stamp reads cleanly over the security print
+  x.fillStyle = 'rgba(240,248,255,.9)'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
+  x.strokeStyle = ink; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke();
+  x.lineWidth = 1.5; x.beginPath(); x.arc(0, 0, r - 9, 0, 7); x.stroke(); x.beginPath(); x.arc(0, 0, r - 40, 0, 7); x.stroke();
+  x.fillStyle = ink; ppArcText(x, 'SAS AI LEARNING PASSPORT', r - 24, 13, false); ppArcText(x, 'SINCE 1976', r - 24, 15, true);
+  // gold laurel branches around the centre
+  const gold = x.createLinearGradient(0, -60, 0, 60); gold.addColorStop(0, '#f3d98e'); gold.addColorStop(.5, '#b98a2e'); gold.addColorStop(1, '#e8c56f');
+  x.fillStyle = gold;
+  for (const side of [-1, 1]) for (let k = 0; k < 7; k++) {
+    const ang = (side < 0 ? Math.PI : 0) + side * (-1.05 + k * .3), px = Math.cos(ang) * (r - 54), py = Math.sin(ang) * (r - 54) + 8;
+    x.save(); x.translate(px, py); x.rotate(ang + side * .9); x.beginPath(); x.ellipse(0, 0, 9, 3.6, 0, 0, 7); x.fill(); x.restore();
+  }
+  // SAS logo, then 50 and YEARS in metallic gold
+  const logo = ORG_LOGO;
+  if (logo && logo.complete && logo.naturalWidth) { const lw = 74, lh = lw * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, -lw / 2, -50, lw, lh); }
+  const g2 = x.createLinearGradient(0, -12, 0, 40); g2.addColorStop(0, '#fff1c2'); g2.addColorStop(.4, '#e3bd62'); g2.addColorStop(.7, '#a77a26'); g2.addColorStop(1, '#e9c876');
+  x.fillStyle = g2; x.textAlign = 'center'; x.font = `800 58px ${FB}`; spacing(x, '-2px'); x.fillText('50', 0, 38); spacing(x, '0px');
+  x.strokeStyle = 'rgba(122,86,22,.55)'; x.lineWidth = 1; x.strokeText('50', 0, 38);
+  x.font = `800 14px ${FB}`; spacing(x, '2.5px'); x.fillText('YEARS', 1, 58); spacing(x, '0px');
+  x.restore();
+}
 /* ICAO biometric (e-passport) symbol */
 function ppChip(x, a, b, w, h) {
   const cy = b + h / 2, r = h * .22;
@@ -1754,9 +1786,14 @@ function drawPassport(cv, p) {
   ppBorder(x);
   // header: SAS logo (left) and biometric symbol (right), on the same paper
   const logo = ORG_LOGO;
-  if (logo && logo.complete && logo.naturalWidth) { const lh = 88, lw = lh * logo.naturalWidth / logo.naturalHeight; x.drawImage(logo, 60, 54, lw, lh); }
+  let tx = 60;
+  if (logo && logo.complete && logo.naturalWidth) { const lh = 84, lw = lh * logo.naturalWidth / logo.naturalHeight; x.drawImage(logo, 60, 56, lw, lh); tx = 60 + lw; }
+  // title: a thin rule after the logo, then AI LEARNING PASSPORT in the passport's navy ink
+  x.fillStyle = 'rgba(16,43,83,.55)'; x.fillRect(tx + 34, 66, 2.5, 64);
+  x.fillStyle = PP.ink; x.textAlign = 'left'; x.direction = 'ltr'; x.font = `800 54px ${FB}`; spacing(x, '.5px');
+  x.fillText('AI LEARNING PASSPORT', tx + 70, 118); spacing(x, '0px');
   ppChip(x, 1478, 96, 56, 38);
-  ppMicro(x, 'AGENTIC AI PASSPORT · SAS · GITEX GLOBAL 2026 · DUBAI · جواز الذكاء الاصطناعي · ', 60, 168, W - 120);
+  ppMicro(x, 'AI LEARNING PASSPORT · SAS · GITEX GLOBAL 2026 · DUBAI · جواز التعلّم بالذكاء الاصطناعي · ', 60, 168, W - 120);
   // labels: English / Arabic, in the order passports print them
   const label = (en, ar, a, b) => {
     x.textAlign = 'left'; x.direction = 'ltr'; x.fillStyle = 'rgba(16,43,83,.68)';
@@ -1798,12 +1835,12 @@ function drawPassport(cv, p) {
   label('Date of Issue', 'تاريخ الإصدار', C1, 582); value(dt, C1, 620, 28, 300, 600, 1.5);
   label('Issuing Authority', 'جهة الإصدار', C0, 672); value('SAS', C0, 710, 28, 300, 700, 2);
   // endorsements: the level, and the session attended when there is one
-  ppLevelStamp(x, 985, 728, ppLevelEn(j), R);
   const att = state.attended ? byId(DATA_EN.sessions, state.attended) : null;
   if (att) ppSessionStamp(x, 1345, 655, att, dt, R);
   // machine-readable zone on a calmer strip of the same paper
   x.fillStyle = 'rgba(229,243,255,.62)'; x.fillRect(41, 840, W - 82, H - 881);
-  ppMicro(x, 'SAS · AGENTIC AI · ', 60, 830, 760);
+  ppFiftyStamp(x, 985, 748, R); // over the top of the machine-readable strip, as stamps land on real passports
+  ppMicro(x, 'SAS · AI LEARNING · ', 60, 830, 760);
   x.textAlign = 'right'; x.fillStyle = PP.accent; x.font = `600 12px ${FB}`; spacing(x, '1.6px'); x.fillText('KEEPSAKE · NOT AN OFFICIAL TRAVEL OR IDENTITY DOCUMENT', W - 60, 832); spacing(x, '0px'); x.textAlign = 'left';
   const mrz = passportMRZ(p), pitch = (W - 128) / 44;
   x.fillStyle = PP.ink; x.font = `600 45px ${FM}`; x.textAlign = 'center';
@@ -1827,7 +1864,7 @@ function paintPassport(cv) {
 }
 /* the passport page, with its QR code beside it rather than printed on the page */
 function passportPreviewHTML(id) {
-  return `<div class="pp-preview"><canvas class="passport-canvas" id="${id}" aria-label="${esc(tr('Your Agentic AI Passport: {n}, {t}, {l} level', { n: state.passport.name, t: state.journey.primary.title, l: state.journey.levelName }))}"></canvas>
+  return `<div class="pp-preview"><canvas class="passport-canvas" id="${id}" aria-label="${esc(tr('Your AI Learning Passport: {n}, {t}, {l} level', { n: state.passport.name, t: state.journey.primary.title, l: state.journey.levelName }))}"></canvas>
     ${ppQrHTML(state.passport)}</div>`;
 }
 function ppQrHTML(p) {
@@ -1837,13 +1874,57 @@ function ppQrHTML(p) {
     : [_t('Scan for your courses'), _t('Opens your personalised course list on your phone.'), _t('QR code that opens your course list')]).map(x => tr(x));
   return `<div class="pp-qr"><canvas class="pp-qr-code" width="320" height="320" role="img" aria-label="${esc(label)}"></canvas><div><b>${title}</b><span>${line}</span><span class="pp-qr-no">${tr('Passport no. {n}', { n: esc(p.number) })}${p.saved ? ' · ' + tr('saved until {d}', { d: esc(until) }) : ''}</span></div></div>`;
 }
+/* ---------- SAS 50th anniversary (final passport screen only) ---------- */
+let goldN = 0;
+/* metallic gold "50": the 5 as a numeral, the 0 as a ring (with YEARS inside for the header emblem) */
+function gold50SVG(kind) {
+  const id = 'g50' + (++goldN), header = kind === 'header';
+  const grad = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c9"/><stop offset=".32" stop-color="#e8c56f"/><stop offset=".55" stop-color="#b98a2e"/><stop offset=".78" stop-color="#f3d98e"/><stop offset="1" stop-color="#9c7124"/></linearGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8dc" stop-opacity=".0"/><stop offset=".5" stop-color="#fff8dc" stop-opacity=".55"/><stop offset="1" stop-color="#fff8dc" stop-opacity="0"/></linearGradient></defs>`;
+  const five = `<text x="2" y="104" font-family="Inter Variable, Inter, Segoe UI, sans-serif" font-weight="800" font-size="122" letter-spacing="-6" fill="url(#${id})">5</text>`;
+  const zero = `<ellipse cx="128" cy="62" rx="38" ry="44" fill="none" stroke="url(#${id})" stroke-width="19"/><ellipse cx="128" cy="62" rx="38" ry="44" fill="none" stroke="url(#${id}s)" stroke-width="3"/>`;
+  const years = header ? `<text x="128" y="67" text-anchor="middle" font-family="Inter Variable, Inter, Segoe UI, sans-serif" font-weight="800" font-size="13" letter-spacing="1.5" fill="url(#${id})">YEARS</text>` : '';
+  const since = header ? `<line x1="40" y1="128" x2="62" y2="128" stroke="url(#${id})" stroke-width="2"/><text x="70" y="133" font-family="Inter Variable, Inter, Segoe UI, sans-serif" font-weight="700" font-size="15" letter-spacing="2" fill="#f1dca0">SINCE 1976</text>` : '';
+  return `<svg class="gold50 ${kind}" direction="ltr" style="direction:ltr;unicode-bidi:isolate" viewBox="0 0 172 ${header ? 140 : 112}" role="img" aria-label="${header ? 'SAS 50 years, since 1976' : '50'}">${grad}${five}${zero}${years}${since}</svg>`;
+}
+function ppFeatureHTML() {
+  return `<div class="pp-fifty" aria-label="${esc(tr('50 years of SAS'))}">${gold50SVG('feature')}<div class="pf-years">${tr('Years of SAS')}</div><span class="pf-div"></span>
+    <div class="pf-tag"><span>${tr('Trusted Analytics.')}</span><span>${tr('Real-World Impact.')}</span><span>${tr('A Bold AI Future.')}</span></div></div>`;
+}
+/* flowing blue and gold data-particle waves along the bottom of the final screen (static: drawn once per size) */
+function drawPassportWaves() {
+  const cv = $('#ppWaves'), box = cv && cv.parentElement; if (!cv || !box) return;
+  const W = box.clientWidth, H = Math.round(box.clientHeight * .42); if (!W || !H) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+  const rtl = document.documentElement.dir === 'rtl';
+  const wave = (amp, freq, phase, yBase, color, rows, gap, size, fromX) => {
+    for (let r = 0; r < rows; r++) for (let px = fromX; px <= W; px += gap) {
+      const t = (px - fromX) / (W - fromX), fade = Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 1.4;
+      const y = yBase + Math.sin(px * freq + phase + r * .22) * amp * (.4 + t) - r * 3.2;
+      const a = (.1 + .68 * fade) * (1 - r / rows);
+      if (a < .02) continue;
+      x.fillStyle = color.replace('A', a.toFixed(3)); x.fillRect(rtl ? W - px : px, y, size, size);
+    }
+  };
+  const start = W * .38;
+  wave(H * .16, .006, .4, H * .72, 'rgba(55,141,245,A)', 14, 5, 1.6, start);
+  wave(H * .12, .0075, 2.1, H * .8, 'rgba(98,217,237,A)', 8, 6, 1.3, start + W * .05);
+  wave(H * .1, .0068, 1.2, H * .66, 'rgba(232,197,111,A)', 9, 6, 1.5, start + W * .12);
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(4,16,32,1)'); g.addColorStop(.35, 'rgba(4,16,32,0)');
+  x.globalCompositeOperation = 'destination-out'; x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over';
+}
 function passportActionsHTML(inWizard) {
-  return `<div class="glass pp-actions"><div class="eyebrow">${ic('check')} ${tr('Passport ready')}</div><h3>${tr('Welcome, {n}!', { n: esc(state.passport.name.split(' ')[0]) })}</h3><p>${tr('Your Agentic AI Passport for {t} at {l} level. Download it, preview the QR destination or see yourself on the big screen.', { t: `<b>${esc(state.journey.primary.title)}</b>`, l: `<b>${esc(state.journey.levelName)}</b>` })}</p>
-    <button class="btn btn-primary" data-action="pp-download">${ic('download')} ${tr('Download Passport')}</button>
-    <button class="btn btn-ghost" data-action="pp-view-journey">${ic('journey')} ${tr('View My Learning Journey')}</button>
-    <button class="btn btn-gold" data-action="bs-confirm">${ic('screen')} ${tr('Show on Big Screen')}</button>
-    <button class="btn btn-ghost" data-action="qr-open">${ic('qr')} ${tr('Preview QR Destination')}</button>
-    <p class="small" style="margin:.3rem 0 0">${state.passport.saved ? tr('Saved with SAS · scan the QR code to keep it on your phone · you can delete it there') : tr('Keepsake · kept in this kiosk’s memory only · cleared on reset')}</p></div>`;
+  const go = inWizard ? `<span class="pp-go">${ic('chevR')}</span>` : '';
+  const intro = inWizard
+    ? tr('Your AI Learning Passport for {t} at {l} level. Download it, preview the QR destination or see yourself on the big screen.', { t: `<b>${esc(state.journey.primary.title)}</b>`, l: `<b>${esc(state.journey.levelName)}</b>` })
+    : tr('Your Agentic AI Passport for {t} at {l} level. Download it, preview the QR destination or see yourself on the big screen.', { t: `<b>${esc(state.journey.primary.title)}</b>`, l: `<b>${esc(state.journey.levelName)}</b>` });
+  return `<div class="glass pp-actions"><div class="eyebrow">${ic(inWizard ? 'send' : 'check')} ${tr('Passport ready')}</div><h3>${tr('Welcome, {n}!', { n: esc(state.passport.name.split(' ')[0]) })}</h3><p>${intro}</p>
+    <button class="btn btn-primary" data-action="pp-download">${ic('download')} ${tr('Download Passport')}${go}</button>
+    <button class="btn btn-ghost" data-action="pp-view-journey">${ic('journey')} ${tr('View My Learning Journey')}${go}</button>
+    <button class="btn ${inWizard ? 'btn-ghost' : 'btn-gold'}" data-action="bs-confirm">${ic('screen')} ${tr('Show on Big Screen')}${go}</button>
+    <button class="btn btn-ghost" data-action="qr-open">${ic('qr')} ${tr('Preview QR Destination')}${go}</button>
+    <p class="small pp-note" style="margin:.3rem 0 0">${state.passport.saved ? tr('Saved with SAS · scan the QR code to keep it on your phone · you can delete it there') : tr('Keepsake · kept in this kiosk’s memory only · cleared on reset')}</p></div>`;
 }
 function downloadPassport() {
   if (!state.passport) return;
@@ -1855,7 +1936,7 @@ function downloadPassport() {
       cv.toBlob(b => {
         if (!b) { fail(); return; }
         const url = URL.createObjectURL(b), a = document.createElement('a');
-        a.href = url; a.download = `Agentic-AI-Passport-${state.passport.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'Visitor'}.png`;
+        a.href = url; a.download = `AI-Learning-Passport-${state.passport.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'Visitor'}.png`;
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
         toast(tr('Passport saved as a PNG image.'));
       }, 'image/png');

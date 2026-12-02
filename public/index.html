@@ -115,12 +115,22 @@
   <div class="glass wiz">
     <div class="wiz-head">
       <h2 id="wizTitle">START YOUR <span>AI JOURNEY</span></h2>
+      <!-- final passport screen only: SAS 50th anniversary brand bar -->
+      <div class="wiz-brand" aria-hidden="true">
+        <img class="wb-logo" src="assets/sas-logo-light.png" alt="">
+        <span class="wb-div"></span>
+        <span class="wb-emblem" id="wbEmblem"></span>
+        <span class="wb-div"></span>
+        <span class="wb-text" data-i18n="Fifty years of innovation, with AI for what’s next">Fifty years of innovation, with AI for what’s next</span>
+        <span class="wb-globe"></span>
+      </div>
       <div class="stepper" id="wizStepper"></div>
       <button class="lang-btn lang-btn-sm" data-action="lang" lang="ar" title="Switch to Arabic" aria-label="Switch to Arabic">العربية</button>
       <button class="icon-btn" data-action="wiz-close" aria-label="Close journey builder" data-i18n-aria="Close journey builder" data-icon="close"></button>
     </div>
     <div class="wiz-body" id="wizBody"></div>
     <div class="wiz-foot" id="wizFoot"></div>
+    <canvas class="pp-waves" id="ppWaves" aria-hidden="true"></canvas>
   </div>
 </div>
 

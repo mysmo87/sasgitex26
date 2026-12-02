@@ -1169,3 +1169,80 @@ html[dir="rtl"] .lang-btn{margin-inline:0 .65rem}
 /* the event badge reads the same in both languages */
 .gitex-badge,html[dir="rtl"] .gitex-badge{direction:ltr;font-family:var(--f-body);letter-spacing:.2em}
 @media (max-width:760px){ .gitex-badge,html[dir="rtl"] .gitex-badge{letter-spacing:.16em} }
+
+/* =====================================================================
+   FINAL PASSPORT SCREEN — SAS 50th anniversary (scoped to #wizard.pp-final; no other screen changes)
+   ===================================================================== */
+.wiz-brand,.pp-waves{display:none}
+#wizard.pp-final .wiz{position:relative;background:radial-gradient(70% 55% at 85% 0%,rgba(11,35,64,.95),rgba(11,35,64,0) 70%),linear-gradient(180deg,#061a33 0%,#041226 55%,#030d1c 100%);border-color:rgba(52,81,111,.55)}
+#wizard.pp-final .wiz-head{position:relative;overflow:hidden;padding-block:.9rem}
+#wizard.pp-final #wizTitle{display:none}
+#wizard.pp-final .wiz-brand{display:flex;align-items:center;gap:1.1rem;flex:none;position:relative;z-index:1}
+.wb-logo{height:2.7rem;width:auto;display:block}
+.wb-div{width:1px;height:2.9rem;background:rgba(148,169,194,.45)}
+.wb-emblem{display:block;height:3.6rem}
+.wb-emblem .gold50{height:100%;width:auto;display:block}
+.wb-text{max-width:13.5em;font-size:.86rem;font-weight:500;line-height:1.28;letter-spacing:.04em;text-transform:uppercase;color:var(--platinum)}
+html[dir="rtl"] .wb-text{text-transform:none;letter-spacing:0;font-family:var(--f-ar),var(--f-body);max-width:16em}
+/* a quiet digital globe glowing in behind the header, towards the stepper */
+.wb-globe{position:absolute;top:-9rem;inset-inline-start:calc(100% + 1rem);width:15rem;height:15rem;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,rgba(98,217,237,.28),rgba(55,141,245,.1) 45%,rgba(4,16,32,0) 70%),radial-gradient(rgba(170,220,250,.5) .7px,transparent 1px) 0 0/6px 6px;
+  -webkit-mask:radial-gradient(circle,#000 58%,transparent 72%);mask:radial-gradient(circle,#000 58%,transparent 72%);opacity:.55}
+#wizard.pp-final .stepper{position:relative;z-index:1}
+.pp-final-title{font-family:var(--f-display);font-size:1.55rem;font-weight:700;letter-spacing:.08em;margin:-.2rem 0 .7rem;color:var(--platinum)}
+.pp-final-title span{color:var(--ai)}
+html[dir="rtl"] .pp-final-title{letter-spacing:0}
+#wizard.pp-final .wiz-body{position:relative;z-index:1}
+#wizard.pp-final .wiz-foot{position:relative;z-index:1;border-top-color:transparent;background:none}
+/* layout: passport and QR on the left; the action panel and the 50 YEARS feature on the right */
+.pp-final-wrap{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:1.8rem}
+#wizard.pp-final .wiz-body{padding-top:1.1rem;padding-bottom:.6rem}
+.pp-final-wrap .pp-preview{gap:.7rem}
+.pp-side{display:flex;flex-direction:column;gap:2.4rem;min-width:0;height:100%}
+.pp-final-wrap .passport-canvas{filter:drop-shadow(0 .9rem 1.6rem rgba(1,6,14,.45))}
+.pp-final-wrap .pp-actions{padding:1.5rem 1.6rem;border-radius:1.1rem;background:rgba(6,21,42,.55);border:1px solid rgba(148,169,194,.3);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.pp-final-wrap .pp-actions .eyebrow{color:var(--ai);font-size:.78rem;letter-spacing:.2em}
+.pp-final-wrap .pp-actions .eyebrow .ic{color:var(--ai)}
+.pp-final-wrap .pp-actions h3{font-size:2rem;font-weight:700;letter-spacing:-.01em;margin:.1rem 0 .1rem;color:var(--platinum)}
+.pp-final-wrap .pp-actions p{font-size:1rem;line-height:1.5;color:#d9e3f0;margin-bottom:.6rem}
+.pp-final-wrap .pp-actions p b{color:var(--platinum)}
+.pp-final-wrap .pp-actions .btn{min-height:3.3rem;font-size:1.02rem;font-weight:500;border-radius:.6rem;padding-inline:1.2rem 1rem;gap:.8rem}
+.pp-final-wrap .pp-actions .btn .ic{width:1.35rem;height:1.35rem}
+.pp-final-wrap .pp-actions .btn-ghost{background:rgba(4,16,32,.45);border-color:rgba(148,169,194,.4)}
+.pp-final-wrap .pp-go{margin-inline-start:auto;display:inline-flex;opacity:.9}
+html[dir="rtl"] .pp-final-wrap .pp-go .ic{transform:scaleX(-1)}
+.pp-final-wrap .pp-note{display:none}
+/* QR card with a gold rule between the code and its text */
+.pp-final-wrap .pp-qr-code{width:8.6rem;height:8.6rem}
+.pp-final-wrap .pp-qr{padding:.8rem 1.1rem;gap:1.4rem;border-radius:1rem;background:rgba(6,21,42,.55);border-color:rgba(148,169,194,.3)}
+.pp-final-wrap .pp-qr>div{padding-inline-start:1.4rem;border-inline-start:2px solid #c99a3b}
+.pp-final-wrap .pp-qr b{font-size:1.25rem}
+.pp-final-wrap .pp-qr span{font-size:.92rem;color:#d9e3f0}
+.pp-final-wrap .pp-qr .pp-qr-no{font-size:.82rem;color:var(--silver);letter-spacing:.02em}
+/* the 50 YEARS OF SAS feature */
+.pp-fifty{display:flex;align-items:center;gap:1.1rem;margin-top:auto;padding-bottom:.4rem}
+.pp-fifty .gold50{height:6.6rem;width:auto;flex:none;filter:drop-shadow(0 .3rem .5rem rgba(0,0,0,.35))}
+.pf-years{font-size:1.85rem;font-weight:800;line-height:1.02;letter-spacing:.01em;text-transform:uppercase;color:var(--platinum);max-width:5.5em}
+html[dir="rtl"] .pf-years{text-transform:none;font-family:var(--f-ar),var(--f-body);font-size:1.6rem}
+.pf-div{flex:none;width:2px;height:4.6rem;background:linear-gradient(180deg,#f3d98e,#b98a2e)}
+.pf-tag{display:flex;flex-direction:column;font-size:1.15rem;line-height:1.35;color:var(--platinum)}
+html[dir="rtl"] .pf-tag{font-family:var(--f-ar),var(--f-body);font-size:1.05rem}
+/* blue and gold data-particle waves along the bottom */
+#wizard.pp-final .pp-waves{display:block;position:absolute;left:0;right:0;bottom:0;width:100%;pointer-events:none;z-index:0}
+/* smaller screens: the feature and header text step back, nothing overlaps */
+@media (max-width:1400px){ .wb-text{display:none} .pp-fifty .gold50{height:5.2rem} .pf-years{font-size:1.5rem} .pf-tag{font-size:1rem} }
+@media (max-width:1200px){
+  .pp-final-wrap{grid-template-columns:1fr}
+  .pp-side{height:auto}
+  .pp-fifty{margin-top:0;justify-content:center}
+  .wb-globe{display:none}
+}
+@media (max-width:760px){
+  #wizard.pp-final .wiz-brand{gap:.6rem}
+  .wb-logo{height:1.8rem}.wb-emblem{height:2.6rem}.wb-div{height:2rem}
+  .pp-final-title{font-size:1.2rem}
+  .pp-final-wrap .pp-actions h3{font-size:1.5rem}
+  .pp-final-wrap .pp-qr-code{width:7rem;height:7rem}
+  .pp-fifty{flex-wrap:wrap;gap:.7rem}
+  .pp-fifty .gold50{height:4rem}.pf-years{font-size:1.2rem}.pf-div{height:3rem}.pf-tag{font-size:.9rem}
+}
