@@ -1888,7 +1888,7 @@ const G50_STOPS = [[0, '#fff1c2'], [.34, '#e6c066'], [.58, '#b4852c'], [.8, '#ef
    the small gold 50 YEARS emblem (header) and the large blue-and-gold crystal 50 (feature). The passport stamp draws its own mark. */
 function gold50SVG(kind) {
   const header = kind === 'header';
-  return `<img class="gold50 ${kind}" src="assets/${header ? 'sas50-gold' : 'sas50-crystal'}.webp" alt="${header ? 'SAS 50 years' : '50'}" decoding="async" draggable="false">`;
+  return `<img class="gold50 ${kind}" src="assets/${header ? 'sas50-gold.svg' : 'sas50-crystal.webp'}" alt="${header ? 'SAS 50 years' : '50'}" decoding="async" draggable="false">`;
 }
 function ppFeatureHTML() {
   return `<div class="pp-fifty" aria-label="${esc(tr('50 years of SAS'))}"><div class="pf-mark">${gold50SVG('feature')}<div class="pf-years">${tr('Years of SAS')}</div></div><span class="pf-div"></span>
