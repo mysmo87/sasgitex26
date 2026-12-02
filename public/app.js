@@ -2021,9 +2021,9 @@ const G50 = {
 };
 const G50_STOPS = [[0, '#fff1c2'], [.34, '#e6c066'], [.58, '#b4852c'], [.8, '#efd387'], [1, '#9a6f22']];
 /* ---------- SAS 50th anniversary (final passport screen only) ---------- */
-/* the anniversary feature's crystal 50 is transparent artwork made from the approved reference. The passport stamp draws its own mark. */
+/* the official SAS 50th anniversary mark (vector, converted unchanged from SAS's 50Years.pdf). The passport stamp draws its own mark. */
 function gold50SVG(kind) {
-  return `<img class="gold50 ${kind}" src="assets/sas50-crystal.webp" alt="50" decoding="async" draggable="false">`;
+  return `<img class="sas50 ${kind}" src="assets/sas50-official.svg" alt="50" decoding="async" draggable="false">`;
 }
 function ppFeatureHTML() {
   return `<div class="pp-fifty" aria-label="${esc(tr('50 years of SAS'))}"><div class="pf-mark">${gold50SVG('feature')}<div class="pf-years">${tr('Years of SAS')}</div></div><span class="pf-div"></span>
