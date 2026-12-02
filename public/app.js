@@ -1884,18 +1884,11 @@ const G50 = {
 };
 const G50_STOPS = [[0, '#fff1c2'], [.34, '#e6c066'], [.58, '#b4852c'], [.8, '#efd387'], [1, '#9a6f22']];
 /* ---------- SAS 50th anniversary (final passport screen only) ---------- */
-let goldN = 0;
-/* metallic gold "50": the 5 as a numeral, the 0 as a ring (with YEARS inside for the header emblem) */
+/* the two anniversary visuals are transparent artwork made from the approved references:
+   the small gold 50 YEARS emblem (header) and the large blue-and-gold crystal 50 (feature). The passport stamp draws its own mark. */
 function gold50SVG(kind) {
-  const id = 'g50' + (++goldN), header = kind === 'header';
-  const stops = G50_STOPS.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('');
-  const defs = `<defs><linearGradient id="${id}" x1="0" y1="0" x2=".35" y2="1">${stops}</linearGradient></defs>`;
-  const mark = `<g transform="translate(2 4)"><path d="${G50.five}" fill="url(#${id})"/><path d="${G50.zero}" fill="url(#${id})" fill-rule="evenodd"/>`
-    + G50.light.map(d => `<path d="${d}" fill="#fff7dc" fill-opacity=".22"/>`).join('')
-    + G50.shade.map(d => `<path d="${d}" fill="#3d2a07" fill-opacity=".2"/>`).join('') + `</g>`;
-  const years = '';
-  const since = header ? `<text x="78" y="131" text-anchor="middle" font-family="Inter Variable, Inter, Segoe UI, sans-serif" font-size="13" letter-spacing=".6" textLength="146" lengthAdjust="spacingAndGlyphs"><tspan font-weight="800" fill="url(#${id})">YEARS</tspan><tspan font-weight="500" fill="#f1dca0" dx="3">—</tspan><tspan font-weight="700" fill="#f1dca0" dx="3">SINCE 1976</tspan></text>` : '';
-  return `<svg class="gold50 ${kind}" direction="ltr" style="direction:ltr;unicode-bidi:isolate" viewBox="0 0 156 ${header ? 140 : 108}" role="img" aria-label="${header ? 'SAS 50 years, since 1976' : '50'}">${defs}${mark}${years}${since}</svg>`;
+  const header = kind === 'header';
+  return `<img class="gold50 ${kind}" src="assets/${header ? 'sas50-gold' : 'sas50-crystal'}.webp" alt="${header ? 'SAS 50 years' : '50'}" decoding="async" draggable="false">`;
 }
 function ppFeatureHTML() {
   return `<div class="pp-fifty" aria-label="${esc(tr('50 years of SAS'))}">${gold50SVG('feature')}<div class="pf-years">${tr('Years of SAS')}</div><span class="pf-div"></span>
