@@ -641,7 +641,7 @@ body[data-view="home"] .content{padding:0}
 /* the cards grow to use the wizard's height (up to a cap), so the screen is filled without scrolling */
 .wq-screen{display:flex;flex-direction:column;min-height:100%}
 .wq-screen .wq-grid{flex:1 1 0;grid-auto-rows:minmax(4.7rem,1fr);align-content:stretch}
-.wq-screen.about .wq-grid.roles{flex-grow:3;min-height:calc(3 * 4.7rem + 2 * .65rem);max-height:calc(3 * 7.4rem + 2 * .65rem)}
+.wq-screen.about .wq-grid.roles{flex-grow:2;min-height:calc(2 * 4.7rem + .65rem);max-height:calc(2 * 7.4rem + .65rem)}
 .wq-screen.about .wq-grid.exp{flex-grow:1;min-height:4.7rem;max-height:7.4rem}
 @media (min-height:900px) and (min-width:1201px){
   .wq-screen.about .wq-card{gap:1.05rem;padding-inline:1.15rem 2.8rem}
@@ -662,7 +662,10 @@ html[dir="rtl"] .wq-sec::after{background:linear-gradient(270deg,var(--line-2),t
 .wq-note{order:3;flex:none;font-size:.7rem;letter-spacing:.06em;color:var(--text-3)}
 .wq-grid{display:grid;gap:.65rem;margin-bottom:1.3rem}
 .wq-grid.roles,.wq-grid.exp{grid-template-columns:repeat(3,minmax(0,1fr))}
-.wq-grid.ints{grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem;margin-bottom:1.05rem}
+.wq-grid.ints{grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin-bottom:1.05rem}
+/* a subtle hint on up to three interests that suit the role chosen on step 1 (never selected for the visitor) */
+.wq-rec{align-self:flex-start;display:inline-flex;align-items:center;gap:.25rem;margin-top:.15rem;padding:.08rem .42rem .1rem;border-radius:999px;font-size:.62rem;font-weight:600;letter-spacing:.02em;color:#9fd8ff;background:rgba(56,152,255,.12);border:1px solid rgba(96,180,255,.3);line-height:1.3}
+.wq-rec .ic{width:.7rem;height:.7rem}
 .wq-card{position:relative;display:flex;align-items:center;gap:.85rem;min-width:0;min-height:0;text-align:start;padding-block:.75rem;padding-inline:.9rem 2.6rem;border-radius:.9rem;border:1px solid var(--line-2);
   background:linear-gradient(165deg,rgba(16,42,100,.5),rgba(5,14,38,.7));transition:border-color .22s var(--ease),background .22s var(--ease),box-shadow .22s var(--ease),transform .18s var(--ease)}
 .wq-card:hover{border-color:rgba(120,190,255,.55)}
@@ -699,8 +702,7 @@ html[dir="rtl"] .wq-sec::after{background:linear-gradient(270deg,var(--line-2),t
 .wq-count.on{color:var(--text-2)}
 .wq-count.on b{color:#031029;background:#5aa6f8;border-color:#5aa6f8}
 html[dir="rtl"] .wq-txt b,html[dir="rtl"] .wq-sec h3{font-family:var(--f-ar),var(--f-display)}
-@media (max-width:1400px){.wq-grid.ints{grid-template-columns:repeat(4,minmax(0,1fr))}.wq-screen.ints .wq-grid{max-height:none}}
-@media (max-width:1100px){.wq-grid.ints{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1400px){.wq-screen.ints .wq-grid{max-height:none}}
 @media (max-width:760px){
   .wq-grid.roles,.wq-grid.exp,.wq-grid.ints{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wq-card{padding-inline:.7rem 2.2rem;gap:.6rem}.wq-ic{width:2.1rem;height:2.1rem}.wq-txt small{display:none}

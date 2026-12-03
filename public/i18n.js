@@ -306,6 +306,7 @@
     "Discover what AI can do for you.": "اكتشف ما يمكن أن يقدّمه لك الذكاء الاصطناعي.",
     "Choose the technologies and applications you would like to explore.": "اختر التقنيات والتطبيقات التي تودّ استكشافها.",
     "Select all that apply": "اختر كل ما يناسبك",
+    "Recommended": "مقترح لك",
     "Your selection": "اختياراتك",
     "Remove {x}": "إزالة {x}",
     "Clear all": "مسح الكل",

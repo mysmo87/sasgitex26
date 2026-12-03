@@ -17,8 +17,8 @@
   const STAGES = ['discover', 'learn', 'practice', 'innovate'];
   const LEVELS = ['beginner', 'intermediate', 'advanced'];
   const LIMITS = { topic: 90, why: 240, nextStep: 240, summary: 420 };
-  const ROLE_SENTENCE = { gov: 'government employee', tech: 'technology professional', student: 'student', leader: 'business leader', security: 'law enforcement and security professional', dataai: 'data and AI professional', business: 'business professional', educator: 'educator and researcher', other: 'curious visitor' };
-  const ROLE_SENTENCE_AR = { gov: 'موظفاً حكومياً', tech: 'متخصصاً في التقنية', student: 'طالباً', leader: 'قائداً في الأعمال', security: 'متخصصاً في إنفاذ القانون والأمن', dataai: 'متخصصاً في البيانات والذكاء الاصطناعي', business: 'متخصصاً في الأعمال', educator: 'معلّماً وباحثاً', other: 'زائراً شغوفاً بالذكاء الاصطناعي' };
+  const ROLE_SENTENCE = { gov: 'government professional', tech: 'technology professional', student: 'student', leader: 'business leader', security: 'law enforcement and security professional', dataai: 'technology, data and AI professional', business: 'business professional or leader', educator: 'student, educator or researcher', other: 'curious visitor' };
+  const ROLE_SENTENCE_AR = { gov: 'موظفاً حكومياً', tech: 'متخصصاً في التقنية', student: 'طالباً', leader: 'قائداً في الأعمال', security: 'متخصصاً في إنفاذ القانون والأمن', dataai: 'متخصصاً في التقنية والبيانات والذكاء الاصطناعي', business: 'متخصصاً أو قائداً في الأعمال', educator: 'طالباً أو معلّماً أو باحثاً', other: 'زائراً شغوفاً بالذكاء الاصطناعي' };
   /* the sentences the rules write, per language (ctx.lang; the titles and labels come from the content passed in) */
   const TEXT = {
     en: {
@@ -107,6 +107,41 @@
     return course.hours <= (TIME_LIMITS[k.time] || Infinity);
   }
 
+  /* ---------- the cards of Start Your AI Journey ----------
+     The wizard shows fewer cards than there are categories (content.roleCards, interestCards). A card that stands for
+     several categories (content.interestMerges) selects all of them, so the rest of the engine sees the same ids as
+     before. These helpers convert between cards and categories, and name each card once in the journey's text. */
+  const merges = content => (content && content.interestMerges) || {};
+  /* the categories behind the chosen interest cards */
+  function expandInterests(ids, content) {
+    const out = [];
+    (ids || []).forEach(id => [id, ...(merges(content)[id] || [])].forEach(x => { if (!out.includes(x)) out.push(x); }));
+    return out;
+  }
+  /* the card that shows a category, or null when it has none (e.g. Emerging Technologies) */
+  function interestCard(id, content) {
+    const cards = (content && content.interestCards) ? Object.values(content.interestCards).flat() : null;
+    if (!cards || cards.includes(id)) return id;
+    const owner = Object.keys(merges(content)).find(k => merges(content)[k].includes(id));
+    return owner || null;
+  }
+  /* the role card that shows a role (roles merged into another card map to it) */
+  function roleCard(id, content) {
+    const m = (content && content.roleMerges) || {};
+    return Object.keys(m).find(k => m[k].includes(id)) || id;
+  }
+  /* up to three interest cards suggested for a role and AI experience (never selected for the visitor) */
+  function recommendedInterests(role, experience, content) {
+    const r = ((content && content.recommendedInterests) || {})[roleCard(role, content)];
+    if (!r) return [];
+    return (r[experience] || r.base || []).slice(0, 3);
+  }
+  /* labels for a list of categories, naming a merged card once (its own label) */
+  function interestNames(ids, content) {
+    const m = merges(content);
+    return ids.filter(i => !Object.keys(m).some(k => m[k].includes(i) && ids.includes(k))).map(i => byId(content.interests, i).label);
+  }
+
   /* technical courses suit technical visitors; a non-technical beginner gets a gentler course instead */
   function audienceFit(c, profile, lvl, rules) {
     const prof = ((rules && rules.roleProfile) || {})[profile.role] || 'mixed';
@@ -172,7 +207,7 @@
     const lvl = levelIndex(content, profile.experience);
     const ranked = rankTracks(profile, content), primary = ranked[0], secondary = ranked[1];
     const usedC = new Set(), usedE = new Set(), usedP = {};
-    const interestLabels = profile.interests.map(i => byId(content.interests, i).label);
+    const interestLabels = interestNames(profile.interests, content);
     const k = options && options.constraints ? { ...options.constraints, time: TIME_LIMITS[options.constraints.time] ? options.constraints.time : 'any' } : null;
     const pinStage = {};
     STAGES.forEach(s => { pinStage[s] = []; });
@@ -196,7 +231,7 @@
       const tpl = (R.nextSteps[profile.role] || R.nextSteps.other)[stage];
       const nextStep = tpl.replace('{demo}', experienceTitle(ctx, expId)).replace('{session}', experienceTitle(ctx, expId))
         .replace('{course}', courses[0] ? courses[0].title : T.course).replace('{track}', primary.title);
-      const matched = profile.interests.filter(i => courses.some(c => c.interests.includes(i))).map(i => byId(content.interests, i).label);
+      const matched = interestNames(profile.interests.filter(i => courses.some(c => c.interests.includes(i))), content);
       return {
         stage,
         topic: primary.path[stage][lvl],
@@ -263,5 +298,5 @@
     return { plan: { primaryTrack, secondaryTrack, summary, stages }, repairs };
   }
 
-  return { STAGES, LEVELS, MAX_PER_PROVIDER, SAS_BONUS, providerKey, isSAS, sasRelevant, LIMITS, TIME_LIMITS, HANDS_ON, validateProfile, rankTracks, buildRulesPlan, sanitizePlan, levelIndex, courseAllowed, meetsConstraints };
+  return { expandInterests, interestCard, roleCard, recommendedInterests, interestNames, STAGES, LEVELS, MAX_PER_PROVIDER, SAS_BONUS, providerKey, isSAS, sasRelevant, LIMITS, TIME_LIMITS, HANDS_ON, validateProfile, rankTracks, buildRulesPlan, sanitizePlan, levelIndex, courseAllowed, meetsConstraints };
 });

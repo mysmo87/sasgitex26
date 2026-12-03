@@ -28,14 +28,14 @@
   ]},
 
   roles: [
-    { id: 'gov', label: 'Government Employee', icon: 'gov', desc: 'Public services & administration' },
+    { id: 'gov', label: 'Government Professional', icon: 'gov', desc: 'Public services & administration' },
     { id: 'tech', label: 'Technology Professional', icon: 'code', desc: 'IT, engineering & development' },
     { id: 'student', label: 'Student', icon: 'tracks', desc: 'School & university learners' },
     { id: 'leader', label: 'Business Leader', icon: 'briefcase', desc: 'Executives & decision-makers' },
     { id: 'security', label: 'Law Enforcement & Security', icon: 'shield', desc: 'Policing, investigation & safety' },
-    { id: 'dataai', label: 'Data & AI Professional', icon: 'analytics', desc: 'Analytics & data science' },
-    { id: 'business', label: 'Business Professional', icon: 'users', desc: 'HR, finance, marketing & operations' },
-    { id: 'educator', label: 'Educator & Researcher', icon: 'book', desc: 'Education & research' },
+    { id: 'dataai', label: 'Technology, Data & AI', icon: 'analytics', desc: 'IT, engineering & analytics' },
+    { id: 'business', label: 'Business & Leadership', icon: 'users', desc: 'Management, strategy & operations' },
+    { id: 'educator', label: 'Education & Research', icon: 'book', desc: 'Students, educators & researchers' },
     { id: 'other', label: 'Other', icon: 'user', desc: 'Exploring the future of AI' }
   ],
   experience: [
@@ -51,24 +51,48 @@
   ],
   /* ids of the original eight interests are kept so earlier links and saved data stay valid */
   interests: [
-    { id: 'agentic', group: 'tech', label: 'Agentic AI', icon: 'agent', desc: 'Intelligent agents & orchestration' },
-    { id: 'genai', group: 'tech', label: 'Generative AI', icon: 'spark', desc: 'Text, images, audio & code' },
+    { id: 'agentic', group: 'tech', label: 'Agentic AI & Automation', icon: 'agent', desc: 'Intelligent agents & workflows' },
+    { id: 'genai', group: 'tech', label: 'Generative AI', icon: 'spark', desc: 'Text, images, voice & code' },
     { id: 'ml', group: 'tech', label: 'Machine Learning', icon: 'layers', desc: 'Prediction & pattern recognition' },
-    { id: 'data', group: 'tech', label: 'Data Analytics', icon: 'data', desc: 'Insights & forecasting' },
+    { id: 'data', group: 'tech', label: 'Data Analytics', icon: 'data', desc: 'Insights, forecasting & visualization' },
     { id: 'vision', group: 'tech', label: 'Computer Vision', icon: 'eye', desc: 'Image & video intelligence' },
     { id: 'language', group: 'tech', label: 'Language & Speech AI', icon: 'chat', desc: 'Text, voice & understanding' },
     { id: 'automation', group: 'tech', label: 'Intelligent Automation', icon: 'automation', desc: 'AI-powered workflows' },
     { id: 'dataeng', group: 'tech', label: 'Data Engineering', icon: 'stack', desc: 'Data foundations & integration' },
     { id: 'future', group: 'tech', label: 'Emerging Technologies', icon: 'rocket', desc: 'Robotics, quantum & digital twins' },
-    { id: 'gov', group: 'business', label: 'Government Services', icon: 'gov', desc: 'Proactive public services' },
-    { id: 'cyber', group: 'business', label: 'Cybersecurity', icon: 'shield', desc: 'Secure systems & AI' },
+    { id: 'gov', group: 'business', label: 'Government & Public Services', icon: 'gov', desc: 'Smarter digital public services' },
+    { id: 'cyber', group: 'business', label: 'Cybersecurity', icon: 'shield', desc: 'Secure systems & digital protection' },
     { id: 'safety', group: 'business', label: 'Public Safety & Security', icon: 'radar', desc: 'Policing & investigations' },
-    { id: 'cx', group: 'business', label: 'Customer Experience', icon: 'cx', desc: 'Human-centered journeys' },
+    { id: 'cx', group: 'business', label: 'Customer Experience', icon: 'cx', desc: 'Personalized customer journeys' },
     { id: 'responsible', group: 'business', label: 'Responsible AI & Governance', icon: 'scale', desc: 'Ethics, trust & regulation' },
-    { id: 'strategy', group: 'business', label: 'AI Strategy & Innovation', icon: 'bulb', desc: 'Organizational transformation' },
-    { id: 'decision', group: 'business', label: 'Decision Intelligence', icon: 'target', desc: 'Better business decisions' },
+    { id: 'strategy', group: 'business', label: 'AI Strategy & Governance', icon: 'bulb', desc: 'Innovation, ethics & responsible AI' },
+    { id: 'decision', group: 'business', label: 'Business Decision-Making', icon: 'target', desc: 'Smarter decisions & productivity' },
     { id: 'productivity', group: 'business', label: 'Personal Productivity', icon: 'clock', desc: 'Working smarter with AI' }
   ],
+
+  /* ---------- the cards Start Your AI Journey shows (steps 1 and 2) ----------
+     A simpler set of cards over the same categories: every role and interest above stays, with its id, so courses,
+     demos, sessions, the rules (SAS-first included), the AI recommender, saved journeys and passports keep working.
+     - roleCards: the six roles on screen, in order. The roles not shown (tech, student, leader) stay valid for
+       journeys made before; their visible counterparts are in roleMerges.
+     - interestCards: the six cards in each interest group, in order.
+     - interestMerges: a card that stands for more than one category. Choosing it selects all of them, so the journey
+       is built exactly as if the visitor had picked each one. 'future' (Emerging Technologies) is no longer a card;
+       its courses are still reached through related tags and the emerging track. */
+  roleCards: ['gov', 'dataai', 'business', 'security', 'educator', 'other'],
+  roleMerges: { dataai: ['tech'], business: ['leader'], educator: ['student'] },
+  interestCards: { tech: ['agentic', 'genai', 'ml', 'data', 'vision', 'dataeng'], business: ['gov', 'safety', 'cyber', 'cx', 'strategy', 'decision'] },
+  interestMerges: { agentic: ['automation'], genai: ['language'], strategy: ['responsible'], decision: ['productivity'] },
+  /* up to three interests marked "Recommended" on step 2, from the role and AI experience chosen on step 1
+     (base when the level has no list of its own). They are only suggestions: nothing is selected for the visitor. */
+  recommendedInterests: {
+    gov: { base: ['gov', 'agentic', 'strategy'], advanced: ['gov', 'agentic', 'data'] },
+    dataai: { base: ['agentic', 'ml', 'dataeng'], beginner: ['agentic', 'genai', 'ml'] },
+    business: { base: ['agentic', 'strategy', 'decision'], beginner: ['genai', 'strategy', 'decision'] },
+    security: { base: ['agentic', 'vision', 'safety'], beginner: ['safety', 'cyber', 'agentic'] },
+    educator: { base: ['genai', 'agentic', 'strategy'], advanced: ['genai', 'ml', 'strategy'] },
+    other: { base: ['agentic', 'genai', 'cx'], advanced: ['agentic', 'genai', 'ml'] }
+  },
 
   tracks: [
     { id: 'agentic', title: 'Agentic AI Foundations', icon: 'agent', level: 'Beginner', duration: '4 modules · 3 hrs', colors: ['#1d6dff', '#46d2ff'],
@@ -286,8 +310,8 @@
     /* industry-specific courses are only considered when the persona and enough specific interests point to that industry
        (the questionnaire has no industry question, so generic interests such as Data Analytics never unlock them alone) */
     industryFit: {
-      banking: { roles: ['security', 'business', 'leader', 'student', 'dataai'], interests: ['safety', 'responsible', 'cyber', 'decision'], min: 2 },
-      insurance: { roles: ['business', 'leader', 'student'], interests: ['decision', 'responsible'], min: 2 },
+      banking: { roles: ['security', 'business', 'leader', 'student', 'educator', 'dataai'], interests: ['safety', 'responsible', 'cyber', 'decision'], min: 2 },
+      insurance: { roles: ['business', 'leader', 'student', 'educator'], interests: ['decision', 'responsible'], min: 2 },
       healthcare: { roles: ['dataai', 'educator'], interests: ['dataeng', 'responsible', 'decision'], min: 3 },
       marketing: { roles: ['business', 'leader', 'tech', 'dataai'], interests: ['cx', 'dataeng', 'automation'], min: 2, require: ['cx'] },
       energy: { roles: ['dataai', 'tech', 'educator'], interests: ['ml', 'decision', 'future'], min: 3 }
@@ -301,7 +325,7 @@
       security: { discover: 'See the {demo} demo and note how it keeps evidence, privacy and human judgement intact.', learn: 'Attend “{session}” and list two safeguards your unit would need before using AI.', practice: 'Work through the {course} with one real investigation or safety workflow in mind.', innovate: 'Propose a supervised AI pilot in {track} with clear accountability and audit trails.' },
       dataai: { discover: 'Ask the {demo} team which data and models sit behind it.', learn: 'Attend “{session}” and compare the approach with your own modelling stack.', practice: 'Complete the {course} and reproduce one technique on your own data.', innovate: 'Ship a small, measurable model or agent in {track} within 60 days.' },
       business: { discover: 'See the {demo} demo and spot one task in your function it could speed up.', learn: 'Join “{session}” and note one quick win for your team.', practice: 'Use the {course} to automate or improve one recurring task this month.', innovate: 'Pitch one AI use case in {track} to your manager with its expected benefit.' },
-      educator: { discover: 'Explore the {demo} demo and collect one example to use in teaching or research.', learn: 'Attend “{session}” and turn its key ideas into a short lesson or reading list.', practice: 'Adapt the {course} into an activity for your learners or research group.', innovate: 'Start a small research or teaching project on {track}.' },
+      educator: { discover: 'Explore the {demo} demo and collect one example to use in your studies, teaching or research.', learn: 'Attend “{session}” and turn its key ideas into study notes, a short lesson or a reading list.', practice: 'Turn the {course} into a portfolio project, an activity for your learners or a research exercise.', innovate: 'Start a small student, teaching or research project on {track}.' },
       other: { discover: 'Start with the {demo} demo to see AI in action.', learn: 'Join “{session}” for a practical introduction.', practice: 'Try the {course} at your own pace.', innovate: 'Share one AI idea that could improve your community or workplace.' }
     }
   },
