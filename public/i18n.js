@@ -639,6 +639,8 @@
     "Featured industries": "قطاعات مميّزة",
     "Choose an industry to see how AI works today, what comes next, and how agentic AI could change it.": "اختر قطاعاً لترى كيف يعمل الذكاء الاصطناعي اليوم، وما الذي سيأتي لاحقاً، وكيف يمكن للذكاء الاصطناعي الوكيلي أن يغيّره.",
     "Featured": "مميّز",
+    "Solutions, real-world use cases and customer stories for each industry, from the official SAS industry pages.": "الحلول وحالات الاستخدام الواقعية وقصص العملاء لكل قطاع، من صفحات القطاعات الرسمية لدى SAS.",
+    "Also explore": "استكشف أيضاً",
     "Switch to English": "التبديل إلى الإنجليزية"
   };
   const I18N = {

@@ -818,9 +818,9 @@ function renderIndustries() {
   root.innerHTML = `<div class="xp xi">${expTabs()}
     ${pageHead(tr('AI Across Industries'), tr('AI Across Industries'), tr('Discover how SAS transforms industries through AI, advanced analytics and intelligent decision-making.'))}
     ${feat}
-    <div class="xi-cat-head"><h3>${tr('Industry solutions from SAS')}</h3><p>${tr('Choose an industry to see how SAS applies data and AI: solutions, real-world use cases and customer stories, from the official SAS industry pages.')}</p></div>
+    <div class="xi-cat-head"><h3>${tr('More industries')}</h3><p>${tr('Solutions, real-world use cases and customer stories for each industry, from the official SAS industry pages.')}</p></div>
     <div class="xi-grid">${SAS_IND.industries.map(x => `<button class="xi-card" data-action="open-industry" data-id="${x.id}"><span class="xp-ic">${ic(x.icon)}</span><h3>${esc(indL(x, 'name'))}</h3><p>${esc(indL(x, 'summary'))}</p><span class="xd-cta">${tr('Explore')}${ic('arrow')}</span></button>`).join('')}</div>
-    ${(SAS_IND.more || []).length ? `<h3 class="xi-sub">${tr('More industries')}</h3><div class="xi-more">${SAS_IND.more.map(x => `<div class="xi-mini"><span class="xp-ic">${ic(x.icon)}</span><div><h4>${esc(indL(x, 'name'))}</h4><p>${esc(indL(x, 'summary'))}</p>${extLink(x.url, tr('Customer stories on sas.com'))}</div></div>`).join('')}</div>` : ''}
+    ${(SAS_IND.more || []).length ? `<h3 class="xi-sub">${tr('Also explore')}</h3><div class="xi-more">${SAS_IND.more.map(x => `<div class="xi-mini"><span class="xp-ic">${ic(x.icon)}</span><div><h4>${esc(indL(x, 'name'))}</h4><p>${esc(indL(x, 'summary'))}</p>${extLink(x.url, tr('Customer stories on sas.com'))}</div></div>`).join('')}</div>` : ''}
     <p class="xi-source">${ic('info')}<span>${tr('Source: SAS industry solutions, sas.com. Content is quoted or translated from the official pages; follow the links for the latest information.')}</span> ${extLink(SAS_IND.source, 'sas.com/en_ae/industry')}</p></div>`;
 }
 function industryDetailHTML(d) {
