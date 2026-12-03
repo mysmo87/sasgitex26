@@ -1039,7 +1039,7 @@ html[dir="rtl"] .rail{border-right:0;border-left:1px solid rgba(52,81,111,.26)}
     linear-gradient(180deg,#041020 0%,#030d1b 62%,#020913 100%)}
 .v4-copy{left:calc(8.2 * var(--u));top:calc(4.9 * var(--u))} /* scales with the screen: about 60px higher at 1920×1080 */
 /* a controlled dark pool behind the copy for contrast (keeps the offsets the globe layout reads) */
-.v4-copy::before{background:radial-gradient(60% 62% at 42% 50%,rgba(2,8,17,.62),rgba(2,8,17,0) 100%);box-shadow:none;border-radius:50%;filter:blur(8px)}
+.v4-copy::before{background:radial-gradient(60% 52% at 42% 36%,rgba(2,8,17,.6),rgba(2,8,17,0) 100%);box-shadow:none;border-radius:50%;filter:blur(8px)}
 .v4-copy::after{content:none}
 .v4-eyebrow{gap:calc(1.1 * var(--u));font-size:calc(.92 * var(--u));font-weight:500;letter-spacing:.3em;color:var(--silver)}
 .v4-eyebrow b{width:calc(3.6 * var(--u));height:1px;margin:0;background:linear-gradient(90deg,var(--ai),rgba(98,217,237,0))}
@@ -1983,8 +1983,8 @@ html[dir="rtl"] .lang-btn{margin-inline:0 .6rem}
 @media (min-width:761px){ .v4-actions{grid-template-columns:1fr 1fr} .v4-btn-gold{min-width:0} }
 .v4-actions .v4-btn{--rim:rgba(190,212,240,.34);--rim-lo:rgba(190,212,240,.08);--halo:rgba(55,141,245,0);
   position:relative;isolation:isolate;overflow:visible;color:var(--platinum);border:1px solid rgba(160,190,230,.12);
-  background:linear-gradient(180deg,rgba(28,52,90,.38) 0%,rgba(10,24,46,.42) 100%);
-  -webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);
+  background:linear-gradient(180deg,rgba(150,185,235,.15) 0%,rgba(90,130,200,.08) 55%,rgba(60,100,170,.1) 100%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 1.6rem rgba(130,175,255,.05),0 .7rem 1.8rem rgba(1,6,18,.32),0 0 1.8rem var(--halo);
   transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease),background .35s var(--ease),--rim .35s var(--ease),--rim-lo .35s var(--ease),--halo .35s var(--ease)}
 /* edge light: a fine rim, brightest along the top, fading down the sides */
@@ -1994,7 +1994,8 @@ html[dir="rtl"] .lang-btn{margin-inline:0 .6rem}
   transition:opacity .35s var(--ease)}
 /* inner light: a soft, colourless glow from the top of the glass */
 .v4-actions .v4-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;transform:none;transition:opacity .35s var(--ease);
-  background:radial-gradient(70% 90% at 50% -20%,rgba(255,255,255,.09),rgba(255,255,255,0) 70%)}
+  background:linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.06) 40%,rgba(255,255,255,0) 41%),
+    radial-gradient(70% 90% at 50% -20%,rgba(255,255,255,.1),rgba(255,255,255,0) 70%)}
 .v4-actions .v4-btn:hover{transform:translateY(-1px);border-color:rgba(170,200,240,.2);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 1.8rem rgba(130,175,255,.08),0 .9rem 2.2rem rgba(1,6,18,.38),0 0 2.2rem var(--halo)}
 .v4-actions .v4-btn:hover{--rim:rgba(210,228,250,.55);--rim-lo:rgba(190,212,240,.14)}
@@ -2004,10 +2005,10 @@ html[dir="rtl"] .lang-btn{margin-inline:0 .6rem}
 .v4-actions .v4-btn .v4-ic svg{transition:filter .35s var(--ease)}
 /* primary: a cool electric tint in the glass, a brighter blue rim and a faint halo */
 .v4-actions .v4-btn-gold{--rim:rgba(160,208,255,.85);--rim-lo:rgba(110,172,252,.3);--halo:rgba(55,141,245,.22);color:#fff;
-  background:radial-gradient(80% 120% at 50% -10%,rgba(120,185,255,.22),rgba(120,185,255,0) 70%),linear-gradient(180deg,rgba(55,141,245,.38) 0%,rgba(32,96,200,.26) 100%);border-color:rgba(130,188,255,.28);
+  background:radial-gradient(80% 120% at 50% -10%,rgba(120,185,255,.22),rgba(120,185,255,0) 70%),linear-gradient(180deg,rgba(80,160,255,.36) 0%,rgba(45,115,225,.22) 100%);border-color:rgba(130,188,255,.3);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 2rem rgba(110,175,255,.16),0 .7rem 1.8rem rgba(1,6,18,.32),0 0 1.8rem var(--halo)}
 .v4-actions .v4-btn-gold:hover{--rim:rgba(190,224,255,.98);--rim-lo:rgba(130,188,255,.38);--halo:rgba(55,141,245,.32);
-  background:radial-gradient(80% 120% at 50% -10%,rgba(130,195,255,.28),rgba(130,195,255,0) 70%),linear-gradient(180deg,rgba(62,150,250,.44) 0%,rgba(36,104,210,.3) 100%)}
+  background:radial-gradient(80% 120% at 50% -10%,rgba(130,195,255,.28),rgba(130,195,255,0) 70%),linear-gradient(180deg,rgba(90,170,255,.42) 0%,rgba(50,122,232,.27) 100%)}
 .v4-actions .v4-btn-gold .v4-label{font-weight:500}
 .v4-actions .v4-btn-gold .v4-ic{color:#fff}
 .v4-actions .v4-btn-gold .v4-ic svg{filter:drop-shadow(0 0 .4em rgba(120,185,255,.55))}
@@ -2022,3 +2023,7 @@ html[dir="rtl"] .lang-btn{margin-inline:0 .6rem}
 @media (prefers-reduced-motion:reduce){ .v4-actions .v4-btn:hover{transform:none} }
 /* the supporting line breaks after "AI" in English; Arabic keeps its balanced wrap */
 html:not([dir="rtl"]) .v4-lede span{display:block}
+/* a soft blue light behind the action cards, so the frosted glass has something to show through (no shapes) */
+.v4-actions{position:relative}
+.v4-actions::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:-6%;right:-6%;top:-30%;bottom:-30%;border-radius:50%;
+  background:radial-gradient(50% 50% at 30% 45%,rgba(55,130,240,.2),rgba(55,130,240,0) 75%),radial-gradient(45% 55% at 78% 55%,rgba(90,110,230,.14),rgba(90,110,230,0) 75%);filter:blur(10px)}
