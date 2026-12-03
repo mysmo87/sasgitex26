@@ -51,8 +51,12 @@
     <!-- HOME -->
     <section class="view active" id="view-home" aria-labelledby="homeTitle">
       <div class="v4" id="hero">
-        <canvas id="globeCanvas" aria-hidden="true"></canvas>
-        <canvas id="skylineCanvas" aria-hidden="true"></canvas>
+        <!-- SAS 50th anniversary centerpiece: separate layers, back to front -->
+        <canvas id="annivBack" aria-hidden="true"></canvas>
+        <img class="an-logo sas50" id="annivLogo" src="assets/sas50-official.svg" alt="" aria-hidden="true" decoding="async" draggable="false">
+        <canvas id="annivFront" aria-hidden="true"></canvas>
+        <p class="an-title" id="annivTitle" data-i18n="50 years of innovation">50 years of innovation</p>
+        <div class="an-tags" id="annivTags" aria-hidden="true"></div>
         <div class="v4-copy">
           <p class="v4-eyebrow"><span data-i18n="Your passport to the future of AI">Your passport to the future of AI</span><b aria-hidden="true"></b></p>
           <h1 class="v4-title" id="homeTitle">Unleash Your <span>Agent</span></h1>
@@ -175,7 +179,6 @@
 <script src="shared/localize.js"></script>
 <script src="shared/journey-rules.js"></script>
 <script src="i18n.js"></script>
-<script src="shared/globe-land.js"></script>
 <script src="data/featured-industries.js"></script>
 <script src="featured-industries-ui.js"></script>
 <script src="data/role-paths.js"></script>

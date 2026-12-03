@@ -641,6 +641,8 @@
     "Featured": "مميّز",
     "Solutions, real-world use cases and customer stories for each industry, from the official SAS industry pages.": "الحلول وحالات الاستخدام الواقعية وقصص العملاء لكل قطاع، من صفحات القطاعات الرسمية لدى SAS.",
     "Also explore": "استكشف أيضاً",
+    "Advanced Analytics": "التحليلات المتقدمة",
+    "Decision Intelligence": "ذكاء القرار",
     "Switch to English": "التبديل إلى الإنجليزية"
   };
   const I18N = {

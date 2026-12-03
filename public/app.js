@@ -52,6 +52,9 @@ function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >
 const cleanText = (s, max) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 const ICONS = {
+  stats: '<path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="6" rx=".6"/><rect x="10.5" y="7" width="3" height="11" rx=".6"/><rect x="15.5" y="10" width="3" height="8" rx=".6"/>',
+  neural: '<circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M6.8 7l3.3 3.6M6.8 17l3.3-3.6M13.9 10.6L17.2 7M13.9 13.4l3.3 3.6"/>',
+  branch: '<circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8.2 12h3.3c1.7 0 2.4-1 3-2.4L15.9 7M11.5 12c1.7 0 2.4 1 3 2.4l1.4 2.6"/>',
   bank: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/><circle cx="17" cy="15" r="1.3"/>',
   school: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/>',
   health: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 11h6M12 8v6"/>',
@@ -311,335 +314,135 @@ function avatarCanvas(av, S = 512) { const c = document.createElement('canvas');
 function paintAvatarInto(canvas, av) { const S = canvas.width; const x = canvas.getContext('2d'); x.clearRect(0, 0, S, S); drawAvatar(x, av, 0, 0, S); }
 
 /* =====================================================================
-   HOME VISUAL: digital globe (animated canvas) + Dubai skyline (static canvas)
-   The globe sits to the right of the copy column, with Dubai as the focal point; the skyline is
-   drawn under it with the Burj Khalifa beneath the globe. Both are decorative (aria-hidden).
+   HOME VISUAL: the SAS 50th anniversary centerpiece
+   Layers (each controlled on its own): a back canvas (soft illumination, energy pulses, the far
+   half of the orbits, data waves), the official anniversary mark as an image (never redrawn or
+   moved), a front canvas (the near half of the orbits and the travelling particles), the
+   "50 years of innovation" title, and the technology domains, which light up in pairs on a 24 s loop.
+   Decorative apart from the title (aria-hidden). Runs only while the home view is on screen.
    ===================================================================== */
+const ANNIV_DOMAINS = [
+  { id: 'stats', label: _t('Statistics') }, { id: 'analytics', label: _t('Advanced Analytics') },
+  { id: 'neural', label: _t('Machine Learning') }, { id: 'spark', label: _t('Generative AI') },
+  { id: 'agent', label: _t('Agentic AI') }, { id: 'branch', label: _t('Decision Intelligence') }
+];
 const globe = (() => {
-  const DEG = Math.PI / 180;
-  let cv, ctx, sky, sctx, hero, copy, W = 0, H = 0, raf = 0, active = false, geo = null, stars = [];
+  const LOOP = 24, PAIR = 8, FADE_IN = .9, HOLD = 5.2; // seconds: three pairs of domains, one every 8 s
+  let back, bx, front, fx, hero, copy, stage, logo, title, tags = [], W = 0, H = 0, raf = 0, active = false, geo = null, lit = -1;
   const t0 = performance.now();
-  const vec = (lat, lon) => [Math.cos(lat * DEG) * Math.sin(lon * DEG), Math.sin(lat * DEG), Math.cos(lat * DEG) * Math.cos(lon * DEG)];
+  const BLUE = [47, 123, 255], MAG = [232, 23, 122], CYAN = [98, 217, 237];
+  const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+  // two elliptical orbits around the mark (units of the mark's width), slightly different tilts and speeds
+  const ORBITS = [{ a: .86, b: .23, tilt: -.24, oy: .14, speed: .045, w: 1.6 }, { a: .76, b: .31, tilt: -.1, oy: .08, speed: -.03, w: 1.1 }];
+  const PARTS = Array.from({ length: 54 }, (_, i) => ({ o: i % 2, th: Math.random() * Math.PI * 2, sp: .6 + Math.random() * .8, r: .7 + Math.random() * 1.5 }));
 
-  // Land dots: a regular latitude/longitude lattice, kept where the land mask (shared/globe-land.js) is set.
-  const LAND = (() => {
-    const L = window.CFT_LAND, out = [];
-    if (!L) return new Float32Array(0);
-    const raw = atob(L.bits), STEP = 1.0;
-    const isLand = (lat, lon) => { const r = Math.floor((90 - lat) / L.res), c = ((Math.floor((lon + 180) / L.res) % L.w) + L.w) % L.w, n = r * L.w + c; return r >= 0 && r < L.h && (raw.charCodeAt(n >> 3) >> (n & 7) & 1); };
-    // rows of latitude; the longitude step widens towards the poles so the dots stay evenly spaced on the sphere
-    let row = 0;
-    for (let lat = -56.5; lat <= 74; lat += STEP, row++) { const n = Math.max(1, Math.round(360 / STEP * Math.cos(lat * DEG))), d = 360 / n, off = row % 2 ? d / 2 : 0; for (let k = 0; k < n; k++) { const lon = -180 + off + k * d; if (isLand(lat, lon)) out.push(...vec(lat, lon)); } }
-    return new Float32Array(out);
-  })();
-
-  const DXB = vec(25.2, 55.3);
-  // flight routes from Dubai: London, Lagos, Johannesburg, Singapore, Mumbai, Beijing
-  const CITIES = [[51.5, -0.1], [6.5, 3.4], [-26.2, 28], [1.35, 103.8], [19.1, 72.9], [39.9, 116.4]].map(c => vec(c[0], c[1]));
-  const slerp = (a, b, s) => { const d = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), om = Math.acos(d), so = Math.sin(om) || 1, k1 = Math.sin((1 - s) * om) / so, k2 = Math.sin(s * om) / so; return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2]; };
-  const ARCS = CITIES.map(c => { const om = Math.acos(Math.max(-1, Math.min(1, DXB[0] * c[0] + DXB[1] * c[1] + DXB[2] * c[2]))), lift = .06 + .2 * om / Math.PI, pts = []; for (let i = 0; i <= 48; i++) { const s = i / 48, p = slerp(DXB, c, s), l = 1 + lift * Math.sin(Math.PI * s); pts.push([p[0] * l, p[1] * l, p[2] * l]); } return pts; });
-  const GRID = [];
-  for (let lon = -180; lon < 180; lon += 30) { const line = []; for (let lat = -84; lat <= 84; lat += 4) line.push(vec(lat, lon)); GRID.push(line); }
-  for (const lat of [-60, -30, 0, 30, 60]) { const line = []; for (let lon = -180; lon <= 180; lon += 4) line.push(vec(lat, lon)); GRID.push(line); }
-
-  // view: Dubai to the right of centre, the northern hemisphere tilted towards the viewer
-  const LAT0 = 16 * DEG, cT = Math.cos(LAT0), sT = Math.sin(LAT0);
-  let cL = 1, sL = 0;
-  // project a point (unit vector times l) to [screenX, screenY, depth, onDiscRadius²]
-  function P(p) { const x1 = p[0] * cL - p[2] * sL, z1 = p[0] * sL + p[2] * cL, y2 = p[1] * cT - z1 * sT, z2 = p[1] * sT + z1 * cT; return [geo.cx + x1 * geo.R, geo.cy - y2 * geo.R, z2, x1 * x1 + y2 * y2]; }
-
-  // where the globe goes: the V4 proportions when there is room, otherwise kept clear of the copy column
   function layout() {
     const hr = hero.getBoundingClientRect(), cr = copy.getBoundingClientRect();
-    const ps = getComputedStyle(copy, '::before'), px = k => Math.max(0, -parseFloat(ps[k]) || 0);
-    const right = cr.right - hr.left + px('right'), bottom = cr.bottom - hr.top + px('bottom');
-    const box = { top: cr.top - hr.top - px('top'), left: cr.left - hr.left - px('left'), right, bottom };
-    // phones: a large globe, partly off the right edge behind the headline (drawn dimmed); the skyline stays centred
-    if (W < 700) { const R = Math.min(W * .62, 300); return { cx: W * 1.04, cy: box.top + (box.bottom - box.top) * .34, R, horizon: H * .97, box, mobile: true, skyX: W * .5 }; }
-    let R = Math.min(W * .1924, H * .3616), cx = W * .7557;
-    const minLeft = right + Math.max(18, W * .012);
-    if (cx - R < minLeft) { R = Math.min(R, (W - minLeft) / 1.95); cx = Math.max(cx, minLeft + R); }
-    return { cx, cy: H * .424, R, horizon: H * .821, box };
-  }
-
-  function resize() {
-    if (!cv) return;
-    W = hero.clientWidth; H = hero.clientHeight;
-    if (!W || !H) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    for (const [c, x] of [[cv, ctx], [sky, sctx]]) { c.width = Math.max(1, Math.round(W * dpr)); c.height = Math.max(1, Math.round(H * dpr)); x.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    geo = layout();
-    makeStars();
-    drawSkyline();
-    frame(performance.now());
-  }
-
-  /* ---------- skyline (static; redrawn on resize) ---------- */
-  function drawSkyline() {
-    const x = sctx, { cx, R, horizon: hy } = geo, u = H / 843, rnd = rng(20261015), dpr = sky.width / W;
-    x.clearRect(0, 0, W, H);
-    drawAurora(x);
-    const mobile = W < 700, x0 = mobile ? 0 : Math.max(W * .3, cx - R * 2.15), bx = (geo.skyX != null ? geo.skyX : cx) - R * .02, mofX = bx + 150 * u, span = W - x0;
-    // haze: the lower part of the globe dissolves into the city glow
-    let g = x.createLinearGradient(0, hy - R * .9, 0, hy);
-    g.addColorStop(0, 'rgba(4,16,32,0)'); g.addColorStop(.7, 'rgba(4,16,32,.6)'); g.addColorStop(1, 'rgba(4,16,32,.92)');
-    x.fillStyle = g; x.fillRect(0, hy - R * .9, W, R * .9);
-    if (!mobile) { x.save(); x.globalCompositeOperation = 'destination-out'; g = x.createLinearGradient(x0 - R * .5, 0, x0 + R * .4, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, hy - R * .9 - 1, W, R * .9 + 2); x.restore(); }
-    // dusk glow behind the city: a wide violet haze and a narrower warm band, centred near the Burj
-    const glow = (gx, rx, ry, stops) => { x.save(); x.translate(gx, hy); x.scale(1, ry / rx); const gg = x.createRadialGradient(0, 0, 0, 0, 0, rx); stops.forEach(([o, c]) => gg.addColorStop(o, c)); x.fillStyle = gg; x.beginPath(); x.arc(0, 0, rx, 0, 7); x.fill(); x.restore(); };
-    glow(bx - 60 * u, span * .62, 160 * u, [[0, 'rgba(32,86,160,.3)'], [.45, 'rgba(18,52,104,.14)'], [1, 'rgba(8,26,60,0)']]);
-    glow(bx, span * .42, 56 * u, [[0, 'rgba(98,217,237,.16)'], [1, 'rgba(98,217,237,0)']]);
-
-    // buildings go on their own layer so the water can reflect them
-    const L = document.createElement('canvas'); L.width = sky.width; L.height = sky.height;
-    const b = L.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const lights = [];
-    const windows = (tx, top, w, h, dens, far) => {
-      const cols = Math.max(1, Math.floor((w - 2.5 * u) / (3.6 * u))), rows = Math.floor((h - 5 * u) / (4.2 * u));
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        if (rnd() > dens) continue;
-        const wx = tx + 1.6 * u + c * 3.6 * u, wy = top + 4 * u + r * 4.2 * u, warm = rnd() < .8, a = (far ? .34 : .58) + rnd() * .42;
-        b.fillStyle = warm ? `rgba(214,226,240,${(a * .75).toFixed(2)})` : `rgba(160,220,240,${(a * .7).toFixed(2)})`;
-        b.fillRect(wx, wy, 1.5 * u, 1.8 * u);
-        if (!far && wy > hy - 24 * u && rnd() < .18) lights.push([wx + .75 * u, warm, a]);
-      }
-    };
-    const tower = (tx, w, h, kind, far) => {
-      const top = hy - h, gr = b.createLinearGradient(0, top, 0, hy), tone = far ? 0 : rnd();
-      gr.addColorStop(0, far ? '#0b1930' : tone < .3 ? '#11233f' : '#0d1d36'); gr.addColorStop(1, far ? '#112240' : '#172c4b');
-      b.fillStyle = gr; b.beginPath();
-      if (kind === 'slant') { b.moveTo(tx, hy); b.lineTo(tx, top + w * .8); b.lineTo(tx + w, top); b.lineTo(tx + w, hy); }
-      else if (kind === 'spire') { b.moveTo(tx, hy); b.lineTo(tx, top + 9 * u); b.lineTo(tx + w * .5, top - 12 * u); b.lineTo(tx + w, top + 9 * u); b.lineTo(tx + w, hy); }
-      else if (kind === 'step') { b.rect(tx, top + h * .25, w, h * .75); b.rect(tx + w * .2, top, w * .6, h * .25 + 1); }
-      else b.rect(tx, top, w, h);
-      b.fill();
-      if (!far) { b.fillStyle = 'rgba(148,190,230,.1)'; b.fillRect(tx + w - Math.max(1, .7 * u), top + 3 * u, Math.max(1, .7 * u), h - 3 * u); }
-      windows(tx, top + (kind === 'step' ? h * .25 : 0), w, h * (kind === 'step' ? .75 : 1), far ? .14 : .4, far);
-    };
-    // height envelope: low at the left end, rising to a peak around the Burj, staying tall to the right
-    const fb = (bx - x0) / span;
-    const env = tx => { const f = (tx - x0) / span, peak = Math.exp(-(((f - fb) / .16) ** 2)); return Math.max(.28 + .5 * Math.min(1, f / Math.max(fb, .1)), peak, f > fb ? .74 : 0); };
-    for (let tx = x0; tx < W;) { const w = (8 + rnd() * 16) * u, h = (16 + rnd() * 40) * u * Math.min(1, .45 + (tx - x0) / (span * .3)); tower(tx, w, h, 'box', true); tx += w + rnd() * 3 * u; }
-    for (let tx = x0 + 24 * u; tx < W;) {
-      const w = (12 + rnd() * 22) * u, mid = tx + w / 2, clear = Math.abs(mid - bx) < 30 * u || Math.abs(mid - mofX) < 74 * u;
-      if (!clear) { const k = rnd(), h = (46 + rnd() * 140) * u * env(mid); tower(tx, w, h, k < .12 ? 'slant' : k < .22 ? 'spire' : k < .32 ? 'step' : 'box'); }
-      tx += w + (1.5 + rnd() * 7) * u;
+    const box = { left: cr.left - hr.left, right: cr.right - hr.left, top: cr.top - hr.top, bottom: cr.bottom - hr.top };
+    const free = W - box.right, below = H - box.bottom;
+    if (free > W * .3 && !(H > W * 1.1 && below > H * .45)) { // beside the copy (desktop, laptop, landscape tablet)
+      const minLeft = box.right + Math.max(24, W * .02), room = W - 24 - minLeft;
+      const Lw = Math.min(W * .25, H * .42, room / 1.85), cx = Math.max(minLeft + Lw * .93, Math.min(W * .755, W - 24 - Lw * .93));
+      return { mode: 'side', Lw, cx, cy: H * .47, waveTop: H * .76, minLeft, tags: true };
     }
-    // low podiums in front give the city some depth
-    for (let tx = x0 + 40 * u; tx < W;) { const w = (20 + rnd() * 40) * u, h = (8 + rnd() * 16) * u; if (Math.abs(tx + w / 2 - mofX) > 70 * u) { b.fillStyle = '#0a172d'; b.fillRect(tx, hy - h, w, h); windows(tx, hy - h, w, h, .35, false); } tx += w + (6 + rnd() * 20) * u; }
-    // Burj Khalifa: stepped tiers, lit edges and a slender spire
-    const tiers = [[46, 0, 62], [38, 62, 116], [30, 116, 160], [22, 160, 198], [15, 198, 228], [9, 228, 250], [5, 250, 266]], top = hy - 312 * u, spireBase = hy - 266 * u;
-    for (const [w, y0, y1] of tiers) {
-      const gr = b.createLinearGradient(bx - w * u / 2, 0, bx + w * u / 2, 0); gr.addColorStop(0, '#1b2f4f'); gr.addColorStop(.5, '#284066'); gr.addColorStop(1, '#14253f');
-      b.fillStyle = gr; b.fillRect(bx - w * u / 2, hy - y1 * u, w * u, (y1 - y0) * u);
-      b.fillStyle = 'rgba(214,230,245,.55)'; b.fillRect(bx - w * u / 2 + 1.2 * u, hy - y1 * u + 1.2 * u, w * u - 2.4 * u, .7 * u);
-      for (let k = -w / 2 + 4; k < w / 2 - 3; k += 4.5) { b.fillStyle = `rgba(214,230,245,${(.22 + rnd() * .3).toFixed(2)})`; b.fillRect(bx + k * u, hy - y1 * u + 4 * u, .8 * u, (y1 - y0 - 6) * u); }
+    if (below > 170) { // under the buttons (phones, portrait tablets)
+      const Lw = Math.min(W * (W < 700 ? .46 : .5), below * .5, 520);
+      return { mode: 'below', Lw, cx: W < 700 ? W / 2 : W / 2, cy: box.bottom + below * .5, waveTop: H * .84, minLeft: 8, tags: below > 420 };
     }
-    b.fillStyle = '#21375b'; b.beginPath(); b.moveTo(bx - 2.6 * u, spireBase); b.lineTo(bx - .6 * u, top + 10 * u); b.lineTo(bx, top); b.lineTo(bx + .6 * u, top + 10 * u); b.lineTo(bx + 2.6 * u, spireBase); b.closePath(); b.fill();
-    g = b.createLinearGradient(0, top, 0, spireBase); g.addColorStop(0, 'rgba(230,240,250,.9)'); g.addColorStop(1, 'rgba(160,200,230,.4)');
-    b.fillStyle = g; b.fillRect(bx - .4 * u, top + 4 * u, .8 * u, spireBase - top);
-    b.fillStyle = 'rgba(244,247,252,.95)'; b.beginPath(); b.arc(bx, top + 1.5 * u, 1.5 * u, 0, 7); b.fill();
-    lights.push([bx, true, .95], [bx - 14 * u, true, .7], [bx + 14 * u, true, .7]);
-    // Museum of the Future: a brushed-steel torus with a lit inner edge
-    const my = hy - 36 * u, rx = 58 * u, ry = 32 * u;
-    b.fillStyle = '#0d1b33'; b.fillRect(mofX - 34 * u, hy - 9 * u, 68 * u, 9 * u); windows(mofX - 34 * u, hy - 9 * u, 68 * u, 9 * u, .5, false);
-    b.save(); b.translate(mofX, my); b.beginPath(); b.ellipse(0, 0, rx, ry, 0, 0, 7); b.ellipse(0, 0, rx * .6, ry * .5, 0, 0, 7, true);
-    g = b.createLinearGradient(-rx, -ry, rx, ry); g.addColorStop(0, '#7d91ae'); g.addColorStop(.45, '#42567a'); g.addColorStop(1, '#1d2d49');
-    b.fillStyle = g; b.fill('evenodd'); b.clip('evenodd');
-    b.strokeStyle = 'rgba(214,230,245,.38)'; b.lineWidth = Math.max(.8, .7 * u);
-    for (let k = 0; k < 34; k++) { const yy = -ry + rnd() * ry * 2, xx = -rx + rnd() * rx * 2; b.beginPath(); b.moveTo(xx, yy); b.bezierCurveTo(xx + 4 * u, yy - 4 * u, xx + 9 * u, yy + 3 * u, xx + 13 * u, yy - 1 * u); b.stroke(); }
-    b.restore();
-    b.strokeStyle = 'rgba(98,217,237,.45)'; b.lineWidth = Math.max(1, .9 * u); b.beginPath(); b.ellipse(mofX, my, rx * .6, ry * .5, 0, 0, 7); b.stroke();
-    // keep the glass card clean: no buildings (or their reflections) show through it
-    if (!mobile && geo.box) { const k = geo.box, pad = 22 * u; b.save(); b.globalCompositeOperation = 'destination-out'; b.filter = `blur(${Math.round(12 * u)}px)`; b.beginPath(); b.roundRect(k.left - pad, k.top - pad, k.right - k.left + pad * 2, k.bottom - k.top + pad * 2, 30 * u); b.fill(); b.restore(); }
-    // fade the left end of the skyline into the open water
-    if (!mobile) { b.globalCompositeOperation = 'destination-in'; g = b.createLinearGradient(x0, 0, x0 + R * .9, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); b.fillStyle = g; b.fillRect(0, 0, W, H); b.globalCompositeOperation = 'source-over'; }
-
-    // water: a faint tint (no hard edge), the compressed reflection, then a few light streaks
-    g = x.createLinearGradient(0, hy, 0, H); g.addColorStop(0, 'rgba(11,35,64,.42)'); g.addColorStop(1, 'rgba(4,16,32,0)');
-    x.fillStyle = g; x.fillRect(0, hy, W, H - hy);
-    if (!mobile) { x.save(); x.globalCompositeOperation = 'destination-out'; g = x.createLinearGradient(x0 - R * .5, 0, x0 + R * .4, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, hy - 1, W, H - hy + 1); x.restore(); }
-    x.save(); x.globalAlpha = .3; x.filter = `blur(${Math.max(1, 1.4 * u * dpr).toFixed(1)}px)`;
-    x.setTransform(1, 0, 0, -.55, 0, hy * 1.55 * dpr); // mirrored about the horizon and compressed (device pixels)
-    x.drawImage(L, 0, 0);
-    x.restore();
-    x.save(); x.filter = `blur(${Math.max(.6, .6 * u * dpr).toFixed(1)}px)`;
-    for (const [lx, warm, a] of lights) { const len = (10 + rnd() * 38) * u; g = x.createLinearGradient(0, hy, 0, hy + len); g.addColorStop(0, warm ? `rgba(200,222,242,${(a * .38).toFixed(2)})` : `rgba(140,215,238,${(a * .3).toFixed(2)})`); g.addColorStop(1, 'rgba(212,216,224,0)'); x.fillStyle = g; x.fillRect(lx - .5 * u, hy + 1, 1 * u, len); }
-    x.restore();
-    x.fillStyle = 'rgba(4,16,32,.26)'; for (let yy = hy + 2 * u; yy < H; yy += 3.2 * u) x.fillRect(x0, yy, W - x0, Math.max(1, .9 * u)); // ripples
-    x.drawImage(L, 0, 0, W, H);
-    // a warm seam where the city meets the water
-    g = x.createLinearGradient(x0, 0, W, 0); g.addColorStop(0, 'rgba(98,217,237,0)'); g.addColorStop(.35, 'rgba(98,217,237,.2)'); g.addColorStop(1, 'rgba(98,217,237,.12)');
-    x.fillStyle = g; x.fillRect(x0, hy - .8 * u, W - x0, 1.4 * u);
-    // the water fades into the page at the bottom edge
-    g = x.createLinearGradient(0, H * .9, 0, H); g.addColorStop(0, 'rgba(4,16,32,0)'); g.addColorStop(1, 'rgba(4,16,32,.94)'); x.fillStyle = g; x.fillRect(0, H * .9, W, H * .1);
-    // soft vignette over the whole scene (static, so it costs nothing per frame); no film grain
-    g = x.createRadialGradient(W * .6, H * .42, Math.min(W, H) * .45, W * .6, H * .42, Math.max(W, H) * .78); g.addColorStop(0, 'rgba(2,8,16,0)'); g.addColorStop(1, 'rgba(2,8,16,.62)');
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    return { mode: 'behind', Lw: Math.min(W * .5, 260), cx: W * .8, cy: box.top + 60, waveTop: H * .86, minLeft: 0, tags: false };
   }
-
-  /* ---------- night sky: sparse stars, denser towards the top, kept off the copy ---------- */
-  function makeStars() {
-    const rnd = rng(1971), n = Math.round(Math.min(170, W * H / 11000)), b = geo.box, pad = 28;
-    stars = [];
-    for (let i = 0; i < n * 3 && stars.length < n; i++) {
-      const sx = rnd() * W, sy = Math.pow(rnd(), 1.7) * geo.horizon * .7;
-      if (sx > b.left - pad && sx < b.right + pad && sy > b.top - pad && sy < b.bottom + pad) continue;
-      if ((sx - geo.cx) ** 2 + (sy - geo.cy) ** 2 < (geo.R * 1.05) ** 2) continue;
-      const big = rnd() < .06;
-      stars.push([sx, sy, big ? 1.5 + rnd() * .6 : .6 + rnd() * .8, .25 + rnd() * .55, rnd() * 6.28, .4 + rnd() * 1.2, big]);
-    }
-  }
-  /* ---------- aurora: soft light curtains across the upper sky, brightest around the globe ---------- */
-  // drawn into the static skyline layer, with the globe's disc cut out so the curtains sit behind the globe
-  function drawAurora(out) {
-    if (geo.mobile) return;
-    const dpr = cv.width / W, strips = document.createElement('canvas'); strips.width = cv.width; strips.height = cv.height;
-    const s = strips.getContext('2d'); s.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const rnd = rng(2026), ph = [0, 1, 2, 3].map(() => rnd() * 6.28), { cx } = geo;
-    const noise = x => .5 + .25 * Math.sin(x * .011 + ph[0]) + .15 * Math.sin(x * .029 + ph[1]) + .1 * Math.sin(x * .071 + ph[2]);
-    const ramp = (v, a, b) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
-    const left = W * .26;
-    for (let x0 = 0; x0 < W; x0 += 2) {
-      const e = ramp(x0, left, left + W * .22) * ramp(W * 1.02 - x0, 0, W * .12); if (e < .01) continue;
-      const n = noise(x0), yb = H * (.05 + .17 * Math.exp(-(((x0 - cx) / (W * .2)) ** 2))) + 10 * Math.sin(x0 * .02 + ph[3]), h = H * (.12 + .13 * n), a = e * (.2 + .8 * n) * .3;
-      const g = s.createLinearGradient(0, yb - h, 0, yb + 6);
-      g.addColorStop(0, 'rgba(55,141,245,0)'); g.addColorStop(.55, `rgba(55,141,245,${(a * .45).toFixed(3)})`); g.addColorStop(.92, `rgba(98,217,237,${(a * .7).toFixed(3)})`); g.addColorStop(1, 'rgba(98,217,237,0)');
-      s.fillStyle = g; s.fillRect(x0, yb - h, 2.2, h + 6);
-    }
-    const soft = document.createElement('canvas'); soft.width = cv.width; soft.height = cv.height;
-    const sc = soft.getContext('2d'); sc.filter = `blur(${Math.round(9 * dpr)}px)`; sc.drawImage(strips, 0, 0); sc.filter = 'none';
-    sc.globalCompositeOperation = 'destination-out'; sc.beginPath(); sc.arc(geo.cx * dpr, geo.cy * dpr, (geo.R + 1) * dpr, 0, 7); sc.fill();
-    out.save(); out.setTransform(1, 0, 0, 1, 0, 0); out.drawImage(soft, 0, 0); out.restore();
-  }
-  function drawStars(t) {
-    const x = ctx, bins = [[], [], [], [], [], []];
-    for (const st of stars) {
-      const [sx, sy, r, a, ph, sp, big] = st, tw = REDUCED ? 1 : .65 + .35 * Math.sin(t * .001 * sp + ph), al = a * tw * (1 - sy / (geo.horizon * .8));
-      if (al <= .02) continue;
-      bins[Math.min(5, (al * 7) | 0)].push(sx - r, sy - r, r * 2);
-      if (big) { const L = r * 5 * tw; x.strokeStyle = `rgba(214,232,255,${(al * .45).toFixed(3)})`; x.lineWidth = .6; x.beginPath(); x.moveTo(sx - L, sy); x.lineTo(sx + L, sy); x.moveTo(sx, sy - L); x.lineTo(sx, sy + L); x.stroke(); }
-    }
-    bins.forEach((bn, i) => { if (!bn.length) return; x.fillStyle = `rgba(214,232,255,${((i + .5) / 7).toFixed(3)})`; x.beginPath(); for (let k = 0; k < bn.length; k += 3) x.rect(bn[k], bn[k + 1], bn[k + 2], bn[k + 2]); x.fill(); });
-  }
-  /* ---------- the intro route: from off-screen top left, over the copy, landing on Dubai ---------- */
-  function routeAt(d, s) {
-    const bx = geo.box, top = bx.top, S = [-W * .02, top * .62], C1 = [W * .3, -top * .06], C2 = [Math.max(W * .6, bx.right + (d[0] - bx.right) * .45), -top * .1], E = [d[0], d[1]], k = 1 - s; // stays above the card, descends after it
-    return [k * k * k * S[0] + 3 * k * k * s * C1[0] + 3 * k * s * s * C2[0] + s * s * s * E[0], k * k * k * S[1] + 3 * k * k * s * C1[1] + 3 * k * s * s * C2[1] + s * s * s * E[1]];
-  }
-  function drawRoute(t, d) {
-    if (geo.mobile || d[2] <= 0) return;
-    const x = ctx, N = 140, pts = [], bx = geo.box, m = 10, clear = p => !(p[0] > bx.left - m && p[0] < bx.right + m && p[1] > bx.top - m && p[1] < bx.bottom + m);
-    for (let i = 0; i <= N; i++) { const p = routeAt(d, i / N); p.ok = clear(p); pts.push(p); } // never drawn behind the glass card
-    // the planned route: a fine dotted line
-    x.save(); x.setLineDash([1.5, 7]); x.lineCap = 'round'; x.lineWidth = 1.4; x.strokeStyle = 'rgba(148,169,194,.26)';
-    x.beginPath(); pts.forEach((p, i) => (i && p.ok && pts[i - 1].ok) ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); x.restore();
-    // the aircraft light: eases along the route, leaving a fading contrail, then rests before the next departure
-    const period = 12000, travel = 8500, ph = REDUCED ? travel * .62 : t % period;
-    if (ph > travel) return;
-    const u = ph / travel, s = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, head = Math.round(s * N), tail = Math.max(0, head - 34);
-    x.save(); x.lineCap = 'round';
-    for (let i = tail + 1; i <= head; i++) { if (!pts[i].ok || !pts[i - 1].ok) continue; const f = (i - tail) / (head - tail || 1); x.strokeStyle = `rgba(98,217,237,${(f * .7).toFixed(3)})`; x.lineWidth = .6 + f * 1.8; x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke(); }
-    const p = pts[head], fade = Math.min(1, ph / 500, (travel - ph) / 400) * (p.ok ? 1 : 0);
-    let g = x.createRadialGradient(p[0], p[1], 0, p[0], p[1], 16); g.addColorStop(0, `rgba(98,217,237,${(.5 * fade).toFixed(3)})`); g.addColorStop(1, 'rgba(98,217,237,0)');
-    x.fillStyle = g; x.beginPath(); x.arc(p[0], p[1], 16, 0, 7); x.fill();
-    x.fillStyle = `rgba(244,247,252,${fade.toFixed(3)})`; x.beginPath(); x.arc(p[0], p[1], 2.2, 0, 7); x.fill();
-    x.restore();
-  }
-
-  /* ---------- globe (animated) ---------- */
-  function frame(now) {
-    if (!W || !H || !geo) return;
-    const t = now - t0, { cx, cy, R } = geo, x = ctx;
-    const lon0 = (41 + Math.sin(t * .000055) * 5) * DEG; cL = Math.cos(lon0); sL = Math.sin(lon0);
-    x.clearRect(0, 0, W, H);
-    drawStars(t);
-    x.save(); if (geo.mobile) x.globalAlpha = .5; // on phones the globe sits behind the copy, so it stays quiet
-    // atmosphere: a wide soft bloom and a brighter rim
-    let g = x.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.6); g.addColorStop(0, 'rgba(55,141,245,.16)'); g.addColorStop(.3, 'rgba(55,141,245,.05)'); g.addColorStop(1, 'rgba(55,141,245,0)');
-    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R * 1.6, 0, 7); x.fill();
-    g = x.createRadialGradient(cx, cy, R * .98, cx, cy, R * 1.14); g.addColorStop(0, 'rgba(98,217,237,.22)'); g.addColorStop(1, 'rgba(98,217,237,0)');
-    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R * 1.14, 0, 7); x.fill();
-    orbit(t, false);
-    // body: deep navy, lit from the upper left, with a luminous limb
-    g = x.createRadialGradient(cx - R * .3, cy - R * .35, R * .05, cx, cy, R);
-    g.addColorStop(0, '#12355c'); g.addColorStop(.55, '#0a2342'); g.addColorStop(.88, '#061a32'); g.addColorStop(1, '#0a2646');
-    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill();
-    g = x.createRadialGradient(cx + R * .1, cy + R * .08, R * .74, cx, cy, R);
-    g.addColorStop(0, 'rgba(55,141,245,0)'); g.addColorStop(.78, 'rgba(55,141,245,.1)'); g.addColorStop(1, 'rgba(98,217,237,.42)');
-    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill();
-    // graticule
-    x.strokeStyle = 'rgba(148,190,230,.05)'; x.lineWidth = 1; x.beginPath();
-    for (const line of GRID) { let on = false; for (const p of line) { const q = P(p); if (q[2] > 0) { on ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); on = true; } else on = false; } }
-    x.stroke();
-    // land dots, brighter towards the centre of the disc
-    const s = Math.max(1, R * .0049), buckets = [[], [], [], [], [], []];
-    for (let i = 0; i < LAND.length; i += 3) {
-      const px = LAND[i], py = LAND[i + 1], pz = LAND[i + 2];
-      const x1 = px * cL - pz * sL, z1 = px * sL + pz * cL, y2 = py * cT - z1 * sT, z2 = py * sT + z1 * cT;
-      if (z2 <= .02) continue;
-      buckets[Math.min(5, (z2 * z2 * 6.4) | 0)].push(cx + x1 * R, cy - y2 * R);
-    }
-    buckets.forEach((bk, i) => { x.fillStyle = `rgba(200,228,250,${(.1 + i * .17).toFixed(2)})`; x.beginPath(); for (let k = 0; k < bk.length; k += 2) x.rect(bk[k] - s / 2, bk[k + 1] - s / 2, s, s); x.fill(); });
-    // crisp atmospheric rim
-    x.save(); x.strokeStyle = 'rgba(150,228,242,.6)'; x.lineWidth = Math.max(1, R * .0035); x.shadowColor = 'rgba(98,217,237,.65)'; x.shadowBlur = R * .04; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke(); x.restore();
-    // flight routes from Dubai, each with a travelling light
-    x.lineWidth = Math.max(1, R * .0032);
-    ARCS.forEach((arc, i) => {
-      x.strokeStyle = 'rgba(98,217,237,.4)'; x.beginPath(); let on = false;
-      for (const p of arc) { const q = P(p); if (q[2] > 0 || q[3] > 1) { on ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); on = true; } else on = false; }
-      x.stroke();
-      const k = Math.floor(((t * .00012 + i * .17) % 1) * 48), q = P(arc[k]);
-      if (q[2] > 0 || q[3] > 1) { x.fillStyle = 'rgba(244,247,252,.9)'; x.beginPath(); x.arc(q[0], q[1], Math.max(1.4, R * .006), 0, 7); x.fill(); }
+  function place() {
+    const { Lw, cx, cy, mode } = geo, Lh = Lw * 313 / 380;
+    Object.assign(logo.style, { width: Lw + 'px', left: (cx - Lw / 2) + 'px', top: (cy - Lh / 2) + 'px', opacity: mode === 'behind' ? .35 : '' });
+    const fs = Math.max(15, Lw * .1);
+    Object.assign(title.style, { fontSize: fs + 'px', left: cx + 'px', top: (cy - Lh / 2 - fs * (mode === 'side' ? 2.6 : 2)) + 'px', display: mode === 'behind' ? 'none' : '' });
+    // each pair appears as a caption row just under the orbit, one to either side of the centre line
+    tags.forEach((el, i) => {
+      const side = (i % 2 ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1); // the first of each pair is read first
+      el.style.left = (cx + side * Lw * .04) + 'px'; el.style.top = (cy + Lh * (geo.mode === 'side' ? .8 : .86)) + 'px'; el.style.fontSize = Math.max(12, Math.min(17, Lw * .04)) + 'px';
+      el.classList.toggle('to-left', side < 0); el.hidden = !geo.tags;
     });
-    orbit(t, true);
-    // Dubai
-    const d = P(DXB);
-    drawRoute(t, d);
-    if (d[2] > 0) {
-      const pr = (t % 2600) / 2600, r0 = R * .046;
-      g = x.createRadialGradient(d[0], d[1], 0, d[0], d[1], R * .13); g.addColorStop(0, 'rgba(98,217,237,.38)'); g.addColorStop(1, 'rgba(98,217,237,0)');
-      x.fillStyle = g; x.beginPath(); x.arc(d[0], d[1], R * .13, 0, 7); x.fill();
-      x.strokeStyle = `rgba(98,217,237,${(1 - pr) * .55})`; x.lineWidth = Math.max(1, R * .004); x.beginPath(); x.arc(d[0], d[1], r0 * (1 + pr * 1.6), 0, 7); x.stroke();
-      x.strokeStyle = '#62d9ed'; x.lineWidth = Math.max(1.5, R * .0062); x.beginPath(); x.arc(d[0], d[1], r0, 0, 7); x.stroke();
-      x.fillStyle = '#f4f7fc'; x.shadowColor = 'rgba(98,217,237,.9)'; x.shadowBlur = R * .03; x.beginPath(); x.arc(d[0], d[1], R * .02, 0, 7); x.fill(); x.shadowBlur = 0;
-      const fs = Math.max(11, R * .062);
-      x.font = `650 ${fs}px "Inter Variable", Inter, "Segoe UI", sans-serif`; if ('letterSpacing' in x) x.letterSpacing = `${(fs * .06).toFixed(1)}px`;
-      x.textBaseline = 'middle'; x.fillStyle = '#f4f7fc'; x.fillText('DUBAI', d[0] + R * .085, d[1] - R * .04);
-      if ('letterSpacing' in x) x.letterSpacing = '0px';
-    }
-    x.restore();
+    // a left-side label must not reach into the copy column
+    // keep every label clear of the copy column and inside the screen
+    requestAnimationFrame(() => tags.forEach(el => { if (el.hidden) return; const r = el.getBoundingClientRect(), hr = hero.getBoundingClientRect(), l = r.left - hr.left, rt = r.right - hr.left;
+      const shift = l < geo.minLeft ? geo.minLeft - l : rt > W - 16 ? W - 16 - rt : 0; if (shift) el.style.left = (parseFloat(el.style.left) + shift) + 'px'; }));
   }
-  // two restrained orbits: a gold ring that fades out towards the copy column, and a faint blue ellipse
-  function orbit(t, front) {
-    const { cx, cy, R } = geo, x = ctx, N = 180;
-    x.lineWidth = Math.max(1, R * .003);
-    if (front) {
-      const a = 1.13 * R, bb = 1.05 * R, cr = Math.cos(-24 * DEG), sr = Math.sin(-24 * DEG); let prev = null;
-      for (let i = 0; i <= N; i++) {
-        const th = i / N * Math.PI * 2, ex = Math.cos(th) * a, ey = Math.sin(th) * bb, X = cx + ex * cr - ey * sr, Y = cy + ex * sr + ey * cr;
-        const k = Math.max(0, Math.min(1, (X - cx) / R + .15)), shimmer = .75 + .25 * Math.sin(th * 3 + t * .0004);
-        if (prev && k > 0) { x.strokeStyle = `rgba(148,169,194,${(.42 * k * k * shimmer).toFixed(3)})`; x.beginPath(); x.moveTo(prev[0], prev[1]); x.lineTo(X, Y); x.stroke(); }
-        prev = [X, Y];
+  function resize() {
+    if (!back) return;
+    W = hero.clientWidth; H = hero.clientHeight; if (!W || !H) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (const [c, x] of [[back, bx], [front, fx]]) { c.width = Math.max(1, Math.round(W * dpr)); c.height = Math.max(1, Math.round(H * dpr)); x.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    geo = layout(); place(); frame(performance.now());
+  }
+  /* a point on orbit o at angle th: [x, y, depth (-1 far … 1 near)] */
+  function onOrbit(o, th) {
+    const O = ORBITS[o], { Lw, cx, cy } = geo, ex = Math.cos(th) * O.a * Lw, ey = Math.sin(th) * O.b * Lw, c = Math.cos(O.tilt), s = Math.sin(O.tilt);
+    return [cx + ex * c - ey * s, cy + O.oy * Lw + ex * s + ey * c, Math.sin(th)];
+  }
+  function drawOrbit(x, o, t, near) {
+    const O = ORBITS[o], N = 160, head = (t * O.speed * Math.PI * 2) % (Math.PI * 2);
+    for (let i = 0; i < N; i++) {
+      const th = i / N * Math.PI * 2, th2 = (i + 1) / N * Math.PI * 2, [ax, ay, d] = onOrbit(o, th), [bx2, by2] = onOrbit(o, th2);
+      if ((d > 0) !== near) continue;
+      // the colour runs blue → magenta round the ring; a soft pulse of light travels along it
+      const k = (Math.cos(th - .9) + 1) / 2, col = mix(BLUE, MAG, k);
+      let gap = ((th - head) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2); gap = Math.min(gap, Math.PI * 2 - gap);
+      const pulse = Math.exp(-gap * gap * 3), al = (near ? .32 : .14) + pulse * (near ? .5 : .25);
+      x.strokeStyle = rgba(col, al); x.lineWidth = O.w * (near ? 1 : .7) + pulse * 1.4;
+      x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx2, by2); x.stroke();
+    }
+  }
+  function frame(now) {
+    if (!geo) return;
+    const t = REDUCED ? 6 : (now - t0) / 1000, { Lw, cx, cy } = geo, Lh = Lw * 313 / 380;
+    bx.clearRect(0, 0, W, H); fx.clearRect(0, 0, W, H);
+    if (geo.mode !== 'behind') {
+      // gentle illumination behind the mark: blue, warming to magenta towards the upper right; breathing slowly
+      const br = .85 + .15 * Math.sin(t * Math.PI * 2 / 8);
+      let g = bx.createRadialGradient(cx, cy, 0, cx, cy, Lw * .95); g.addColorStop(0, rgba(BLUE, .2 * br)); g.addColorStop(.55, rgba(BLUE, .07 * br)); g.addColorStop(1, rgba(BLUE, 0));
+      bx.fillStyle = g; bx.fillRect(0, 0, W, H);
+      g = bx.createRadialGradient(cx + Lw * .32, cy - Lh * .32, 0, cx + Lw * .32, cy - Lh * .32, Lw * .55); g.addColorStop(0, rgba(MAG, .17 * br)); g.addColorStop(1, rgba(MAG, 0));
+      bx.fillStyle = g; bx.fillRect(0, 0, W, H);
+      // an energy pulse leaves the mark every 8 s and fades as it widens
+      if (!REDUCED) { const p = (t % 8) / 8, r = Lw * (.45 + p * .75), a = Math.sin(p * Math.PI) * .07; bx.strokeStyle = rgba(mix(BLUE, MAG, p), a); bx.lineWidth = 2 + 10 * (1 - p); bx.beginPath(); bx.ellipse(cx, cy + Lh * .05, r, r * .62, -.12, 0, Math.PI * 2); bx.stroke(); }
+      // orbits: the far half behind the mark, the near half in front of it
+      ORBITS.forEach((_, o) => { drawOrbit(bx, o, t, false); drawOrbit(fx, o, t, true); });
+      PARTS.forEach(p => {
+        const th = p.th + t * ORBITS[p.o].speed * p.sp * Math.PI * 2, [px, py, d] = onOrbit(p.o, th), x = d > 0 ? fx : bx;
+        const col = mix(CYAN, MAG, (Math.cos(th - .9) + 1) / 2), a = d > 0 ? .85 : .35, r = p.r * (d > 0 ? 1 : .7);
+        x.fillStyle = rgba(col, a * .25); x.beginPath(); x.arc(px, py, r * 3.2, 0, 7); x.fill();
+        x.fillStyle = rgba([235, 246, 255], a); x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+      });
+    }
+    // data waves along the bottom: a dotted field rising to the right, blue turning magenta
+    const rows = 13, step = Math.max(7, W / 230), top = geo.waveTop;
+    for (let r = 0; r < rows; r++) {
+      const depth = r / (rows - 1), amp = H * (.018 + .012 * depth);
+      for (let xx = W * .04; xx < W; xx += step) {
+        const u = xx / W, rise = (u * u) * (H * .1), y = top + depth * (H - top) * .7 - rise + Math.sin(u * 7.5 + t * .35 + r * .42) * amp + Math.sin(u * 3.1 - t * .22) * amp * .6;
+        const col = mix(BLUE, MAG, Math.max(0, (u - .5) / .5)), a = (.12 + .68 * Math.pow(1 - depth, 1.4)) * Math.min(1, u * 2.5) * (geo.mode === 'side' ? 1 : .75), sz = 1.4 + (1 - depth) * .9;
+        bx.fillStyle = rgba(col, a); bx.fillRect(xx, y, sz, sz);
       }
     }
-    const a = 1.16 * R, bb = .48 * R, cr = Math.cos(-12 * DEG), sr = Math.sin(-12 * DEG); let prev = null;
-    for (let i = 0; i <= N; i++) {
-      const th = i / N * Math.PI * 2, ex = Math.cos(th) * a, ey = Math.sin(th) * bb, X = cx + ex * cr - ey * sr, Y = cy + ex * sr + ey * cr;
-      const isFront = Math.sin(th) > 0, inside = (X - cx) ** 2 + (Y - cy) ** 2 < R * R;
-      const clear = Math.max(0, Math.min(1, (X - geo.box.right - 12) / (R * .12))); // fades out before the glass card
-      if (prev && clear > 0 && isFront === front && !(inside && !isFront)) { x.strokeStyle = `rgba(55,141,245,${((isFront ? .3 : .16) * clear).toFixed(3)})`; x.beginPath(); x.moveTo(prev[0], prev[1]); x.lineTo(X, Y); x.stroke(); }
-      prev = [X, Y];
+    // the technology domains light up in pairs: Statistics + Advanced Analytics, then ML + GenAI, then Agentic AI + Decision Intelligence
+    if (geo.tags && !REDUCED) {
+      const ph = t % LOOP, pair = Math.floor(ph / PAIR), into = ph - pair * PAIR, on = into > .4 && into < .4 + FADE_IN + HOLD ? pair : -1;
+      if (on !== lit) { lit = on; tags.forEach((el, i) => el.classList.toggle('on', Math.floor(i / 2) === on)); }
     }
   }
   function loop(now) { if (!active || document.hidden) { raf = 0; return; } frame(now); raf = requestAnimationFrame(loop); }
   return {
     init() {
-      cv = $('#globeCanvas'); ctx = cv.getContext('2d'); sky = $('#skylineCanvas'); sctx = sky.getContext('2d'); hero = $('#hero'); copy = $('.v4-copy');
+      back = $('#annivBack'); bx = back.getContext('2d'); front = $('#annivFront'); fx = front.getContext('2d');
+      hero = $('#hero'); copy = $('.v4-copy'); stage = $('#annivTags'); logo = $('#annivLogo'); title = $('#annivTitle');
+      stage.innerHTML = ANNIV_DOMAINS.map((d, i) => `<span class="an-tag" style="--k:${i % 2}">${ic(d.id)}<b>${esc(tr(d.label))}</b></span>`).join('');
+      tags = [...stage.children];
       const ro = new ResizeObserver(resize); ro.observe(hero); ro.observe(copy);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
       resize();
     },
+    relabel() { tags.forEach((el, i) => { el.querySelector('b').textContent = tr(ANNIV_DOMAINS[i].label); }); if (geo) place(); },
     setActive(on) { active = on && !REDUCED; if (active && !raf) raf = requestAnimationFrame(loop); if (!active && REDUCED) frame(performance.now()); }
   };
 })();
@@ -2171,7 +1974,7 @@ function setLang(lang, opts = {}) {
   if (state.journey) relocalizeJourney();
   if (!opts.fromFekra && window.fekraSetLang) window.fekraSetLang(lang);
   if (opts.render === false) return;
-  renderNav();
+  renderNav(); globe.relabel();
   ['experiencesRoot', 'industriesRoot', 'newsRoot', 'demosRoot', 'tracksRoot', 'sessionsRoot', 'journeyRoot', 'aboutRoot'].forEach(id => { $('#' + id).innerHTML = ''; });
   if (state.view !== 'fekra' && RENDER[state.view]) RENDER[state.view]();
   if (state.wizard.open && state.wizard.step !== 3) renderWizard();
