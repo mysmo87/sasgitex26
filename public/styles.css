@@ -2029,3 +2029,58 @@ html:not([dir="rtl"]) .v4-lede span{display:block}
 .v4-actions{position:relative}
 .v4-actions::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:-6%;right:-6%;top:-30%;bottom:-30%;border-radius:50%;
   background:radial-gradient(50% 50% at 30% 45%,rgba(55,130,240,.2),rgba(55,130,240,0) 75%),radial-gradient(45% 55% at 78% 55%,rgba(90,110,230,.14),rgba(90,110,230,0) 75%);filter:blur(10px)}
+
+/* =========================================================
+   HOME HERO CONTAINER: the GDRFA kiosk's liquid-glass pane (cleared-for-takeoff/public/styles.css, .v4-copy::before
+   and ::after), reused as-is around the eyebrow, headline, supporting line and the three actions. The pane is nearly
+   clear, tinted by the scene, with a lit top lip, inner refraction along the edges and light that changes around the
+   rim. Its one gold stop on the rim is now SAS magenta (the header rule's #e8177a). Buttons follow GDRFA's simpler
+   buttons in SAS colours: solid blue primary, navy secondary, clear glass tertiary. Scoped to the home hero only.
+   ========================================================= */
+#view-home .v4-copy::before,#view-home .v4-copy::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:calc(2 * var(--u));filter:none;
+  left:calc(-3.6 * var(--u));right:calc(-2.6 * var(--u));top:calc(-3.4 * var(--u));bottom:calc(-3.6 * var(--u))}
+html[dir="rtl"] #view-home .v4-copy::before,html[dir="rtl"] #view-home .v4-copy::after{left:calc(-2.6 * var(--u));right:calc(-3.6 * var(--u))}
+#view-home .v4-copy::before{
+  background:radial-gradient(38% 46% at 6% 0%,rgba(255,255,255,.13),rgba(255,255,255,0) 70%),
+    linear-gradient(115deg,rgba(255,255,255,0) 22%,rgba(255,255,255,.045) 31%,rgba(255,255,255,0) 40%),
+    radial-gradient(55% 60% at 38% 108%,rgba(140,110,255,.15),rgba(140,110,255,0) 70%),
+    radial-gradient(45% 75% at 104% 45%,rgba(70,175,255,.15),rgba(70,175,255,0) 70%),
+    radial-gradient(50% 70% at -4% 60%,rgba(60,150,255,.1),rgba(60,150,255,0) 70%),
+    linear-gradient(160deg,rgba(170,205,255,.085) 0%,rgba(120,160,245,.045) 50%,rgba(90,130,230,.055) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(170,200,255,.12),inset 0 0 1.6rem rgba(160,205,255,.08),
+    inset 1.4rem 1.4rem 2.6rem -1.6rem rgba(255,255,255,.1),inset -1.4rem -1.4rem 2.6rem -1.6rem rgba(90,150,255,.14),
+    0 0 4rem rgba(70,130,255,.08),0 1.2rem 3rem rgba(1,6,20,.16)}
+#view-home .v4-copy::after{padding:1px;
+  background:conic-gradient(from 0deg,rgba(220,235,255,.34) 0%,rgba(190,220,255,.18) 12%,rgba(110,205,255,.4) 25%,rgba(232,23,122,.34) 36%,
+    rgba(150,120,255,.14) 50%,rgba(170,200,255,.06) 64%,rgba(180,210,255,.16) 75%,rgba(255,255,255,.72) 83%,rgba(220,235,255,.34) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* the pane replaces the blue light that sat behind the action cards */
+#view-home .v4-actions::before{content:none}
+
+/* buttons: GDRFA's flat, simple family; the container carries the glass, so no frosting, rim light or inner glow here */
+#view-home .v4-actions .v4-btn{isolation:auto;border-radius:calc(.7 * var(--u));-webkit-backdrop-filter:none;backdrop-filter:none;
+  transition:transform .2s var(--ease),box-shadow .25s,border-color .25s,background-color .25s}
+#view-home .v4-actions .v4-btn::before,#view-home .v4-actions .v4-btn::after{content:none}
+#view-home .v4-actions .v4-btn:hover{transform:none}
+#view-home .v4-actions .v4-btn:active{transform:scale(.985)}
+#view-home .v4-actions .v4-btn .v4-ic svg,#view-home .v4-actions .v4-btn:hover .v4-ic svg{filter:none}
+#view-home .v4-actions .v4-btn .v4-go svg{opacity:1;transition:transform .2s var(--ease)}
+/* primary (Meet Your AI Copilot): GDRFA's gold button, in SAS electric blue */
+#view-home .v4-actions .v4-btn-gold{color:#fff;background:linear-gradient(180deg,#4a9bf8 0%,#2f7fe8 58%,#3b89f2 100%);
+  border:1px solid rgba(150,200,255,.55);box-shadow:inset 0 1px 0 rgba(220,236,255,.4),0 .9em 2.4em rgba(1,6,20,.28)}
+#view-home .v4-actions .v4-btn-gold:hover{background:linear-gradient(180deg,#56a3fa 0%,#3789ee 58%,#4592f5 100%);box-shadow:inset 0 1px 0 rgba(220,236,255,.55),0 .9em 2.6em rgba(1,6,20,.34)}
+#view-home .v4-actions .v4-btn-gold .v4-ic{color:#fff}
+/* secondary (Explore AI Destinations): GDRFA's navy button */
+#view-home .v4-actions .v4-btn-navy{color:#fff;background:linear-gradient(180deg,rgba(21,40,68,.88),rgba(16,33,59,.88));border:1px solid rgba(150,172,204,.45);box-shadow:none}
+#view-home .v4-actions .v4-btn-navy:hover{border-color:rgba(190,208,236,.7);background:linear-gradient(180deg,rgba(26,48,80,.92),rgba(19,38,66,.92))}
+#view-home .v4-actions .v4-btn-navy .v4-ic{color:#9cc7ff}
+/* tertiary (Fekra): GDRFA's clear glass button, its gold accents in SAS ice cyan */
+#view-home .v4-actions .v4-btn-glass{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:1px solid rgba(190,215,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+#view-home .v4-actions .v4-btn-glass:hover{border-color:rgba(225,238,255,.6);background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04))}
+#view-home .v4-actions .v4-btn-glass .v4-ic,#view-home .v4-actions .v4-btn-glass .v4-label b{color:var(--ai)}
+@media (prefers-reduced-motion:reduce){ #view-home .v4-actions .v4-btn:active{transform:none} }
+/* phones: GDRFA's responsive pane, filling the column with its own padding */
+@media (max-width:760px){
+  #view-home .v4-copy{margin:1rem .6rem 0;padding:2.2rem 1.2rem 1.4rem}
+  #view-home .v4-copy::before,#view-home .v4-copy::after,html[dir="rtl"] #view-home .v4-copy::before,html[dir="rtl"] #view-home .v4-copy::after{left:0;right:0;top:0;bottom:0}
+}
