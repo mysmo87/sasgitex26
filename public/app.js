@@ -52,9 +52,6 @@ function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >
 const cleanText = (s, max) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 const ICONS = {
-  stats: '<path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="6" rx=".6"/><rect x="10.5" y="7" width="3" height="11" rx=".6"/><rect x="15.5" y="10" width="3" height="8" rx=".6"/>',
-  neural: '<circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M6.8 7l3.3 3.6M6.8 17l3.3-3.6M13.9 10.6L17.2 7M13.9 13.4l3.3 3.6"/>',
-  branch: '<circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8.2 12h3.3c1.7 0 2.4-1 3-2.4L15.9 7M11.5 12c1.7 0 2.4 1 3 2.4l1.4 2.6"/>',
   bank: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/><circle cx="17" cy="15" r="1.3"/>',
   school: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/>',
   health: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 11h6M12 8v6"/>',
@@ -318,17 +315,11 @@ function paintAvatarInto(canvas, av) { const S = canvas.width; const x = canvas.
    Layers (each controlled on its own): a back canvas (soft illumination, energy pulses, the far
    half of the orbits, data waves), the official anniversary mark as an image (never redrawn or
    moved), a front canvas (the near half of the orbits and the travelling particles), the
-   "50 years of innovation" title, and the technology domains, which light up in pairs on a 24 s loop.
+   "50 years of innovation" title.
    Decorative apart from the title (aria-hidden). Runs only while the home view is on screen.
    ===================================================================== */
-const ANNIV_DOMAINS = [
-  { id: 'stats', label: _t('Statistics') }, { id: 'analytics', label: _t('Advanced Analytics') },
-  { id: 'neural', label: _t('Machine Learning') }, { id: 'spark', label: _t('Generative AI') },
-  { id: 'agent', label: _t('Agentic AI') }, { id: 'branch', label: _t('Decision Intelligence') }
-];
 const globe = (() => {
-  const LOOP = 24, PAIR = 8, FADE_IN = .9, HOLD = 5.2; // seconds: three pairs of domains, one every 8 s
-  let back, bx, front, fx, hero, copy, stage, logo, title, tags = [], W = 0, H = 0, raf = 0, active = false, geo = null, lit = -1;
+  let back, bx, front, fx, hero, copy, logo, title, W = 0, H = 0, raf = 0, active = false, geo = null;
   const t0 = performance.now();
   const BLUE = [47, 123, 255], MAG = [232, 23, 122], CYAN = [98, 217, 237];
   const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
@@ -344,29 +335,19 @@ const globe = (() => {
     if (free > W * .3 && !(H > W * 1.1 && below > H * .45)) { // beside the copy (desktop, laptop, landscape tablet)
       const minLeft = box.right + Math.max(24, W * .02), room = W - 24 - minLeft;
       const Lw = Math.min(W * .25, H * .42, room / 1.85), cx = Math.max(minLeft + Lw * .93, Math.min(W * .755, W - 24 - Lw * .93));
-      return { mode: 'side', Lw, cx, cy: H * .47, waveTop: H * .76, minLeft, tags: true };
+      return { mode: 'side', Lw, cx, cy: H * .47, waveTop: H * .76 };
     }
     if (below > 170) { // under the buttons (phones, portrait tablets)
       const Lw = Math.min(W * (W < 700 ? .46 : .5), below * .5, 520);
-      return { mode: 'below', Lw, cx: W < 700 ? W / 2 : W / 2, cy: box.bottom + below * .5, waveTop: H * .84, minLeft: 8, tags: below > 420 };
+      return { mode: 'below', Lw, cx: W < 700 ? W / 2 : W / 2, cy: box.bottom + below * .5, waveTop: H * .84 };
     }
-    return { mode: 'behind', Lw: Math.min(W * .5, 260), cx: W * .8, cy: box.top + 60, waveTop: H * .86, minLeft: 0, tags: false };
+    return { mode: 'behind', Lw: Math.min(W * .5, 260), cx: W * .8, cy: box.top + 60, waveTop: H * .86 };
   }
   function place() {
     const { Lw, cx, cy, mode } = geo, Lh = Lw * 313 / 380;
     Object.assign(logo.style, { width: Lw + 'px', left: (cx - Lw / 2) + 'px', top: (cy - Lh / 2) + 'px', opacity: mode === 'behind' ? .35 : '' });
     const fs = Math.max(15, Lw * .1);
     Object.assign(title.style, { fontSize: fs + 'px', left: cx + 'px', top: (cy - Lh / 2 - fs * (mode === 'side' ? 2.6 : 2)) + 'px', display: mode === 'behind' ? 'none' : '' });
-    // each pair appears as a caption row just under the orbit, one to either side of the centre line
-    tags.forEach((el, i) => {
-      const side = (i % 2 ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1); // the first of each pair is read first
-      el.style.left = (cx + side * Lw * .04) + 'px'; el.style.top = (cy + Lh * (geo.mode === 'side' ? .8 : .86)) + 'px'; el.style.fontSize = Math.max(12, Math.min(17, Lw * .04)) + 'px';
-      el.classList.toggle('to-left', side < 0); el.hidden = !geo.tags;
-    });
-    // a left-side label must not reach into the copy column
-    // keep every label clear of the copy column and inside the screen
-    requestAnimationFrame(() => tags.forEach(el => { if (el.hidden) return; const r = el.getBoundingClientRect(), hr = hero.getBoundingClientRect(), l = r.left - hr.left, rt = r.right - hr.left;
-      const shift = l < geo.minLeft ? geo.minLeft - l : rt > W - 16 ? W - 16 - rt : 0; if (shift) el.style.left = (parseFloat(el.style.left) + shift) + 'px'; }));
   }
   function resize() {
     if (!back) return;
@@ -425,24 +406,17 @@ const globe = (() => {
         bx.fillStyle = rgba(col, a); bx.fillRect(xx, y, sz, sz);
       }
     }
-    // the technology domains light up in pairs: Statistics + Advanced Analytics, then ML + GenAI, then Agentic AI + Decision Intelligence
-    if (geo.tags && !REDUCED) {
-      const ph = t % LOOP, pair = Math.floor(ph / PAIR), into = ph - pair * PAIR, on = into > .4 && into < .4 + FADE_IN + HOLD ? pair : -1;
-      if (on !== lit) { lit = on; tags.forEach((el, i) => el.classList.toggle('on', Math.floor(i / 2) === on)); }
-    }
   }
   function loop(now) { if (!active || document.hidden) { raf = 0; return; } frame(now); raf = requestAnimationFrame(loop); }
   return {
     init() {
       back = $('#annivBack'); bx = back.getContext('2d'); front = $('#annivFront'); fx = front.getContext('2d');
-      hero = $('#hero'); copy = $('.v4-copy'); stage = $('#annivTags'); logo = $('#annivLogo'); title = $('#annivTitle');
-      stage.innerHTML = ANNIV_DOMAINS.map((d, i) => `<span class="an-tag" style="--k:${i % 2}">${ic(d.id)}<b>${esc(tr(d.label))}</b></span>`).join('');
-      tags = [...stage.children];
+      hero = $('#hero'); copy = $('.v4-copy'); logo = $('#annivLogo'); title = $('#annivTitle');
       const ro = new ResizeObserver(resize); ro.observe(hero); ro.observe(copy);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
       resize();
     },
-    relabel() { tags.forEach((el, i) => { el.querySelector('b').textContent = tr(ANNIV_DOMAINS[i].label); }); if (geo) place(); },
+    relabel() { if (geo) place(); },
     setActive(on) { active = on && !REDUCED; if (active && !raf) raf = requestAnimationFrame(loop); if (!active && REDUCED) frame(performance.now()); }
   };
 })();
