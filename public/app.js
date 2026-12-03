@@ -314,12 +314,11 @@ function paintAvatarInto(canvas, av) { const S = canvas.width; const x = canvas.
    HOME VISUAL: the SAS 50th anniversary centerpiece
    Layers (each controlled on its own): a back canvas (soft illumination, energy pulses, the far
    half of the orbits, data waves), the official anniversary mark as an image (never redrawn or
-   moved), a front canvas (the near half of the orbits and the travelling particles), the
-   "50 years of innovation" title.
-   Decorative apart from the title (aria-hidden). Runs only while the home view is on screen.
+   moved) and a front canvas (the near half of the orbits and the travelling particles).
+   Decorative (aria-hidden). Runs only while the home view is on screen.
    ===================================================================== */
 const globe = (() => {
-  let back, bx, front, fx, hero, copy, logo, title, W = 0, H = 0, raf = 0, active = false, geo = null;
+  let back, bx, front, fx, hero, copy, acts, logo, W = 0, H = 0, raf = 0, active = false, geo = null;
   const t0 = performance.now();
   const BLUE = [47, 123, 255], MAG = [232, 23, 122], CYAN = [98, 217, 237];
   const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
@@ -333,9 +332,12 @@ const globe = (() => {
     const box = { left: cr.left - hr.left, right: cr.right - hr.left, top: cr.top - hr.top, bottom: cr.bottom - hr.top };
     const free = W - box.right, below = H - box.bottom;
     if (free > W * .3 && !(H > W * 1.1 && below > H * .45)) { // beside the copy (desktop, laptop, landscape tablet)
-      const minLeft = box.right + Math.max(24, W * .02), room = W - 24 - minLeft;
-      const Lw = Math.min(W * .25, H * .42, room / 1.85), cx = Math.max(minLeft + Lw * .93, Math.min(W * .755, W - 24 - Lw * .93));
-      return { mode: 'side', Lw, cx, cy: H * .47, waveTop: H * .76 };
+      // the mark fills most of the space to the right of the buttons: the orbits start just clear of them
+      // (their left tip runs low, level with the buttons) and may run off the right edge a little
+      const ar = acts.getBoundingClientRect(), minLeft = ar.right - hr.left + Math.max(28, W * .022), room = W - 20 - minLeft;
+      const Lw = Math.min(H * .72, room / 1.42), cx = minLeft + Lw * .84, Lh = Lw * 313 / 380;
+      const cy = Math.min(H - Lh * .5 - Lw * .3, Math.max(Lh * .5 + 16, (box.top + box.bottom) / 2 + Lw * .06)); // level with the copy
+      return { mode: 'side', Lw, cx, cy, waveTop: H * .8 };
     }
     if (below > 170) { // under the buttons (phones, portrait tablets)
       const Lw = Math.min(W * (W < 700 ? .46 : .5), below * .5, 520);
@@ -346,8 +348,6 @@ const globe = (() => {
   function place() {
     const { Lw, cx, cy, mode } = geo, Lh = Lw * 313 / 380;
     Object.assign(logo.style, { width: Lw + 'px', left: (cx - Lw / 2) + 'px', top: (cy - Lh / 2) + 'px', opacity: mode === 'behind' ? .35 : '' });
-    const fs = Math.max(15, Lw * .1);
-    Object.assign(title.style, { fontSize: fs + 'px', left: cx + 'px', top: (cy - Lh / 2 - fs * (mode === 'side' ? 2.6 : 2)) + 'px', display: mode === 'behind' ? 'none' : '' });
   }
   function resize() {
     if (!back) return;
@@ -411,7 +411,7 @@ const globe = (() => {
   return {
     init() {
       back = $('#annivBack'); bx = back.getContext('2d'); front = $('#annivFront'); fx = front.getContext('2d');
-      hero = $('#hero'); copy = $('.v4-copy'); logo = $('#annivLogo'); title = $('#annivTitle');
+      hero = $('#hero'); copy = $('.v4-copy'); acts = $('.v4-actions'); logo = $('#annivLogo');
       const ro = new ResizeObserver(resize); ro.observe(hero); ro.observe(copy);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
       resize();

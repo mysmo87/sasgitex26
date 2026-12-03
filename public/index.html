@@ -31,6 +31,8 @@
     <button class="brand" data-action="nav" data-view="home" aria-label="Home" data-i18n-aria="Home">
       <img id="orgLogo" src="assets/sas-logo-light.png" alt="SAS">
     </button>
+    <!-- home only: SAS tagline beside the logo; kept in English and in this order in both languages (hidden on phones) -->
+    <div class="brand-tag" lang="en" dir="ltr"><span class="bt-line" aria-hidden="true"></span><p class="bt-text"><span>The Power to Know<sup>®</sup></span><span>for 50 Years</span></p></div>
     <nav class="top-nav" id="topNav" aria-label="Main navigation" data-i18n-aria="Main navigation"></nav>
     <div class="clock" aria-live="off">
       <div class="clock-time" id="clockTime">--:--</div>
@@ -55,7 +57,6 @@
         <canvas id="annivBack" aria-hidden="true"></canvas>
         <img class="an-logo sas50" id="annivLogo" src="assets/sas50-official.svg" alt="" aria-hidden="true" decoding="async" draggable="false">
         <canvas id="annivFront" aria-hidden="true"></canvas>
-        <p class="an-title" id="annivTitle" data-i18n="50 years of innovation">50 years of innovation</p>
         <div class="v4-copy">
           <p class="v4-eyebrow"><span data-i18n="Your passport to the future of AI">Your passport to the future of AI</span><b aria-hidden="true"></b></p>
           <h1 class="v4-title" id="homeTitle">Unleash Your <span>Agent</span></h1>
