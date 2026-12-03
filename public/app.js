@@ -338,8 +338,8 @@ const globe = (() => {
       // (their left tip runs low, level with the buttons) and may run off the right edge a little
       const ar = acts.getBoundingClientRect(), minLeft = ar.right - hr.left + Math.max(28, W * .022), room = W - 20 - minLeft;
       const Lw = Math.min(H * .72, room / 1.42), cx = minLeft + Lw * .79, Lh = Lw * 313 / 380; // a little in from the right edge
-      const cy = Math.min(H - Lh * .5 - Lw * .3, Math.max(Lh * .5 + 16, (box.top + box.bottom) / 2 + Lw * .06)); // level with the copy
-      return { mode: 'side', Lw, cx, cy, waveTop: H * .745 };
+      const cy = Math.min(H - Lh * .5 - Lw * .3, Math.max(Lh * .5 + 16, (box.top + box.bottom) / 2 + Lw * .02)); // level with the copy, its top in line with the headline
+      return { mode: 'side', Lw, cx, cy, waveTop: H * .745, ctaRight: ar.right - hr.left };
     }
     if (below > 170) { // under the buttons (phones, portrait tablets)
       const Lw = Math.min(W * (W < 700 ? .46 : .5), below * .5, 520);
@@ -409,7 +409,8 @@ const globe = (() => {
       for (let xx = W * .04; xx < W; xx += step) {
         const u = xx / W, rise = (u * u) * (H * .1), y = top + depth * (H - top) * .7 - rise + Math.sin(u * 7.5 + t * .35 + r * .42) * amp + Math.sin(u * 3.1 - t * .22) * amp * .6;
         const under = geo.mode === 'side' ? 1 - .3 * Math.exp(-Math.pow((xx - cx) / (Lw * .7), 2)) : 1; // a little quieter under the mark
-        const col = mix(BLUE, MAG, Math.max(0, (u - .5) / .5)), a = (.1 + .6 * Math.pow(1 - depth, 1.4)) * Math.min(1, u * 2.5) * under * (geo.mode === 'side' ? 1 : .75), sz = 1.4 + (1 - depth) * .9;
+        const calm = geo.ctaRight ? .62 + .38 * Math.min(1, Math.max(0, (xx - geo.ctaRight) / (W * .12))) : 1; // and softer beneath the buttons
+        const col = mix(BLUE, MAG, Math.max(0, (u - .5) / .5)), a = (.1 + .6 * Math.pow(1 - depth, 1.4)) * Math.min(1, u * 2.5) * under * calm * .9 * (geo.mode === 'side' ? 1 : .75), sz = 1.4 + (1 - depth) * .9;
         bx.fillStyle = rgba(col, a); bx.fillRect(xx, y, sz, sz);
       }
     }

@@ -1995,4 +1995,5 @@ html[dir="rtl"] .lang-btn{margin-inline:0 .6rem}
 .v4-btn-glass:hover{border-color:rgba(98,217,237,.45);background:linear-gradient(180deg,rgba(14,42,76,.6),rgba(6,20,40,.6))}
 .v4-btn-glass .v4-label span{color:var(--platinum)}
 @media (prefers-reduced-motion:reduce){ .v4-btn:hover{transform:none} .v4-btn::after{display:none} }
-
+/* the supporting line breaks after "AI" in English; Arabic keeps its balanced wrap */
+html:not([dir="rtl"]) .v4-lede span{display:block}
