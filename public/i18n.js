@@ -636,6 +636,9 @@
     "Source: the official SAS {i} page on sas.com. Statements are quoted or translated from it; SAS may update its pages.": "المصدر: صفحة SAS الرسمية لقطاع {i} على sas.com. العبارات منقولة أو مترجمة منها، وقد تحدّث SAS صفحاتها.",
     "50 years of innovation": "50 عاماً من الابتكار",
     "roles": "أدوار",
+    "Featured industries": "قطاعات مميّزة",
+    "Choose an industry to see how AI works today, what comes next, and how agentic AI could change it.": "اختر قطاعاً لترى كيف يعمل الذكاء الاصطناعي اليوم، وما الذي سيأتي لاحقاً، وكيف يمكن للذكاء الاصطناعي الوكيلي أن يغيّره.",
+    "Featured": "مميّز",
     "Switch to English": "التبديل إلى الإنجليزية"
   };
   const I18N = {

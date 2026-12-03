@@ -806,11 +806,19 @@ const indItems = (d, k) => (d[k] || []).map((it, i) => (I18N.lang === 'ar' && d.
 const extLink = (url, label, cls = 'xi-link') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}${ic('ext')}</a>`;
 function renderIndustries() {
   const root = $('#industriesRoot');
+  if (window.FEAT_IND) FEAT_IND.bind(root);
   if (!SAS_IND) { root.innerHTML = `<div class="xp">${expTabs()}<div class="empty">${tr('Industry content is not available right now.')}</div></div>`; return; }
+  // a featured industry's own page (featured-industries-ui.js)
+  if (window.FEAT_IND && FEAT_IND.isOpen()) { FEAT_IND.render(root); return; }
   const d = state.industry && SAS_IND.industries.find(x => x.id === state.industry);
   if (d) { root.innerHTML = industryDetailHTML(d); drawIndustryQr(d); return; }
+  const feat = window.FEAT_IND && FEAT_IND.count() ? `<section class="xf" aria-labelledby="xfTitle">
+      <div class="xf-head"><div><h3 id="xfTitle">${tr('Featured industries')}</h3><p>${tr('Choose an industry to see how AI works today, what comes next, and how agentic AI could change it.')}</p></div><span class="xf-tag">${ic('spark')}${tr('Featured')}</span></div>
+      ${FEAT_IND.hubSection()}</section>` : '';
   root.innerHTML = `<div class="xp xi">${expTabs()}
-    ${pageHead(tr('AI Across Industries'), tr('Industry solutions from SAS'), tr('Choose an industry to see how SAS applies data and AI: solutions, real-world use cases and customer stories, from the official SAS industry pages.'))}
+    ${pageHead(tr('AI Across Industries'), tr('AI Across Industries'), tr('Discover how SAS transforms industries through AI, advanced analytics and intelligent decision-making.'))}
+    ${feat}
+    <div class="xi-cat-head"><h3>${tr('Industry solutions from SAS')}</h3><p>${tr('Choose an industry to see how SAS applies data and AI: solutions, real-world use cases and customer stories, from the official SAS industry pages.')}</p></div>
     <div class="xi-grid">${SAS_IND.industries.map(x => `<button class="xi-card" data-action="open-industry" data-id="${x.id}"><span class="xp-ic">${ic(x.icon)}</span><h3>${esc(indL(x, 'name'))}</h3><p>${esc(indL(x, 'summary'))}</p><span class="xd-cta">${tr('Explore')}${ic('arrow')}</span></button>`).join('')}</div>
     ${(SAS_IND.more || []).length ? `<h3 class="xi-sub">${tr('More industries')}</h3><div class="xi-more">${SAS_IND.more.map(x => `<div class="xi-mini"><span class="xp-ic">${ic(x.icon)}</span><div><h4>${esc(indL(x, 'name'))}</h4><p>${esc(indL(x, 'summary'))}</p>${extLink(x.url, tr('Customer stories on sas.com'))}</div></div>`).join('')}</div>` : ''}
     <p class="xi-source">${ic('info')}<span>${tr('Source: SAS industry solutions, sas.com. Content is quoted or translated from the official pages; follow the links for the latest information.')}</span> ${extLink(SAS_IND.source, 'sas.com/en_ae/industry')}</p></div>`;
@@ -2182,6 +2190,7 @@ function resetExperience(silent) {
   const keepView = state.view;
   state = freshState(); buildSchedule();
   if (window.ROLE_UI) ROLE_UI.reset(); // and at the first role of the learning paths
+  if (window.FEAT_IND) FEAT_IND.reset(); // and at the top of AI Across Industries
   if (I18N.lang !== START_LANG) { setLang(START_LANG, { render: false, fromFekra: true }); renderNav(); NEWS.html = ''; renderTicker(); tickClock(); } // the next visitor starts in the kiosk's own language
   $('#chatInput').value = ''; chatWelcome();
   $('#fileInput').value = '';

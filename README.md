@@ -370,3 +370,13 @@ The Experiences page has three destinations:
   - Its English text is quoted word for word from https://www.sas.com/en_ae/industry.html and the industry pages that page links to. Every link in it appears on those pages.
   - The Arabic is a translation, because SAS publishes no Arabic version of these pages.
   - When the SAS pages change, update this file. Don't add solutions, customers or figures that aren't on the official pages.
+
+### Featured industries
+
+- **What it is:** the AI Across Industries page starts with four featured industries: Border Security & Immigration, Government & Smart Cities, Aviation & Airports, and Transportation & Logistics. The official SAS industry catalogue sits below them, unchanged.
+- **Each industry page has:**
+  - a photo hero and sourced headline statistics;
+  - AI Today, Emerging Trends, an animated Agentic AI scenario that always ends with a human decision, Global Success Stories, and Future Outlook.
+- **Where the files are:** content in `public/data/featured-industries.js`, page code in `public/featured-industries-ui.js`, Wikimedia Commons photos in `public/assets/industries/`. It was ported from the GDRFA kiosk.
+- **Rules:** every figure cites a listed source, and the wording names no vendor.
+- **Before an event:** run `node scripts/check-featured-sources.js` to re-check the source links.
