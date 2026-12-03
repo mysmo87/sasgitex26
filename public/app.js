@@ -337,9 +337,9 @@ const globe = (() => {
       // the mark fills most of the space to the right of the buttons: the orbits start just clear of them
       // (their left tip runs low, level with the buttons) and may run off the right edge a little
       const ar = acts.getBoundingClientRect(), minLeft = ar.right - hr.left + Math.max(28, W * .022), room = W - 20 - minLeft;
-      const Lw = Math.min(H * .72, room / 1.42), cx = minLeft + Lw * .84, Lh = Lw * 313 / 380;
+      const Lw = Math.min(H * .72, room / 1.42), cx = minLeft + Lw * .79, Lh = Lw * 313 / 380; // a little in from the right edge
       const cy = Math.min(H - Lh * .5 - Lw * .3, Math.max(Lh * .5 + 16, (box.top + box.bottom) / 2 + Lw * .06)); // level with the copy
-      return { mode: 'side', Lw, cx, cy, waveTop: H * .8 };
+      return { mode: 'side', Lw, cx, cy, waveTop: H * .745 };
     }
     if (below > 170) { // under the buttons (phones, portrait tablets)
       const Lw = Math.min(W * (W < 700 ? .46 : .5), below * .5, 520);

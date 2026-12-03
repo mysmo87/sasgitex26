@@ -1037,7 +1037,7 @@ html[dir="rtl"] .rail{border-right:0;border-left:1px solid rgba(52,81,111,.26)}
     radial-gradient(30% 34% at 76% 42%,rgba(55,141,245,.12),rgba(55,141,245,0) 70%),
     radial-gradient(60% 70% at 18% 45%,rgba(2,9,19,.75),rgba(2,9,19,0) 72%),
     linear-gradient(180deg,#041020 0%,#030d1b 62%,#020913 100%)}
-.v4-copy{left:calc(8.2 * var(--u));top:calc(8.6 * var(--u))}
+.v4-copy{left:calc(8.2 * var(--u));top:calc(4.9 * var(--u))} /* scales with the screen: about 60px higher at 1920×1080 */
 /* a controlled dark pool behind the copy for contrast (keeps the offsets the globe layout reads) */
 .v4-copy::before{background:radial-gradient(60% 62% at 42% 50%,rgba(2,8,17,.62),rgba(2,8,17,0) 100%);box-shadow:none;border-radius:50%;filter:blur(8px)}
 .v4-copy::after{content:none}
