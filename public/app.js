@@ -780,7 +780,7 @@ function renderExperiences() {
         <div class="xd-body"><span class="xp-ic">${ic('tracks')}</span>
           <h3>${tr('AI Learning Paths')}</h3>
           <p>${tr('From AI fundamentals to building intelligent agents, discover curated learning paths that match your ambitions.')}</p>
-          <span class="xd-stat"><b>${nPaths}</b> ${tr('learning paths')}<i></i><b>${nCourses}</b> ${tr('courses')}</span>
+          <span class="xd-stat">${window.ROLE_UI ? `<b>${ROLE_UI.roleCount()}</b> ${tr('roles')}<i></i><b>${ROLE_UI.pathCount()}</b> ${tr('learning paths')}` : `<b>${nPaths}</b> ${tr('learning paths')}<i></i><b>${nCourses}</b> ${tr('courses')}`}</span>
           <span class="xd-cta">${tr('Explore Learning Paths')}${ic('arrow')}</span></div>
         <div class="xd-vis">${pathsArt}</div>
       </button>
@@ -886,20 +886,9 @@ function renderDemos() {
 /* =====================================================================
    LEARNING TRACKS
    ===================================================================== */
+/* AI Learning Paths: training by role (role-paths-ui.js, content in data/role-paths.js); the curated tracks stay one tap away there */
 function renderTracks() {
-  const f = state.trackFilter, levels = ['all', 'Beginner', 'Intermediate', 'Advanced', 'All levels'];
-  const list = DATA.tracks.filter(t => f === 'all' || t.level === f);
-  $('#tracksRoot').innerHTML = `${expTabs()}
-    <div class="view-head"><div><div class="eyebrow">${ic('tracks')} ${tr('Agentic AI Academy')}</div><h2>${tr('Learning Tracks')}</h2><p>${tr('Six curated tracks — from first steps with AI agents to leading innovation programmes.')}</p></div>
-      <div class="chips">${levels.map(l => `<button class="chip${f === l ? ' active' : ''}" data-action="track-filter" data-filter="${l}">${l === 'all' ? tr('All tracks') : esc(tr(l))}</button>`).join('')}</div></div>
-    <div class="grid grid-3">${list.map(t => { const i = DATA.tracks.indexOf(t); return `
-      <button class="card tv-card" data-action="open-track" data-id="${t.id}">
-        <div class="track-art">${artSVG(t.colors, i)}<div class="ta-ic">${ic(t.icon)}</div><div class="ta-n">0${i + 1}</div></div>
-        <div class="card-body"><div class="card-meta">${levelPill(t.level)}<span class="small">${esc(t.duration)}</span></div><h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p>
-          <ul class="mod-list">${t.modules.slice(0, 3).map((m, k) => `<li><b>0${k + 1}</b>${esc(m)}</li>`).join('')}</ul>
-          <div class="card-foot"><span class="small">${tr('{m} modules · {c} courses', { m: t.modules.length, c: CATALOG.courses.filter(c => c.tracks.includes(t.id)).length })}</span><span class="explore">${tr('Explore track')} ${ic('arrow')}</span></div></div>
-      </button>`; }).join('') || `<div class="empty">${tr('No tracks at this level.')}</div>`}</div>
-    <div class="cta-banner"><div class="dialog-ic" style="margin:0">${ic('spark')}</div><div><h3>${tr('Not sure where to start?')}</h3><p>${tr('Answer three quick questions and your AI agent will build a personalised Discover → Learn → Practice → Innovate journey.')}</p></div><button class="btn btn-gold" data-action="start-journey">${ic('journey')} ${tr('Start Your AI Journey')}</button></div>`;
+  if (window.ROLE_UI) ROLE_UI.render($('#tracksRoot'));
 }
 
 /* =====================================================================
@@ -2192,6 +2181,7 @@ function resetExperience(silent) {
   $('#wizard').classList.remove('open');
   const keepView = state.view;
   state = freshState(); buildSchedule();
+  if (window.ROLE_UI) ROLE_UI.reset(); // and at the first role of the learning paths
   if (I18N.lang !== START_LANG) { setLang(START_LANG, { render: false, fromFekra: true }); renderNav(); NEWS.html = ''; renderTicker(); tickClock(); } // the next visitor starts in the kiosk's own language
   $('#chatInput').value = ''; chatWelcome();
   $('#fileInput').value = '';

@@ -635,6 +635,7 @@
     "Turn this into a personal plan: your AI agent builds a learning journey around your role and interests.": "حوّل ذلك إلى خطة شخصية: يبني وكيلك الذكي رحلة تعلّم حول دورك واهتماماتك.",
     "Source: the official SAS {i} page on sas.com. Statements are quoted or translated from it; SAS may update its pages.": "المصدر: صفحة SAS الرسمية لقطاع {i} على sas.com. العبارات منقولة أو مترجمة منها، وقد تحدّث SAS صفحاتها.",
     "50 years of innovation": "50 عاماً من الابتكار",
+    "roles": "أدوار",
     "Switch to English": "التبديل إلى الإنجليزية"
   };
   const I18N = {
