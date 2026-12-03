@@ -19,6 +19,7 @@ const LOCALE = () => (I18N.lang === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB');
 /* Original (dark-ink) logo for white backgrounds — the passport card draws it on a white plate. */
 const ORG_LOGO = Object.assign(new Image(), { src: 'assets/sas-logo.png' });
 const ORG_MARK = Object.assign(new Image(), { src: 'assets/sas-icon.png' });
+const SAS50_MARK = Object.assign(new Image(), { src: 'assets/sas50-official.svg' }); // official SAS 50th anniversary mark (passport stamp)
 const CONFIG = {
   served: /^https?:$/.test(location.protocol),
   aiEnabled: false, aiTimeoutMs: 20000, publicBaseUrl: null,
@@ -1859,7 +1860,6 @@ function ppSessionStamp(x, cx, cy, session, date, R) {
   }, R);
   x.save(); x.translate(cx, cy); x.rotate(.06); x.globalAlpha = .55; x.drawImage(c, -w / 2, -h / 2, w, h); x.restore();
 }
-function g2Gold(y, h) { const g = document.createElement('canvas').getContext('2d').createLinearGradient(0, y, 0, y + h); G50_STOPS.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
 /* commemorative stamp for SAS's 50th anniversary: navy ring and lettering, SAS logo, 50 YEARS in gold, SINCE 1976 */
 function ppFiftyStamp(x, cx, cy, R) {
   const r = 108, ink = 'rgba(16,43,83,.86)';
@@ -1872,18 +1872,13 @@ function ppFiftyStamp(x, cx, cy, R) {
   x.strokeStyle = ink; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke();
   x.lineWidth = 1.5; x.beginPath(); x.arc(0, 0, r - 9, 0, 7); x.stroke(); x.beginPath(); x.arc(0, 0, r - 40, 0, 7); x.stroke();
   x.fillStyle = ink; ppArcText(x, 'SAS AI LEARNING PASSPORT', r - 24, 13, false); ppArcText(x, 'SINCE 1976', r - 24, 15, true);
-  // SAS logo, the geometric 50 and YEARS, centred as one group inside the inner ring
+  // SAS logo, the official 50th anniversary mark and YEARS, centred as one group inside the inner ring
   const logo = ORG_LOGO, lw = 70, lh = logo && logo.naturalWidth ? lw * logo.naturalHeight / logo.naturalWidth : 29;
-  const mh = 44, mw = mh * 1.52, gapA = 7, gapB = 7, yh = 11, top = -(lh + gapA + mh + gapB + yh) / 2;
+  const mk = SAS50_MARK, mh = 46, mw = mh * 380 / 313, gapA = 6, gapB = 6, yh = 11, top = -(lh + gapA + mh + gapB + yh) / 2;
   if (logo && logo.complete && logo.naturalWidth) x.drawImage(logo, -lw / 2, top, lw, lh);
-  const my = top + lh + gapA, sc = mh / 100;
-  x.save(); x.translate(-mw / 2, my); x.scale(sc, sc);
-  const g = x.createLinearGradient(0, 0, 53, 100); G50_STOPS.forEach(([o, c]) => g.addColorStop(o, c));
-  x.fillStyle = g; x.fill(new Path2D(G50.five)); x.fill(new Path2D(G50.zero), 'evenodd');
-  x.fillStyle = 'rgba(255,247,220,.22)'; G50.light.forEach(d => x.fill(new Path2D(d)));
-  x.fillStyle = 'rgba(61,42,7,.2)'; G50.shade.forEach(d => x.fill(new Path2D(d)));
-  x.restore();
-  x.fillStyle = g2Gold(my + mh + gapB, yh); x.textAlign = 'center'; x.font = `800 ${yh + 3}px ${FB}`; spacing(x, '2.5px'); x.fillText('YEARS', 1.5, my + mh + gapB + yh); spacing(x, '0px');
+  const my = top + lh + gapA;
+  if (mk && mk.complete && mk.naturalWidth) x.drawImage(mk, -mw / 2, my, mw, mh);
+  x.fillStyle = ink; x.textAlign = 'center'; x.font = `800 ${yh + 3}px ${FB}`; spacing(x, '2.5px'); x.fillText('YEARS', 1.5, my + mh + gapB + yh); spacing(x, '0px');
   x.restore();
 }
 /* ICAO biometric (e-passport) symbol */
@@ -1987,7 +1982,7 @@ function drawPassport(cv, p) {
   x.strokeStyle = 'rgba(67,143,203,.35)'; x.lineWidth = 1.5; rrect(x, .75, .75, W - 1.5, H - 1.5, 26); x.stroke();
 }
 function fontsReady() {
-  const l = Promise.all([ORG_LOGO, ORG_MARK].map(i => i.decode ? i.decode().catch(() => {}) : null));
+  const l = Promise.all([ORG_LOGO, ORG_MARK, SAS50_MARK].map(i => i.decode ? i.decode().catch(() => {}) : null));
   // canvas text only uses fonts that are already loaded, so ask for the passport's fonts explicitly
   const f = document.fonts ? Promise.all([document.fonts.ready, document.fonts.load(`600 32px ${FA}`, 'جواز'), document.fonts.load(`700 20px ${FB}`, 'A')]).catch(() => {}) : null;
   return Promise.race([Promise.all([f, l]), wait(1500)]);
@@ -2010,24 +2005,16 @@ function ppQrHTML(p) {
     : [_t('Scan for your courses'), _t('Opens your personalised course list on your phone.'), _t('QR code that opens your course list')]).map(x => tr(x));
   return `<div class="pp-qr"><canvas class="pp-qr-code" width="320" height="320" role="img" aria-label="${esc(label)}"></canvas><div><b>${title}</b><span>${line}</span><span class="pp-qr-no">${tr('Passport no. {n}', { n: esc(p.number) })}${p.saved ? ' · ' + tr('saved until {d}', { d: esc(until) }) : ''}</span></div></div>`;
 }
-/* SAS 50th anniversary mark: a custom geometric "50" (paths, not font glyphs), 152 x 100 units.
-   The 5 has a slanted top bar, a leaning stem and a faceted bowl; the 0 is an eight-sided faceted ring.
-   Facet shading gives the metallic finish without any glow. Used by the header emblem, the feature and the stamp. */
-const G50 = {
-  five: 'M14 0H70L64 16H29L27 38H46L62 46L70 60V74L62 90L46 100H6L0 84H42L52 78V58L42 54H8Z',
-  zero: 'M98 0H136L152 18V82L136 100H98L82 82V18Z M104 16L98 22V78L104 84H130L136 78V22L130 16Z',
-  light: ['M14 0H70L64 16H29Z', 'M98 0H136L130 16H104Z', 'M82 18L98 0L104 16L98 22Z'],
-  shade: ['M62 46L70 60V74L62 90L52 78V58Z', 'M136 22L152 18V82L136 78Z', 'M130 84L136 78L152 82L136 100H98L104 84Z']
-};
-const G50_STOPS = [[0, '#fff1c2'], [.34, '#e6c066'], [.58, '#b4852c'], [.8, '#efd387'], [1, '#9a6f22']];
 /* ---------- SAS 50th anniversary (final passport screen only) ---------- */
 /* the official SAS 50th anniversary mark (vector, converted unchanged from SAS's 50Years.pdf). The passport stamp draws its own mark. */
 function gold50SVG(kind) {
   return `<img class="sas50 ${kind}" src="assets/sas50-official.svg" alt="50" decoding="async" draggable="false">`;
 }
+/* the SAS 50th anniversary sign-off, as in the corporate campaign: the official mark | The Power to Know® for 50 Years
+   (a registered SAS slogan, so it stays in English in both languages) */
 function ppFeatureHTML() {
-  return `<div class="pp-fifty" aria-label="${esc(tr('50 years of SAS'))}"><div class="pf-mark">${gold50SVG('feature')}<div class="pf-years">${tr('Years of SAS')}</div></div><span class="pf-div"></span>
-    <div class="pf-tag"><span>${tr('Trusted Analytics.')}</span><span>${tr('Real-World Impact.')}</span><span>${tr('A Bold AI Future.')}</span></div></div>`;
+  return `<div class="pp-fifty" aria-label="${esc(tr('50 years of SAS'))}">${gold50SVG('feature')}<span class="pf-div"></span>
+    <p class="pf-tag" lang="en" dir="ltr"><span>The Power to Know<sup>®</sup></span><span>for 50 Years</span></p></div>`;
 }
 /* flowing blue and gold data-particle waves along the bottom of the final screen (static: drawn once per size) */
 function drawPassportWaves() {

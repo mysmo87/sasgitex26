@@ -413,12 +413,7 @@
     "Your Agentic AI Passport: {n}, {t}, {l} level": "جواز الذكاء الاصطناعي الوكيل: {n}، {t}، مستوى {l}",
     "Your AI Learning Passport: {n}, {t}, {l} level": "جواز التعلّم بالذكاء الاصطناعي: {n}، {t}، مستوى {l}",
     "Your AI Learning Passport for {t} at {l} level. Download it, preview the QR destination or see yourself on the big screen.": "جواز التعلّم بالذكاء الاصطناعي الخاص بك لمسار {t} بمستوى {l}. نزّله، أو اعرض وجهة رمز QR، أو شاهد نفسك على الشاشة الكبيرة.",
-    "Fifty years of innovation, with AI for what’s next": "خمسون عاماً من الابتكار، ومع الذكاء الاصطناعي نحو المستقبل",
     "50 years of SAS": "50 عاماً من SAS",
-    "Years of SAS": "عاماً من SAS",
-    "Trusted Analytics.": "تحليلات موثوقة.",
-    "Real-World Impact.": "أثر حقيقي.",
-    "A Bold AI Future.": "مستقبل جريء للذكاء الاصطناعي.",
     "Scan to keep your passport": "امسح الرمز للاحتفاظ بجوازك",
     "Opens your saved passport and courses on your phone. Bookmark the page or save the image to come back any time.": "يفتح جوازك المحفوظ ودوراتك على هاتفك. احفظ الصفحة في المفضلة أو احفظ الصورة للعودة إليها في أي وقت.",
     "QR code that opens your saved passport": "رمز QR يفتح جوازك المحفوظ",
@@ -639,6 +634,7 @@
     "Build your skills": "طوّر مهاراتك",
     "Turn this into a personal plan: your AI agent builds a learning journey around your role and interests.": "حوّل ذلك إلى خطة شخصية: يبني وكيلك الذكي رحلة تعلّم حول دورك واهتماماتك.",
     "Source: the official SAS {i} page on sas.com. Statements are quoted or translated from it; SAS may update its pages.": "المصدر: صفحة SAS الرسمية لقطاع {i} على sas.com. العبارات منقولة أو مترجمة منها، وقد تحدّث SAS صفحاتها.",
+    "50 years of innovation": "50 عاماً من الابتكار",
     "Switch to English": "التبديل إلى الإنجليزية"
   };
   const I18N = {
