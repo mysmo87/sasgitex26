@@ -50,8 +50,8 @@ const AVATAR_MAX_BODY = 1500 * 1024; // the visitor's photo (512 px JPEG, base64
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   "connect-src 'self'",
@@ -456,12 +456,13 @@ function createApp({ config, recommender, fekra, store, passports, avatar = null
     try {
       if (pathname === '/api/health') {
         if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'GET, HEAD' });
-        return sendJson(res, 200, { status: 'ok', version, deploy: DEPLOY, uptimeSeconds: Math.round((Date.now() - startedAt) / 1000), ai: { enabled: config.ai.enabled, model: config.ai.enabled ? config.ai.model : null, ...recommender.stats() }, fekra: fekra ? { ...fekra.status(), ...fekra.stats() } : { enabled: false }, passports: passportConfig(), avatarAi: avatar ? { ...avatar.status(), ...avatar.stats() } : { enabled: false }, interactions: interactions ? interactions.status() : { available: false }, news: news ? news.stats() : { enabled: false } });
+        return sendJson(res, 200, { status: 'ok', version, deploy: DEPLOY, offline: !!config.offline, uptimeSeconds: Math.round((Date.now() - startedAt) / 1000), ai: { enabled: config.ai.enabled, model: config.ai.enabled ? config.ai.model : null, ...recommender.stats() }, fekra: fekra ? { ...fekra.status(), ...fekra.stats() } : { enabled: false }, passports: passportConfig(), avatarAi: avatar ? { ...avatar.status(), ...avatar.stats() } : { enabled: false }, interactions: interactions ? interactions.status() : { available: false }, news: news ? news.stats() : { enabled: false } });
       }
       if (pathname === '/api/config') {
         if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'GET' });
         return sendJson(res, 200, {
           aiEnabled: config.ai.enabled,
+          offline: !!config.offline,
           aiTimeoutMs: config.ai.timeoutMs,
           publicBaseUrl: config.publicBaseUrl,
           scheduleMode: config.kiosk.scheduleMode,

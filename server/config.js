@@ -47,6 +47,10 @@ function loadConfig(env = process.env) {
   const onRailway = !!(env.RAILWAY_ENVIRONMENT_NAME || env.RAILWAY_ENVIRONMENT || env.RAILWAY_PROJECT_ID);
   const apiKeySet = !!str(env, 'ANTHROPIC_API_KEY', null);
   const falKey = str(env, 'FAL_KEY', null);
+  // OFFLINE_MODE: the booth's backup copy, run on a laptop with no internet. Everything that needs the internet is
+  // switched off (AI journeys, Fekra, the AI avatar, live news); journeys come from the offline rules, the ticker shows
+  // the booth headlines, and passports are not saved (their QR codes carry the course list instead).
+  const offline = bool(env, 'OFFLINE_MODE', false);
   // DATA_DIR: one persistent folder (on Railway, a mounted volume such as /data) for everything the app saves.
   const path = require('path'), dataDir = str(env, 'DATA_DIR', null);
   const saveDir = (name, sub) => str(env, name, null) || (dataDir ? path.join(dataDir, sub) : path.join(require('os').tmpdir(), `cft-${sub}`));
@@ -58,9 +62,10 @@ function loadConfig(env = process.env) {
     logLevel: oneOf(env, 'LOG_LEVEL', 'info', ['debug', 'info', 'warn', 'error']),
     trustProxy: bool(env, 'TRUST_PROXY', onRailway),
     publicBaseUrl: url(env, 'PUBLIC_BASE_URL'),
+    offline,
 
     ai: {
-      enabled: bool(env, 'AI_ENABLED', true) && apiKeySet,
+      enabled: bool(env, 'AI_ENABLED', true) && apiKeySet && !offline,
       apiKeySet,
       model: str(env, 'ANTHROPIC_MODEL', 'claude-opus-5-5'),
       effort: oneOf(env, 'AI_EFFORT', 'low', EFFORTS),
@@ -74,7 +79,7 @@ function loadConfig(env = process.env) {
 
     // Fekra, the innovation assistant (uses the same ANTHROPIC_API_KEY)
     fekra: {
-      enabled: bool(env, 'FEKRA_ENABLED', true),
+      enabled: bool(env, 'FEKRA_ENABLED', true) && !offline,
       model: str(env, 'FEKRA_MODEL', str(env, 'ANTHROPIC_MODEL', 'claude-opus-5-5')),
       chatEffort: oneOf(env, 'FEKRA_CHAT_EFFORT', 'low', EFFORTS),
       updateEffort: oneOf(env, 'FEKRA_UPDATE_EFFORT', 'low', EFFORTS),
@@ -95,7 +100,7 @@ function loadConfig(env = process.env) {
 
     // Saved Agentic AI Passports (only with the visitor's consent)
     passport: {
-      save: oneOf(env, 'PASSPORT_SAVE', 'always', ['off', 'optional', 'required', 'always']),
+      save: offline ? 'off' : oneOf(env, 'PASSPORT_SAVE', 'always', ['off', 'optional', 'required', 'always']),
       storeDir: saveDir('PASSPORT_STORE_DIR', 'passports'),
       storePersistent: savePersistent('PASSPORT_STORE_DIR'),
       retentionDays: int(env, 'PASSPORT_RETENTION_DAYS', 180, 1, 3650),
@@ -110,7 +115,7 @@ function loadConfig(env = process.env) {
 
     // AI 3D Traveler avatar (fal.ai) — only used when the visitor opts in on the kiosk
     avatar: {
-      enabled: bool(env, 'AVATAR_AI_ENABLED', true) && !!falKey,
+      enabled: bool(env, 'AVATAR_AI_ENABLED', true) && !!falKey && !offline,
       apiKey: falKey,
       model: str(env, 'AVATAR_AI_MODEL', 'fal-ai/flux-pro/kontext'),
       timeoutMs: int(env, 'AVATAR_AI_TIMEOUT_MS', 60000, 10000, 180000),
@@ -119,7 +124,7 @@ function loadConfig(env = process.env) {
     },
 
     news: {
-      enabled: bool(env, 'NEWS_ENABLED', true),
+      enabled: bool(env, 'NEWS_ENABLED', true) && !offline,
       refreshMinutes: int(env, 'NEWS_REFRESH_MINUTES', 30, 5, 1440),
       maxItems: int(env, 'NEWS_MAX_ITEMS', 30, 5, 100),
       timeoutMs: int(env, 'NEWS_TIMEOUT_MS', 12000, 2000, 60000),

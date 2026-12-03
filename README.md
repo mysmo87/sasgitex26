@@ -241,6 +241,10 @@ npm run check                 # validates content + catalogue
 
 `public/index.html` also works opened straight from disk. It then uses the offline rules, and passport QR codes point to a placeholder address.
 
+### Offline backup for the booth
+
+If the venue internet goes down, double-click the launcher in `offline/` on a laptop or the kiosk PC. It starts the app with `OFFLINE_MODE=true`: journeys come from the offline rules, Fekra and the AI avatar are hidden, the ticker shows the booth headlines, passports are not saved, and QR codes open the course list on the live site. All fonts are bundled, so nothing is loaded from other sites. Setup and booth steps: [`offline/README.md`](offline/README.md).
+
 ## Deploy on Railway
 
 1. **New Project → Deploy from GitHub repo** → choose this repository.
@@ -255,6 +259,7 @@ npm run check                 # validates content + catalogue
 
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
+| `OFFLINE_MODE` | No | `false` | The booth's offline backup: turns off the AI, Fekra, the AI avatar, live news and saved passports. Set by the launchers in `offline/`. |
 | `ANTHROPIC_API_KEY` | **Yes, for AI** | — | Claude API key (mark it as a secret). Without it the kiosk runs on the offline rules. |
 | `PUBLIC_BASE_URL` | Recommended | page URL | Base URL put in passport QR codes, e.g. `https://sasgitex26-production.up.railway.app`. Set it if you use a custom domain. |
 | `SCHEDULE_MODE` | Recommended on event day | `relative` | `relative` builds a demo schedule around "now"; `fixed` uses each session's `time` in `content.js`. |

@@ -2098,3 +2098,6 @@ html[dir="rtl"] #view-home .v4-copy::before,html[dir="rtl"] #view-home .v4-copy:
   .wq-card .wq-txt b{overflow-wrap:normal;word-break:normal;hyphens:none}
   .wq-card .wq-check,.wq-card.sm .wq-check{top:.7rem;inset-inline-end:.7rem;margin-top:0;width:1.15rem;height:1.15rem}
 }
+
+/* the booth's offline backup copy (OFFLINE_MODE): Fekra needs the internet, so its entry points are hidden */
+body.offline [data-view="fekra"]{display:none!important}
