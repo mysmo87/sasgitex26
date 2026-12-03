@@ -2084,3 +2084,15 @@ html[dir="rtl"] #view-home .v4-copy::before,html[dir="rtl"] #view-home .v4-copy:
   #view-home .v4-copy{margin:1rem .6rem 0;padding:2.2rem 1.2rem 1.4rem}
   #view-home .v4-copy::before,#view-home .v4-copy::after,html[dir="rtl"] #view-home .v4-copy::before,html[dir="rtl"] #view-home .v4-copy::after{left:0;right:0;top:0;bottom:0}
 }
+
+/* Start Your AI Journey on phones: two cards per row leave too little width beside the icon and check for words like
+   "Enforcement" or "Intermediate", which then broke mid-word. Here the icon sits above the label, the check moves to
+   the top corner, and labels wrap only between words. */
+@media (max-width:760px){
+  .wq-card,.wq-card.sm{flex-direction:column;align-items:flex-start;justify-content:center;gap:.5rem;padding:.75rem .75rem .8rem}
+  .wq-card .wq-ic,.wq-card.sm .wq-ic{width:2rem;height:2rem;border-radius:.55rem}
+  .wq-card .wq-ic .ic,.wq-card.sm .wq-ic .ic{width:1.05rem;height:1.05rem}
+  .wq-card .wq-txt{width:100%}
+  .wq-card .wq-txt b{overflow-wrap:normal;word-break:normal;hyphens:none}
+  .wq-card .wq-check,.wq-card.sm .wq-check{top:.7rem;inset-inline-end:.7rem;margin-top:0;width:1.15rem;height:1.15rem}
+}
