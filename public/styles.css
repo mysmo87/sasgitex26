@@ -1882,17 +1882,117 @@ html[dir="rtl"] .xf-tag{letter-spacing:0}
    ===================================================================== */
 #annivBack{z-index:0}
 #annivFront{z-index:2}
-.an-logo{position:absolute;z-index:1;height:auto;pointer-events:none;user-select:none;
-  filter:drop-shadow(0 0 1px rgba(226,238,255,.95)) drop-shadow(0 0 .5px rgba(226,238,255,.6)) drop-shadow(0 0 .5rem rgba(110,160,255,.22))}
+/* the mark: the official artwork, a blurred copy of it for the glow, and a light sweep masked to its exact shape.
+   Motion is slow and quiet: a 12 s float, a 10 s glow breath and a light sweep every 11 s. No rotation. */
+.an-mark{position:absolute;z-index:1;pointer-events:none;user-select:none;animation:anFloat 12s ease-in-out infinite;will-change:transform}
+.an-mark img{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* crystal edge: a crisp, cool rim of light, a faint top highlight and a soft blue halo */
+.an-logo{filter:drop-shadow(0 0 .6px rgba(240,247,255,.95)) drop-shadow(0 -1px .5px rgba(255,255,255,.35)) drop-shadow(0 0 .9rem rgba(80,140,255,.26))}
+.an-glow{filter:blur(1.6rem) saturate(1.5);opacity:.4;transform:scale(1.04);animation:anGlow 10s ease-in-out infinite}
+.an-sheen{position:absolute;inset:0;
+  -webkit-mask:url(assets/sas50-official.svg) 0 0/100% 100% no-repeat;mask:url(assets/sas50-official.svg) 0 0/100% 100% no-repeat;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 44%,rgba(214,232,255,.08) 47%,rgba(236,244,255,.5) 50%,rgba(214,232,255,.08) 53%,rgba(255,255,255,0) 56%),
+    linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 34%,rgba(255,255,255,0) 80%,rgba(120,170,255,.1) 100%);
+  background-size:260% 100%,100% 100%;background-position:120% 0,0 0;background-repeat:no-repeat;mix-blend-mode:screen;animation:anSweep 11s cubic-bezier(.45,0,.25,1) infinite}
+@keyframes anFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-.45rem,0)}}
+@keyframes anGlow{0%,100%{opacity:.3}50%{opacity:.52}}
+@keyframes anSweep{0%,58%{background-position:120% 0,0 0}88%,100%{background-position:-20% 0,0 0}}
+@media (prefers-reduced-motion:reduce){ .an-mark,.an-glow,.an-sheen{animation:none} }
 
 /* HOME header: "The Power to Know® / for 50 Years" after the SAS logo, behind a thin blue-to-magenta rule.
    A brand lockup: English and logo → rule → text in both languages, so in Arabic it is not mirrored. Hidden on phones. */
 .brand-tag{display:none}
-body[data-view="home"] .brand-tag{display:flex;align-items:center;gap:1rem;flex:none;direction:ltr}
-.bt-line{width:2px;height:2.6rem;border-radius:1px;background:linear-gradient(180deg,#2f7bff 0%,#e8177a 100%)}
-.bt-text{margin:0;display:flex;flex-direction:column;gap:.15rem;font-family:var(--f-body);font-size:.95rem;font-weight:500;line-height:1.15;letter-spacing:.01em;color:#fff;white-space:nowrap}
-.bt-text sup{font-size:.6em;line-height:0;vertical-align:.55em;margin-inline-start:.05em}
+/* the rule sits at the same distance from the logo and from the text, spans the logo's height, and the two lines
+   of text share its vertical centre, so the three read as one lockup */
+body[data-view="home"] .brand{padding-inline-end:1.15rem}
+body[data-view="home"] .brand-tag{display:flex;align-items:center;gap:1.15rem;flex:none;direction:ltr;margin-top:.1rem}
+.bt-line{width:1.5px;height:2.5rem;border-radius:1px;background:linear-gradient(180deg,#2f7bff 0%,#7a4bdc 50%,#e8177a 100%);opacity:.95}
+.bt-text{margin:0;display:flex;flex-direction:column;gap:.22rem;font-family:var(--f-body);font-size:.88rem;font-weight:500;line-height:1.1;letter-spacing:.012em;color:#fff;white-space:nowrap}
+.bt-text span+span{font-weight:400}
+.bt-text sup{font-size:.58em;line-height:0;vertical-align:.6em;margin-inline-start:.06em;font-weight:400}
 html[dir="rtl"] body[data-view="home"] .brand-tag{order:-1}
-html[dir="rtl"] body[data-view="home"] .brand{padding-inline-end:0;padding-inline-start:1rem}
-@media (max-width:1100px) and (min-width:761px){ body[data-view="home"] .brand-tag{gap:.75rem} .bt-line{height:2.2rem} .bt-text{font-size:.8rem} }
+html[dir="rtl"] body[data-view="home"] .brand{padding-inline-end:0;padding-inline-start:1.15rem}
+@media (max-width:1100px) and (min-width:761px){ body[data-view="home"] .brand-tag{gap:.8rem} body[data-view="home"] .brand{padding-inline-end:.8rem} html[dir="rtl"] body[data-view="home"] .brand{padding-inline-end:0;padding-inline-start:.8rem} .bt-line{height:2.1rem} .bt-text{font-size:.76rem} }
 @media (max-width:760px){ body[data-view="home"] .brand-tag{display:none} html[dir="rtl"] body[data-view="home"] .brand{padding-inline:0 .4rem} }
+
+/* =====================================================================
+   v6 POLISH (home and shared chrome): spacing, legibility and quieter states; same layout and hierarchy
+   ===================================================================== */
+/* news ticker: larger type for reading at distance, more air between label and headline, calmer contrast */
+:root{--tick:2.5rem}
+.ticker{background:linear-gradient(180deg,#020a16,#030c1a);border-bottom-color:rgba(52,81,111,.36)}
+.tk-label{font-size:.7rem;letter-spacing:.2em;padding-inline-end:1.3rem}
+.tk-run{padding-inline-start:1.8rem}
+.tk-item{font-size:.96rem;font-weight:450;color:#d6e0ed;gap:.85rem;letter-spacing:.003em}
+.tk-cat{font-size:.64rem;font-weight:650;letter-spacing:.15em}
+.tk-meta{font-size:.76rem;color:#7d93b0}
+.tk-sep{margin:0 1.9rem;width:4px;height:4px;background:rgba(98,140,190,.6)}
+.tk-note{font-size:.68rem}
+html[dir="rtl"] .tk-item,.tk-item[lang="ar"]{font-size:.98rem}
+@media (max-width:760px){ :root{--tick:2.2rem} .tk-item{font-size:.82rem} .tk-cat{font-size:.58rem} .tk-sep{margin:0 1.3rem} }
+
+/* header: even rhythm in the navigation, a finer active marker, and one style for the language and event controls */
+.top-nav{gap:2.9rem}
+.tn-item{font-size:1rem;font-weight:450;letter-spacing:.01em;color:#a7b8cd;transition:color .25s var(--ease)}
+.tn-item:hover{color:var(--platinum)}
+.tn-item.active{color:#fff;font-weight:600}
+.tn-item.active::after{bottom:1.2rem;width:1.3rem;height:2px;background:linear-gradient(90deg,rgba(55,141,245,.4),var(--electric),rgba(55,141,245,.4));box-shadow:0 0 .45rem rgba(55,141,245,.5)}
+.clock{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:.28rem;margin-inline:auto 1.25rem}
+html[dir="rtl"] .clock{margin-inline:auto 1.25rem;align-items:flex-end}
+.clock-time{font-size:1.2rem;font-weight:500;line-height:1;letter-spacing:.02em;color:#c3d0e0}
+.clock-time small{font-size:.66rem;margin-inline-start:.2rem;color:var(--text-3)}
+.clock-date{margin:0;font-size:.64rem;line-height:1;letter-spacing:.05em;color:var(--text-3)}
+.lang-btn,.gitex-badge{height:2.3rem;border-radius:.55rem;border:1px solid rgba(148,169,194,.28);background:linear-gradient(180deg,rgba(11,35,64,.55),rgba(4,16,32,.55));transition:border-color .25s var(--ease),background .25s var(--ease),color .25s var(--ease)}
+.lang-btn{padding:0 1rem;font-size:.86rem;font-weight:500;color:#c3d0e0;margin-inline:0 .6rem}
+html[dir="rtl"] .lang-btn{margin-inline:0 .6rem}
+.lang-btn:hover,.lang-btn:focus-visible{color:var(--platinum);border-color:rgba(148,169,194,.55);background:linear-gradient(180deg,rgba(17,46,82,.7),rgba(6,22,44,.7))}
+.gitex-badge{padding:0 1rem;font-size:.7rem;color:var(--platinum)}
+.gitex-badge::before{width:.34rem;height:.34rem;box-shadow:0 0 .4rem rgba(98,217,237,.7)}
+@media (max-width:760px){ .lang-btn,.gitex-badge{height:2rem} .lang-btn{padding:0 .7rem;font-size:.8rem;margin-inline:0 .45rem} html[dir="rtl"] .lang-btn{margin-inline:0 .45rem} .gitex-badge{padding:0 .65rem;font-size:.6rem} }
+
+/* left rail: even spacing, one quiet active state */
+@media (min-width:761px){
+  .rail-items{gap:1.05rem}
+  .rail-btn{transition:color .25s var(--ease),background-color .25s var(--ease)}
+  .rail-btn:hover{background:rgba(52,81,111,.16)}
+  .rail-btn.active{background:radial-gradient(circle at 50% 50%,rgba(55,141,245,.13),rgba(55,141,245,0) 70%)}
+  .rail-btn.active .ic{filter:drop-shadow(0 0 .3rem rgba(55,141,245,.45))}
+  .rail-btn.active::before{top:27%;bottom:27%;box-shadow:0 0 .45rem rgba(55,141,245,.55)}
+}
+
+/* hero background: a touch more depth, and the lower right lit softly where the wave meets the 50 */
+.v4{background:
+    radial-gradient(40% 48% at 76% 44%,rgba(14,40,74,.85),rgba(14,40,74,0) 72%),
+    radial-gradient(28% 32% at 76% 44%,rgba(55,141,245,.1),rgba(55,141,245,0) 70%),
+    radial-gradient(36% 26% at 82% 86%,rgba(110,60,190,.09),rgba(110,60,190,0) 72%),
+    radial-gradient(60% 70% at 18% 45%,rgba(2,9,19,.75),rgba(2,9,19,0) 72%),
+    linear-gradient(180deg,#041020 0%,#030e1d 58%,#020913 100%)}
+
+/* hero copy: solid white headline (unchanged), a calmer supporting line that still reads at distance */
+.v4-title{letter-spacing:-.04em}
+.v4-lede{margin-top:calc(1.6 * var(--u));max-width:20em;line-height:1.4;text-wrap:balance;letter-spacing:-.006em;color:#aebdd1}
+.v4-actions{margin-top:calc(3 * var(--u))}
+
+/* actions: the same height, radius, padding and type; the first stays the lead in blue, the second is a
+   confident outlined card in the same family, Fekra stays the clear tertiary. Hover: a 2px lift, a brighter
+   edge and one soft band of light crossing the card. */
+@media (min-width:761px){ .v4-actions{grid-template-columns:1fr 1fr} .v4-btn-gold{min-width:0} }
+.v4-btn{position:relative;overflow:hidden;isolation:isolate;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease),background .35s var(--ease),color .35s var(--ease)}
+.v4-btn::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transform:translateX(-110%);
+  background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.07) 50%,rgba(255,255,255,0) 70%)}
+.v4-btn:hover{transform:translateY(-2px)}
+.v4-btn:hover::after{transform:translateX(110%);transition:transform 1.1s var(--ease)}
+.v4-btn:active{transform:translateY(0) scale(.992)}
+.v4-label{font-size:1.4em;font-weight:500;letter-spacing:-.006em}
+.v4-btn-gold{border:1px solid rgba(150,200,255,.3);background:linear-gradient(180deg,#3a89ee 0%,#2c79df 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 .5rem 1.4rem rgba(20,80,180,.24)}
+.v4-btn-gold:hover{border-color:rgba(170,212,255,.5);background:linear-gradient(180deg,#4592f2 0%,#3181e6 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 .7rem 1.8rem rgba(20,80,180,.32)}
+.v4-btn-navy{color:var(--platinum);border:1px solid rgba(98,160,240,.5);background:linear-gradient(180deg,rgba(17,46,84,.78),rgba(9,28,54,.78));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 .5rem 1.4rem rgba(2,9,19,.28)}
+.v4-btn-navy:hover{border-color:rgba(130,185,250,.75);background:linear-gradient(180deg,rgba(22,56,100,.85),rgba(12,34,64,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 .7rem 1.8rem rgba(2,9,19,.34)}
+.v4-btn-navy .v4-ic{color:#8fc0ff}
+.v4-btn-navy .v4-go svg{opacity:1}
+.v4-btn-glass{border:1px solid rgba(148,169,194,.3);background:linear-gradient(180deg,rgba(11,35,64,.46),rgba(4,16,32,.46));box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.v4-btn-glass:hover{border-color:rgba(98,217,237,.45);background:linear-gradient(180deg,rgba(14,42,76,.6),rgba(6,20,40,.6))}
+.v4-btn-glass .v4-label span{color:var(--platinum)}
+@media (prefers-reduced-motion:reduce){ .v4-btn:hover{transform:none} .v4-btn::after{display:none} }
+

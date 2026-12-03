@@ -312,20 +312,22 @@ function paintAvatarInto(canvas, av) { const S = canvas.width; const x = canvas.
 
 /* =====================================================================
    HOME VISUAL: the SAS 50th anniversary centerpiece
-   Layers (each controlled on its own): a back canvas (soft illumination, energy pulses, the far
-   half of the orbits, data waves), the official anniversary mark as an image (never redrawn or
-   moved) and a front canvas (the near half of the orbits and the travelling particles).
+   Layers (each controlled on its own): a back canvas (soft illumination, a light pool under the mark,
+   the far half of the orbit, data waves), the official anniversary mark (never redrawn: an image, with
+   a blurred copy for the glow and a light sweep masked to its shape, both in CSS) and a front canvas
+   (the near half of the orbit and its particles). The mark floats very slowly in CSS while the orbit
+   stays put, which gives a quiet parallax.
    Decorative (aria-hidden). Runs only while the home view is on screen.
    ===================================================================== */
 const globe = (() => {
-  let back, bx, front, fx, hero, copy, acts, logo, W = 0, H = 0, raf = 0, active = false, geo = null;
+  let back, bx, front, fx, hero, copy, acts, mark, W = 0, H = 0, raf = 0, active = false, geo = null;
   const t0 = performance.now();
   const BLUE = [47, 123, 255], MAG = [232, 23, 122], CYAN = [98, 217, 237];
   const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
-  // two elliptical orbits around the mark (units of the mark's width), slightly different tilts and speeds
-  const ORBITS = [{ a: .86, b: .23, tilt: -.24, oy: .14, speed: .045, w: 1.6 }, { a: .76, b: .31, tilt: -.1, oy: .08, speed: -.03, w: 1.1 }];
-  const PARTS = Array.from({ length: 54 }, (_, i) => ({ o: i % 2, th: Math.random() * Math.PI * 2, sp: .6 + Math.random() * .8, r: .7 + Math.random() * 1.5 }));
+  // one fine elliptical orbit around the mark (units of the mark's width), turning slowly, with a few particles
+  const ORBITS = [{ a: .84, b: .22, tilt: -.2, oy: .16, speed: .028, w: 1.1 }];
+  const PARTS = Array.from({ length: 18 }, () => ({ o: 0, th: Math.random() * Math.PI * 2, sp: .7 + Math.random() * .6, r: .6 + Math.random() * 1.1 }));
 
   function layout() {
     const hr = hero.getBoundingClientRect(), cr = copy.getBoundingClientRect();
@@ -347,7 +349,7 @@ const globe = (() => {
   }
   function place() {
     const { Lw, cx, cy, mode } = geo, Lh = Lw * 313 / 380;
-    Object.assign(logo.style, { width: Lw + 'px', left: (cx - Lw / 2) + 'px', top: (cy - Lh / 2) + 'px', opacity: mode === 'behind' ? .35 : '' });
+    Object.assign(mark.style, { width: Lw + 'px', height: Lh + 'px', left: (cx - Lw / 2) + 'px', top: (cy - Lh / 2) + 'px', opacity: mode === 'behind' ? .35 : '' });
   }
   function resize() {
     if (!back) return;
@@ -369,8 +371,9 @@ const globe = (() => {
       // the colour runs blue → magenta round the ring; a soft pulse of light travels along it
       const k = (Math.cos(th - .9) + 1) / 2, col = mix(BLUE, MAG, k);
       let gap = ((th - head) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2); gap = Math.min(gap, Math.PI * 2 - gap);
-      const pulse = Math.exp(-gap * gap * 3), al = (near ? .32 : .14) + pulse * (near ? .5 : .25);
-      x.strokeStyle = rgba(col, al); x.lineWidth = O.w * (near ? 1 : .7) + pulse * 1.4;
+      const fade = .55 + .45 * Math.abs(Math.cos(th)); // thinner where the ring passes in front of / behind the mark
+      const pulse = Math.exp(-gap * gap * 2.2), al = ((near ? .2 : .07) + pulse * (near ? .42 : .16)) * fade;
+      x.strokeStyle = rgba(col, al); x.lineWidth = O.w * (near ? 1 : .6) + pulse * .9;
       x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx2, by2); x.stroke();
     }
   }
@@ -379,20 +382,23 @@ const globe = (() => {
     const t = REDUCED ? 6 : (now - t0) / 1000, { Lw, cx, cy } = geo, Lh = Lw * 313 / 380;
     bx.clearRect(0, 0, W, H); fx.clearRect(0, 0, W, H);
     if (geo.mode !== 'behind') {
-      // gentle illumination behind the mark: blue, warming to magenta towards the upper right; breathing slowly
-      const br = .85 + .15 * Math.sin(t * Math.PI * 2 / 8);
-      let g = bx.createRadialGradient(cx, cy, 0, cx, cy, Lw * .95); g.addColorStop(0, rgba(BLUE, .2 * br)); g.addColorStop(.55, rgba(BLUE, .07 * br)); g.addColorStop(1, rgba(BLUE, 0));
+      // gentle illumination behind the mark: blue, warming to magenta towards the upper right; it breathes
+      // slowly (10 s) and drifts a little, so the light seems to move round the object
+      const br = .88 + .12 * Math.sin(t * Math.PI * 2 / 10), dx = Math.sin(t * .11) * Lw * .03, dy = Math.cos(t * .09) * Lw * .02;
+      let g = bx.createRadialGradient(cx + dx, cy + dy, 0, cx + dx, cy + dy, Lw * .9); g.addColorStop(0, rgba(BLUE, .17 * br)); g.addColorStop(.55, rgba(BLUE, .06 * br)); g.addColorStop(1, rgba(BLUE, 0));
       bx.fillStyle = g; bx.fillRect(0, 0, W, H);
-      g = bx.createRadialGradient(cx + Lw * .32, cy - Lh * .32, 0, cx + Lw * .32, cy - Lh * .32, Lw * .55); g.addColorStop(0, rgba(MAG, .17 * br)); g.addColorStop(1, rgba(MAG, 0));
+      g = bx.createRadialGradient(cx + Lw * .3 - dx, cy - Lh * .3, 0, cx + Lw * .3 - dx, cy - Lh * .3, Lw * .5); g.addColorStop(0, rgba(MAG, .13 * br)); g.addColorStop(1, rgba(MAG, 0));
       bx.fillStyle = g; bx.fillRect(0, 0, W, H);
-      // an energy pulse leaves the mark every 8 s and fades as it widens
-      if (!REDUCED) { const p = (t % 8) / 8, r = Lw * (.45 + p * .75), a = Math.sin(p * Math.PI) * .07; bx.strokeStyle = rgba(mix(BLUE, MAG, p), a); bx.lineWidth = 2 + 10 * (1 - p); bx.beginPath(); bx.ellipse(cx, cy + Lh * .05, r, r * .62, -.12, 0, Math.PI * 2); bx.stroke(); }
-      // orbits: the far half behind the mark, the near half in front of it
+      // a soft pool of light under the mark, where it meets the data wave
+      bx.save(); bx.translate(cx, cy + Lh * .62); bx.scale(1, .2);
+      g = bx.createRadialGradient(0, 0, 0, 0, 0, Lw * .75); g.addColorStop(0, rgba(mix(BLUE, MAG, .35), .2 * br)); g.addColorStop(1, rgba(BLUE, 0));
+      bx.fillStyle = g; bx.beginPath(); bx.arc(0, 0, Lw * .75, 0, 7); bx.fill(); bx.restore();
+      // the orbit: the far half behind the mark, the near half in front of it
       ORBITS.forEach((_, o) => { drawOrbit(bx, o, t, false); drawOrbit(fx, o, t, true); });
       PARTS.forEach(p => {
         const th = p.th + t * ORBITS[p.o].speed * p.sp * Math.PI * 2, [px, py, d] = onOrbit(p.o, th), x = d > 0 ? fx : bx;
-        const col = mix(CYAN, MAG, (Math.cos(th - .9) + 1) / 2), a = d > 0 ? .85 : .35, r = p.r * (d > 0 ? 1 : .7);
-        x.fillStyle = rgba(col, a * .25); x.beginPath(); x.arc(px, py, r * 3.2, 0, 7); x.fill();
+        const col = mix(CYAN, MAG, (Math.cos(th - .9) + 1) / 2), a = (d > 0 ? .8 : .28) * (.75 + .25 * Math.sin(t * 1.3 + p.th * 5)), r = p.r * (d > 0 ? 1 : .7);
+        x.fillStyle = rgba(col, a * .22); x.beginPath(); x.arc(px, py, r * 3.4, 0, 7); x.fill();
         x.fillStyle = rgba([235, 246, 255], a); x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
       });
     }
@@ -402,7 +408,8 @@ const globe = (() => {
       const depth = r / (rows - 1), amp = H * (.018 + .012 * depth);
       for (let xx = W * .04; xx < W; xx += step) {
         const u = xx / W, rise = (u * u) * (H * .1), y = top + depth * (H - top) * .7 - rise + Math.sin(u * 7.5 + t * .35 + r * .42) * amp + Math.sin(u * 3.1 - t * .22) * amp * .6;
-        const col = mix(BLUE, MAG, Math.max(0, (u - .5) / .5)), a = (.12 + .68 * Math.pow(1 - depth, 1.4)) * Math.min(1, u * 2.5) * (geo.mode === 'side' ? 1 : .75), sz = 1.4 + (1 - depth) * .9;
+        const under = geo.mode === 'side' ? 1 - .3 * Math.exp(-Math.pow((xx - cx) / (Lw * .7), 2)) : 1; // a little quieter under the mark
+        const col = mix(BLUE, MAG, Math.max(0, (u - .5) / .5)), a = (.1 + .6 * Math.pow(1 - depth, 1.4)) * Math.min(1, u * 2.5) * under * (geo.mode === 'side' ? 1 : .75), sz = 1.4 + (1 - depth) * .9;
         bx.fillStyle = rgba(col, a); bx.fillRect(xx, y, sz, sz);
       }
     }
@@ -411,7 +418,7 @@ const globe = (() => {
   return {
     init() {
       back = $('#annivBack'); bx = back.getContext('2d'); front = $('#annivFront'); fx = front.getContext('2d');
-      hero = $('#hero'); copy = $('.v4-copy'); acts = $('.v4-actions'); logo = $('#annivLogo');
+      hero = $('#hero'); copy = $('.v4-copy'); acts = $('.v4-actions'); mark = $('#annivMark');
       const ro = new ResizeObserver(resize); ro.observe(hero); ro.observe(copy);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
       resize();
@@ -2096,8 +2103,8 @@ function tickerHTML() {
   const items = [...DATA.news].sort((a, b) => a.days - b.days);
   return hidden => `<div class="tk-run"${hidden ? ' aria-hidden="true"' : ''}>${items.map(n => `<button class="tk-item" data-action="open-news" data-id="${n.id}"${hidden ? ' tabindex="-1"' : ''}><span class="tk-cat">${esc(tr(CAT_LABEL[n.cat]))}</span>${esc(n.title)}</button><i class="tk-sep" aria-hidden="true"></i>`).join('')}${DATA.meta.newsIsSample ? `<span class="tk-note">${tr('Sample headlines')}</span><i class="tk-sep" aria-hidden="true"></i>` : ''}</div>`;
 }
-// a constant reading speed whatever the screen size or number of headlines
-function tickerPace() { const track = $('#tickerTrack'), run = track.firstElementChild; if (!run) return; const w = run.getBoundingClientRect().width, rem = parseFloat(getComputedStyle(document.documentElement).fontSize); if (w) track.style.animationDuration = `${(w / (rem * 4.6)).toFixed(1)}s`; }
+// a constant, unhurried reading speed (about 3.9 rem a second) whatever the screen size or number of headlines
+function tickerPace() { const track = $('#tickerTrack'), run = track.firstElementChild; if (!run) return; const w = run.getBoundingClientRect().width, rem = parseFloat(getComputedStyle(document.documentElement).fontSize); if (w) track.style.animationDuration = `${(w / (rem * 3.9)).toFixed(1)}s`; }
 function renderTicker() {
   const run = tickerHTML(), html = run(false) + run(true);
   if (html === NEWS.html) return; // unchanged: keep the crawl running smoothly
