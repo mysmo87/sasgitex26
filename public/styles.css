@@ -2104,8 +2104,8 @@ body.offline [data-view="fekra"]{display:none!important}
 
 /* =========================================================
    HOME HERO: four actions in a 2x2 grid (phones: one column, same order).
-   Top row, the two main experiences in the same SAS blue: Start Your Own Journey, Fekra.
-   Bottom row, quieter outlined glass: Meet Your AI Copilot, Explore AI Destinations.
+   All four in the same outlined glass (v4-sec), journey and Fekra on the top row. v4-pri, the solid SAS blue, is
+   kept for a button that should stand out again.
    All four share one size, radius, type and icon size; scoped to the home hero only.
    ========================================================= */
 #view-home .v4-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}
