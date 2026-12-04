@@ -2101,3 +2101,28 @@ html[dir="rtl"] #view-home .v4-copy::before,html[dir="rtl"] #view-home .v4-copy:
 
 /* the booth's offline backup copy (OFFLINE_MODE): Fekra needs the internet, so its entry points are hidden */
 body.offline [data-view="fekra"]{display:none!important}
+
+/* =========================================================
+   HOME HERO: four actions in a 2x2 grid (phones: one column, same order).
+   Top row, the two main experiences in the same SAS blue: Start Your Own Journey, Fekra.
+   Bottom row, quieter outlined glass: Meet Your AI Copilot, Explore AI Destinations.
+   All four share one size, radius, type and icon size; scoped to the home hero only.
+   ========================================================= */
+#view-home .v4-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}
+#view-home .v4-actions .v4-btn{grid-column:auto;min-width:0;height:calc(4.9 * var(--u))}
+#view-home .v4-actions .v4-btn .v4-label{font-weight:500}
+#view-home .v4-actions .v4-btn.v4-pri{color:#fff;background:linear-gradient(180deg,#4a9bf8 0%,#2f7fe8 58%,#3b89f2 100%);
+  border:1px solid rgba(150,200,255,.55);box-shadow:inset 0 1px 0 rgba(220,236,255,.4),0 .9em 2.4em rgba(1,6,20,.28)}
+#view-home .v4-actions .v4-btn.v4-pri:hover{background:linear-gradient(180deg,#56a3fa 0%,#3789ee 58%,#4592f5 100%);border-color:rgba(150,200,255,.55);box-shadow:inset 0 1px 0 rgba(220,236,255,.55),0 .9em 2.6em rgba(1,6,20,.34)}
+#view-home .v4-actions .v4-btn.v4-pri .v4-ic,#view-home .v4-actions .v4-btn.v4-pri .v4-label b,#view-home .v4-actions .v4-btn.v4-pri .v4-label span{color:#fff}
+#view-home .v4-actions .v4-btn.v4-pri .v4-label i{opacity:.55}
+#view-home .v4-actions .v4-btn.v4-sec{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:1px solid rgba(190,215,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+#view-home .v4-actions .v4-btn.v4-sec:hover{border-color:rgba(225,238,255,.6);background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04))}
+#view-home .v4-actions .v4-btn.v4-sec .v4-ic{color:#9cc7ff}
+/* offline backup (Fekra hidden): the journey takes the whole top row */
+body.offline #view-home .v4-actions .v4-btn[data-action="start-journey"]{grid-column:1/-1}
+@media (max-width:760px){
+  #view-home .v4-actions{grid-template-columns:1fr}
+  #view-home .v4-actions .v4-btn{height:3.3rem}
+  #view-home .v4-copy{margin-bottom:1.25rem} /* the whole panel clears the bottom navigation when scrolled */
+}

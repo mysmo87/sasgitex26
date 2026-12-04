@@ -53,6 +53,7 @@
     "Build your journey in under 2 minutes and take home a personalised Agentic AI Passport.": "ابنِ رحلتك في أقل من دقيقتين واحصل على جواز الذكاء الاصطناعي الوكيل الخاص بك.",
     "View my journey": "عرض رحلتي",
     "Start My AI Journey": "ابدأ رحلتي في الذكاء الاصطناعي",
+    "Start Your Own Journey": "ابدأ رحلتك الخاصة",
     "Today at the booth": "اليوم في الجناح",
     "Full schedule": "الجدول الكامل",
     "Live now": "مباشر الآن",
