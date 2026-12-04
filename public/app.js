@@ -452,6 +452,7 @@ function renderNav() {
 const RENDER = { home: () => {}, experiences: renderExperiences, industries: renderIndustries, news: renderNews, demos: renderDemos, tracks: renderTracks, sessions: renderSessions, ask: renderAskSide, journey: renderJourney, about: renderAbout };
 function navigate(view) {
   if (!VIEWS.includes(view) || (view === 'fekra' && CONFIG.offline)) view = 'home'; // Fekra needs the internet
+  if (VISIT.start && view !== state.view) { VISIT.views += 1; sendEvent('page_viewed', { page: view }); }
   state.view = view; document.body.dataset.view = view;
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
   const navId = NAV_OF[view] || view;
@@ -1016,7 +1017,7 @@ function answer(q) {
 
 function chatInit() {
   const node = $('#chatTpl').content.firstElementChild.cloneNode(true); hydrateIcons(node); $('#chatLarge').appendChild(node);
-  $('#chatForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatInput').value; if (state.chat.busy) { toast(tr('One moment — the assistant is still answering.')); return; } $('#chatInput').value = ''; updateSend(); sendQuestion(v); });
+  $('#chatForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatInput').value; if (state.chat.busy) { toast(tr('One moment — the assistant is still answering.')); return; } $('#chatInput').value = ''; updateSend(); if (v.trim()) sendEvent('assistant_asked', { how: 'typed' }); sendQuestion(v); });
   $('#chatInput').addEventListener('input', updateSend);
   chatWelcome();
 }
@@ -1145,8 +1146,9 @@ function openWizard(opts = {}) {
   w.step = opts.step || 1; w.open = true;
   hideOverlay('modal'); $('#wizard').classList.add('open'); renderWizard(); updateGlobe();
 }
-function closeWizard() { stopCamera(); state.wizard.open = false; state.wizard.token++; $('#wizard').classList.remove('open'); updateGlobe(); if (state.view === 'journey') renderJourney(); }
-function wizGo(step) { stopCamera(); state.wizard.step = step; renderWizard(); $('#wizBody').scrollTop = 0; }
+function closeWizard() { if (state.wizard.open && state.wizard.step <= 3) sendEvent('wizard_closed', { step: state.wizard.step }); stopCamera(); state.wizard.open = false; state.wizard.token++; $('#wizard').classList.remove('open'); updateGlobe(); if (state.view === 'journey') renderJourney(); }
+const WIZ_STEP = { 4: 'journey', 5: 'passport_form', 6: 'passport_ready' };
+function wizGo(step) { if (WIZ_STEP[step] && step > (state.wizard.reached || 0)) { state.wizard.reached = step; sendEvent('wizard_step', { step: WIZ_STEP[step] }); } stopCamera(); state.wizard.step = step; renderWizard(); $('#wizBody').scrollTop = 0; }
 /* screens 1 and 2: selectable cards (one role, one experience level, any number of interests) */
 function wqCard(action, id, icon, label, desc, on, cls = '', rec = false) {
   return `<button class="wq-card${cls}${on ? ' sel' : ''}" data-action="${action}" data-id="${id}" aria-pressed="${on}"><span class="wq-ic">${ic(icon)}</span><span class="wq-txt"><b>${esc(label)}</b><small>${esc(desc)}</small>${rec ? `<span class="wq-rec">${ic('spark')}${tr('Recommended')}</span>` : ''}</span><span class="wq-check" aria-hidden="true">${ic('check')}</span></button>`;
@@ -1422,10 +1424,73 @@ function buildPassport(prev) {
    POST /api/passports creates it under the passport number and returns a private key; the QR code then carries
    both, so scanning it later opens the saved passport on the visitor's phone. Editing updates it; unticking deletes it. */
 /* anonymous interaction counts for the staff page (no name, email or photo); never blocks the visitor */
+/* events wait a few seconds and go together (POST api/events { events: [...] }), so counting never slows the kiosk */
+const EVENTQ = [];
 function sendEvent(type, fields = {}) {
   if (!CONFIG.served) return;
-  try { fetch('api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type, ...fields }), keepalive: true }).catch(() => {}); } catch { /* ignore */ }
+  EVENTQ.push({ type, ...fields });
+  if (EVENTQ.length >= 25) flushEvents(); else if (!flushEvents.timer) flushEvents.timer = setTimeout(flushEvents, 4000);
 }
+function flushEvents() {
+  clearTimeout(flushEvents.timer); flushEvents.timer = 0;
+  while (EVENTQ.length) {
+    const events = EVENTQ.splice(0, 50);
+    try { fetch('api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ events }), keepalive: true }).catch(() => {}); } catch { /* ignore */ }
+  }
+}
+addEventListener('pagehide', flushEvents);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushEvents(); });
+
+/* ---------- what visitors do (anonymous: see server/interactions.js) ----------
+   A visit starts with the first tap after the kiosk was cleared and ends when it is cleared again (reset button,
+   inactivity, or Done after the passport). Only ids from the booth's own lists are sent, never anything typed. */
+const VISIT = { start: 0, views: 0 };
+function visitTouch() { if (!VISIT.start) { VISIT.start = Date.now(); VISIT.views = 0; sendEvent('visit_started', { lang: I18N.lang }); } }
+function visitEnd(reason) {
+  if (!VISIT.start) return;
+  const until = reason === 'idle' ? Math.min(Date.now(), lastActivity) : Date.now(); // a visitor who walked away left at their last tap
+  sendEvent('visit_ended', { reason, seconds: Math.max(0, Math.round((until - VISIT.start) / 1000)), views: VISIT.views, lang: I18N.lang });
+  VISIT.start = 0; flushEvents();
+}
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, visitTouch, true));
+let lastFeatured = null; // the featured industry on screen (its sections are counted against it)
+function trackAction(a, d, el) {
+  const from = () => ({ home: 'home', experiences: 'experiences', journey: 'journey', ask: 'ask' }[state.view] || 'other');
+  switch (a) {
+    case 'nav': if (state.view === 'home' && el.closest('#view-home') && ['ask', 'experiences', 'industries', 'fekra'].includes(d.view)) sendEvent('home_action', { action: d.view }); break;
+    case 'start-journey': if (state.view === 'home' && el.closest('#view-home')) sendEvent('home_action', { action: 'journey' }); sendEvent('wizard_started', { from: from() }); break;
+    case 'personalize': sendEvent('wizard_started', { from: 'track', track: d.id }); break;
+    case 'open-track': sendEvent('track_opened', { track: d.id }); break;
+    case 'open-course': sendEvent('course_opened', { course: d.id }); break;
+    case 'open-demo': sendEvent('demo_opened', { demo: d.id }); break;
+    case 'open-session': sendEvent('session_opened', { session: d.id }); break;
+    case 'open-news': sendEvent('news_opened', { news: d.id }); break;
+    case 'open-industry': sendEvent('industry_opened', { industry: d.id }); break;
+    case 'ask': sendEvent('assistant_asked', { how: 'suggested' }); break;
+    case 'lang': sendEvent('lang_switched', { lang: I18N.lang === 'ar' ? 'en' : 'ar' }); break;
+    case 'wiz-next': if (state.wizard.role && state.wizard.experience) sendEvent('wizard_step', { step: 'interests' }); break;
+    case 'wiz-generate': {
+      const w = state.wizard; if (!w.interests.length) break;
+      const rec = RULES.recommendedInterests(w.role, w.experience, DATA);
+      sendEvent('wizard_step', { step: 'generate' });
+      w.interests.forEach(i => sendEvent('interest_selected', { interest: i, recommended: rec.includes(i) }));
+      break;
+    }
+    case 'pp-download': sendEvent('passport_downloaded'); break;
+    case 'qr-open': sendEvent('qr_previewed'); break;
+    case 'fk-review': sendEvent('fekra_review'); break;
+  }
+}
+/* the Explore AI Destinations and role-path sections handle their own taps */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-ind-open],[data-ind-tab],[data-rp-role],a.tk-live');
+  if (!t) return;
+  const d = t.dataset;
+  if ('indOpen' in d) { lastFeatured = d.indOpen; sendEvent('industry_opened', { industry: d.indOpen }); }
+  else if ('indTab' in d) sendEvent('industry_tab', { industry: lastFeatured, tab: d.indTab });
+  else if ('rpRole' in d) sendEvent('role_path_opened', { path: d.rpRole });
+  else if (t.matches('a.tk-live')) sendEvent('news_opened', { live: true });
+}, true);
 const ppWantSave = () => ppSaveMode() === 'always' || (ppSaveMode() !== 'off' && state.draft.save);
 function ppSaveMode() { const c = CONFIG.passport; return CONFIG.served && c && c.storage && c.storage.available ? c.save : 'off'; }
 const ppDays = () => (CONFIG.passport && CONFIG.passport.retentionDays) || 180;
@@ -1842,14 +1907,15 @@ function passportActionsHTML(inWizard) {
 function downloadPassport() {
   if (!state.passport) return;
   const fail = () => toast(tr('Image export isn’t available in this browser — please take a photo of the screen instead.'));
+  const pass = state.passport; // kept: tapping Done right after Download clears the kiosk before the image is ready
   fontsReady().then(() => {
     try {
-      const cv = document.createElement('canvas'); drawPassport(cv, state.passport);
+      const cv = document.createElement('canvas'); drawPassport(cv, pass);
       if (!cv.toBlob) { fail(); return; }
       cv.toBlob(b => {
         if (!b) { fail(); return; }
         const url = URL.createObjectURL(b), a = document.createElement('a');
-        a.href = url; a.download = `AI-Learning-Passport-${state.passport.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'Visitor'}.png`;
+        a.href = url; a.download = `AI-Learning-Passport-${pass.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'Visitor'}.png`;
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
         toast(tr('Passport saved as a PNG image.'));
       }, 'image/png');
@@ -1977,6 +2043,7 @@ window.kioskSetLang = (lang, opts) => setLang(lang, opts);
 function resetExperience(silent) {
   stopCamera(); aiCancel(); bigscreen.stop();
   ['modal', 'confirm', 'idle'].forEach(hideOverlay);
+  if (state.wizard.open && state.wizard.step <= 3) sendEvent('wizard_closed', { step: state.wizard.step }); // left before the journey was made
   $('#wizard').classList.remove('open');
   const keepView = state.view;
   state = freshState(); buildSchedule();
@@ -2001,10 +2068,10 @@ function idleTick() {
   if (state.view === 'fekra' && CONFIG.fekra && window.fekraHasWork && window.fekraHasWork()) { IDLE_RESET = Math.max(IDLE_RESET, CONFIG.fekra.idleResetSeconds || 0); IDLE_WARN = IDLE_RESET - (CONFIG.idleResetSeconds - CONFIG.idleWarnSeconds); }
   const idle = (Date.now() - lastActivity) / 1000;
   if (isPristine()) {
-    if (idle >= IDLE_RESET && (state.view !== 'home' || $('#modal').classList.contains('open') || state.chat.busy)) { resetExperience(true); lastActivity = Date.now(); }
+    if (idle >= IDLE_RESET && (state.view !== 'home' || $('#modal').classList.contains('open') || state.chat.busy)) { visitEnd('idle'); resetExperience(true); lastActivity = Date.now(); }
     return;
   }
-  if (idle >= IDLE_RESET) { resetExperience(true); lastActivity = Date.now(); toast(tr('Session cleared after inactivity. Welcome to Agentic AI: Unleash Your Agent!')); }
+  if (idle >= IDLE_RESET) { visitEnd('idle'); resetExperience(true); lastActivity = Date.now(); toast(tr('Session cleared after inactivity. Welcome to Agentic AI: Unleash Your Agent!')); }
   else if (idle >= IDLE_WARN) { $('#idleCount').textContent = Math.ceil(IDLE_RESET - idle); if (!$('#idle').classList.contains('open')) showOverlay('idle'); }
 }
 
@@ -2025,7 +2092,7 @@ const ACTIONS = {
   'chat-clear': () => chatWelcome(),
   lang: () => setLang(I18N.lang === 'ar' ? 'en' : 'ar'),
   mic: () => toast(tr('Voice input isn’t enabled in this demo — please type your question or tap a suggestion.')),
-  reset: () => resetExperience(false),
+  reset: () => { visitEnd('reset'); resetExperience(false); },
   'idle-continue': () => { lastActivity = Date.now(); hideOverlay('idle'); },
   'news-filter': d => { state.newsFilter = d.filter; if (d.clear) { state.newsQuery = ''; $('#newsSearch').value = ''; } renderNewsResults(); },
   'track-filter': d => { state.trackFilter = d.filter; renderTracks(); },
@@ -2045,7 +2112,7 @@ const ACTIONS = {
   'wiz-passport': () => wizGo(5),
   'wiz-passport-open': () => openWizard({ step: 5 }),
   'wiz-step': d => wizGo(+d.id),
-  'wiz-done': () => { resetExperience(true); toast(tr('Thank you! Your passport is ready on your phone. Ready for the next visitor.')); }, // public kiosk: clear everything for the next visitor
+  'wiz-done': () => { visitEnd('done'); resetExperience(true); toast(tr('Thank you! Your passport is ready on your phone. Ready for the next visitor.')); }, // public kiosk: clear everything for the next visitor
   'ava-tab': d => { state.draft.tab = d.id; if (d.id === 'ai' && state.draft.ai.result && !(state.draft.avatar.kind === 'photo' && state.draft.avatar.ai)) { const img = new Image(); img.onload = () => { state.draft.avatar = { kind: 'photo', img, ai: true }; updateAvaPreview(); }; img.src = state.draft.ai.result; } $$('.tab').forEach(t => { const on = t.dataset.id === d.id; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); }); renderAvaPanel(); },
   'ava-pick': d => { state.draft.avatar = { kind: 'preset', id: d.id }; $$('.ava-opt').forEach(b => b.classList.toggle('sel', b.dataset.id === d.id)); updateAvaPreview(); },
   'ava-upload': () => $('#fileInput').click(),
@@ -2056,7 +2123,9 @@ const ACTIONS = {
   'ai-retake': () => { const a = state.draft.ai; a.source = null; a.result = null; a.error = ''; if (state.draft.avatar.ai) state.draft.avatar = { kind: 'preset', id: 'orbit' }; renderAvaPanel(); },
   'pp-generate': async (d, btn) => {
     if (!validateDraft()) { renderPassportForm(); const f = $('.field.err input, .pp-consent.err input'); if (f) f.focus(); return; }
+    const firstTime = !state.passport;
     state.passport = buildPassport(state.passport);
+    if (firstTime) { const av = state.passport.avatar || {}; sendEvent('passport_generated', { track: state.journey.primary.id, level: DATA_EN.levels[state.journey.level], avatar: av.ai ? 'ai' : av.kind === 'photo' ? 'photo' : 'preset', saved: ppWantSave() }); }
     if (ppWantSave() || state.passport.saved) {
       if (btn) { btn.disabled = true; btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${tr('Saving your passport…')}`; }
       await syncSavedPassport();
@@ -2076,7 +2145,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
   if (!el) { if (e.target.id === 'modal') hideOverlay('modal'); else if (e.target.id === 'confirm') ACTIONS['confirm-cancel'](); return; }
   if (el.disabled) return;
-  const fn = ACTIONS[el.dataset.action]; if (fn) { e.preventDefault(); fn(el.dataset, el, e); }
+  const fn = ACTIONS[el.dataset.action]; if (fn) { e.preventDefault(); try { trackAction(el.dataset.action, el.dataset, el); } catch { /* counting never blocks a tap */ } fn(el.dataset, el, e); }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {

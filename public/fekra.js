@@ -486,6 +486,7 @@
   function send(text) {
     text = String(text || '').replace(/\s+$/, '').slice(0, MAX_INPUT).trim();
     if (!text || fk.busy || !available()) return;
+    if (typeof sendEvent === 'function') sendEvent('fekra_message'); // counted, never the text
     fk.messages.push({ role: 'user', text, snapshot: snapshot() });
     const i = $('#fkInput'); i.value = ''; grow();
     fk.tab = 'chat'; fk.mode = 'chat';
@@ -529,6 +530,7 @@
   }
   async function runResearch({ focus }) {
     if (fk.researching || !available() || !hasIdea()) return;
+    if (typeof sendEvent === 'function') sendEvent('fekra_research');
     const epoch = fk.epoch;
     fk.researching = true; fk.researchError = null; fk.researchStep = 0; fk.researchForm = false; render();
     clearInterval(researchTimer); researchTimer = setInterval(() => { fk.researchStep += 1; renderActivity(); const pa = $('#fkPanel .fk-panel-activity'); if (pa) pa.innerHTML = activityHTML(true); }, 14000);

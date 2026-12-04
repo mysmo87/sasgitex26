@@ -46,6 +46,8 @@ const PDF_MAX_BYTES = 12 * 1024 * 1024; // a larger PDF is not kept; the email a
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 const PASSPORT_MAX_BODY = 2200 * 1024; // the passport image (JPEG, base64) plus the visitor's details
 const EVENT_MAX_BODY = 2 * 1024; // one anonymous kiosk event
+const EVENTS_BATCH_MAX = 60;       // the kiosk sends its events in small batches
+const EVENTS_MAX_BODY = 24 * 1024;
 const AVATAR_MAX_BODY = 1500 * 1024; // the visitor's photo (512 px JPEG, base64) for the AI avatar
 
 const CSP = [
@@ -137,6 +139,7 @@ function csvCell(v) {
 
 function createApp({ config, recommender, fekra, store, passports, avatar = null, interactions = null, news, rules, content, catalog = { courses: [] }, logger, publicDir, version }) {
   const limiter = createRateLimiter(config.rateLimitPerMinute);
+  const eventLimiter = createRateLimiter(Math.max(120, config.rateLimitPerMinute * 4)); // its own budget, so counting never blocks a journey or passport
   const root = path.resolve(publicDir);
   const startedAt = Date.now();
 
@@ -316,14 +319,17 @@ function createApp({ config, recommender, fekra, store, passports, avatar = null
   /* ---------- anonymous interaction log ---------- */
   async function handleEvent(req, res) {
     if (!sameOrigin(req)) return sendJson(res, 403, { error: 'Cross-origin requests are not allowed.' });
-    const rl = limiter.take(clientIp(req, config.trustProxy));
+    const rl = eventLimiter.take(clientIp(req, config.trustProxy));
     if (!rl.ok) return sendJson(res, 429, { error: 'Too many requests. Please wait a moment.' }, { 'Retry-After': String(rl.retryAfter) });
     let body;
-    try { body = await readJsonBody(req, EVENT_MAX_BODY); } catch (e) { return sendJson(res, e.status || 400, { error: e.message }); }
+    try { body = await readJsonBody(req, EVENTS_MAX_BODY); } catch (e) { return sendJson(res, e.status || 400, { error: e.message }); }
     if (!interactions) return sendJson(res, 503, { error: 'Interaction log unavailable.', reason: 'no_store' });
-    if (!interactions.acceptsFromClient(body.type)) return sendJson(res, 400, { error: 'Unknown event.', reason: 'bad_event' });
-    interactions.record(body.type, body);
-    return sendJson(res, 202, { ok: true });
+    // one event { type, ... } or a batch { events: [{ type, ... }, ...] }; unknown types are skipped
+    const list = Array.isArray(body.events) ? body.events.slice(0, EVENTS_BATCH_MAX) : [body];
+    let accepted = 0;
+    for (const ev of list) if (ev && typeof ev === 'object' && interactions.acceptsFromClient(ev.type)) { interactions.record(ev.type, ev); accepted += 1; }
+    if (!accepted && !Array.isArray(body.events)) return sendJson(res, 400, { error: 'Unknown event.', reason: 'bad_event' });
+    return sendJson(res, 202, { ok: true, accepted });
   }
   async function handleInteractions(req, res) {
     if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'GET' });
@@ -334,11 +340,19 @@ function createApp({ config, recommender, fekra, store, passports, avatar = null
       const tz = config.kiosk.eventTimezone;
       const local = iso => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso)).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`; };
       const title = (list, id) => { const x = (list || []).find(t => t.id === id); return x ? (x.title || x.label) : (id || ''); };
-      const cols = ['time', 'event', 'role', 'experience', 'track', 'secondTrack', 'level', 'recommendedBy', 'avatar', 'session'];
+      const N = (map, id) => (id && (map || {})[id]) || id || '';
+      const s = await interactions.summary(), names = s.names || {};
+      const cols = ['time', 'event', 'role', 'experience', 'track', 'secondTrack', 'level', 'recommendedBy', 'avatar', 'session',
+        'language', 'page', 'button', 'step', 'endedBy', 'seconds', 'interest', 'recommended', 'demo', 'course', 'headline', 'industry', 'industrySection', 'rolePath', 'askedBy', 'saved', 'startedFrom'];
+      const yes = v => (v === true ? 'yes' : v === false ? 'no' : '');
       const rows = (await interactions.list()).map(ev => ({
         time: local(ev.at), event: ev.type, role: ev.role ? title(content.roles, ev.role) : '', experience: ev.experience ? title(content.experience, ev.experience) : '',
         track: ev.track ? title(content.tracks, ev.track) : '', secondTrack: ev.secondTrack ? title(content.tracks, ev.secondTrack) : '', level: ev.level || '',
-        recommendedBy: ev.source === 'ai' ? 'AI' : ev.source === 'rules' ? 'Booth rules' : '', avatar: ev.avatar || '', session: ev.session ? title(content.sessions, ev.session) : ''
+        recommendedBy: ev.source === 'ai' ? 'AI' : ev.source === 'rules' ? 'Booth rules' : '', avatar: ev.avatar || '', session: ev.session ? title(content.sessions, ev.session) : '',
+        language: ev.lang === 'ar' ? 'Arabic' : ev.lang === 'en' ? 'English' : '', page: ev.page || '', button: ev.action || '', step: ev.step != null ? String(ev.step) : '', endedBy: ev.reason || '',
+        seconds: ev.seconds != null ? String(ev.seconds) : '', interest: N(names.interests, ev.interest), recommended: yes(ev.recommended), demo: N(names.demos, ev.demo), course: N(names.courses, ev.course),
+        headline: ev.news ? N(names.news, ev.news) : ev.live ? 'Live headline' : '', industry: N(names.industries, ev.industry), industrySection: ev.tab || '', rolePath: N(names.rolePaths, ev.path),
+        askedBy: ev.how || '', saved: yes(ev.saved), startedFrom: ev.from || ''
       }));
       const csv = '\ufeff' + [cols.join(','), ...rows.map(r => cols.map(c => csvCell(r[c])).join(','))].join('\r\n') + '\r\n';
       res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="agentic-ai-interactions-${new Date().toISOString().slice(0, 10)}.csv"` });
@@ -381,7 +395,12 @@ function createApp({ config, recommender, fekra, store, passports, avatar = null
       passport: r.ref, created: r.createdAt, name: r.visitor.name, email: r.visitor.email, organization: r.visitor.org,
       track: trackTitle(r.journey.track), secondTrack: trackTitle(r.journey.secondary), level: (content.levels || [])[r.journey.level] || '',
       attended: sessionTitle(r.attended), courses: r.journey.stages.flatMap(s => s.courses).map(courseTitle).join('; '),
-      recommendedBy: r.journey.source === 'ai' ? 'AI' : 'Booth rules', consentAt: r.consent && r.consent.at, deleteAfter: r.expiresAt, image: !!r.image
+      recommendedBy: r.journey.source === 'ai' ? 'AI' : 'Booth rules', consentAt: r.consent && r.consent.at, deleteAfter: r.expiresAt, image: !!r.image,
+      // the full record the visitor agreed to save, for the details view
+      updated: r.updatedAt, summary: r.journey.summary || '', consentText: (r.consent && r.consent.text) || '',
+      avatar: r.avatar === 'photo' ? 'Photo or AI 3D Traveler' : String(r.avatar || '').startsWith('preset') ? 'Preset avatar' : '',
+      stages: (r.journey.stages || []).map(st => ({ stage: { discover: 'Discover', learn: 'Learn', practice: 'Practice', innovate: 'Innovate' }[st.key] || st.key, topic: st.topic || '', next: st.next || '',
+        courses: (st.courses || []).map(ref => { const c = (catalog.courses || []).find(x => x.ref === ref); return c ? { title: c.title, provider: c.provider, level: c.level, url: c.url } : { title: ref }; }) }))
     };
   }
   function staffAuthorized(req) {
@@ -439,7 +458,7 @@ function createApp({ config, recommender, fekra, store, passports, avatar = null
         const rows = (await passports.list()).map(staffRow);
         logger.info('passport_export', { rows: rows.length });
         if (new URL(req.url, 'http://localhost').searchParams.get('format') === 'csv') {
-          const cols = ['passport', 'created', 'name', 'email', 'organization', 'track', 'secondTrack', 'level', 'attended', 'courses', 'recommendedBy', 'consentAt', 'deleteAfter'];
+          const cols = ['passport', 'created', 'name', 'email', 'organization', 'track', 'secondTrack', 'level', 'attended', 'courses', 'recommendedBy', 'consentAt', 'deleteAfter', 'updated', 'avatar', 'summary'];
           const csv = '\ufeff' + [cols.join(','), ...rows.map(r => cols.map(c => csvCell(r[c])).join(','))].join('\r\n') + '\r\n';
           res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="agentic-ai-passports-${new Date().toISOString().slice(0, 10)}.csv"` });
           return res.end(csv);

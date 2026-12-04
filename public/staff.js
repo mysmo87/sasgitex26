@@ -42,13 +42,57 @@
   function render() {
     const q = $('sFilter').value.trim().toLowerCase();
     const shown = q ? rows.filter(r => [r.name, r.email, r.organization, r.track, r.passport].join(' ').toLowerCase().includes(q)) : rows;
-    $('sRows').replaceChildren(...shown.map(r => {
+    $('sRows').replaceChildren(...shown.flatMap(r => {
       const tr = document.createElement('tr');
-      tr.append(imageCell(r), cell(r.passport, 'mono'), cell(when(r.created)), cell(r.name), cell(r.email), cell(r.organization), cell(r.track), cell(r.level), cell(r.attended), cell(day(r.deleteAfter)));
-      return tr;
+      const refCell = cell(r.passport, 'mono'), more = el('button', 's-more', 'Details');
+      more.type = 'button'; more.setAttribute('aria-expanded', String(openRows.has(r.passport)));
+      more.addEventListener('click', () => { if (openRows.has(r.passport)) openRows.delete(r.passport); else openRows.add(r.passport); render(); });
+      refCell.append(more);
+      tr.append(imageCell(r), refCell, cell(when(r.created)), cell(r.name), cell(r.email), cell(r.organization), cell(r.track), cell(r.level), cell(r.attended), cell(day(r.deleteAfter)));
+      return openRows.has(r.passport) ? [tr, detailRow(r)] : [tr];
     }));
     $('sCount').textContent = q ? `${shown.length} of ${rows.length} saved passports` : `${rows.length} saved passport${rows.length === 1 ? '' : 's'}`;
   }
+  /* ---------- a saved passport in full: everything the visitor agreed to save ---------- */
+  const openRows = new Set();
+  const LEVEL = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
+  function detailRow(r) {
+    const tr = document.createElement('tr'); tr.className = 's-detail';
+    const td = document.createElement('td'); td.colSpan = 10;
+    const wrap = el('div', 's-det'), pic = el('div', 's-det-img'), body = el('div');
+    if (r.image) {
+      const img = document.createElement('img'); img.alt = `Passport ${r.passport}`;
+      const set = () => { if (thumbs.has(r.passport)) img.src = thumbs.get(r.passport); };
+      set(); if (!img.src) authed(`api/passports/export/${r.passport}/image`).then(res => (res.ok ? res.blob() : null)).then(b => { if (b) { thumbs.set(r.passport, URL.createObjectURL(b)); set(); } }).catch(() => {});
+      const dl = el('button', 's-dl', 'Download image'); dl.type = 'button';
+      dl.addEventListener('click', async () => { try { const res = await authed(`api/passports/export/${r.passport}/image`); if (!res.ok) throw new Error(); saveBlob(await res.blob(), fileName(r)); } catch { window.alert('The image could not be downloaded. Try again.'); } });
+      pic.append(img, dl);
+    } else pic.append(el('span', 's-noimg', 'No image'));
+    const grid = el('dl', 's-grid');
+    const item = (k, v, href) => { if (!v) return; const d = el('div'); const dd = el('dd'); if (href) { const a = el('a', null, v); a.href = href; dd.append(a); } else dd.textContent = v; d.append(el('dt', null, k), dd); grid.append(d); };
+    item('Passport', r.passport); item('Name', r.name); item('Email', r.email, r.email ? `mailto:${r.email}` : null); item('Organization', r.organization);
+    item('Learning track', r.track); item('Second track', r.secondTrack); item('Level', r.level); item('Recommended by', r.recommendedBy);
+    item('Session attended', r.attended || 'None'); item('Avatar', r.avatar); item('Saved', when(r.created)); item('Last updated', r.updated && r.updated !== r.created ? when(r.updated) : '');
+    item('Consent given', when(r.consentAt)); item('Deleted automatically', day(r.deleteAfter));
+    body.append(grid);
+    const auto = e => { e.dir = 'auto'; return e; }; // Arabic journeys read right to left
+    if (r.summary) body.append(el('h4', null, 'Learning journey'), auto(el('p', 's-sum', r.summary)));
+    if (r.stages && r.stages.length) {
+      const ol = el('ol', 's-stages');
+      r.stages.forEach(st => {
+        const li = el('li'); li.append(el('b', null, st.stage));
+        if (st.topic) li.append(auto(el('span', null, st.topic)));
+        if (st.courses.length) { const ul = el('ul'); st.courses.forEach(c => { const x = el('li'); if (c.url) { const a = el('a', null, c.title); a.href = c.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; x.append(a); } else x.textContent = c.title; if (c.provider) x.append(document.createTextNode(` · ${c.provider}${c.level ? ' · ' + (LEVEL[c.level] || c.level) : ''}`)); ul.append(x); }); li.append(ul); }
+        if (st.next) { const nx = el('span', 'nx'); nx.append(document.createTextNode('Next step: '), auto(el('bdi', null, st.next))); li.append(nx); }
+        ol.append(li);
+      });
+      body.append(el('h4', null, 'Courses by stage'), ol);
+    }
+    if (r.consentText) { const c = el('p', 's-consent'); c.append(document.createTextNode('What they agreed to: '), auto(el('bdi', null, r.consentText))); body.append(c); }
+    wrap.append(pic, body); td.append(wrap); tr.append(td);
+    return tr;
+  }
+
   /* ---------- Interactions (anonymous counts) ---------- */
   const ORDER = ['journey_generated', 'passport_created', 'passport_deleted', 'avatar_ai_created', 'big_screen_shown', 'session_attended', 'fekra_proposal_saved', 'fekra_pdf_downloaded'];
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -79,11 +123,60 @@
       bars('Journeys by learning track', s.journeys.byTrack), bars('Journeys by level', s.journeys.byLevel),
       bars('Journeys by role', s.journeys.byRole), bars('Passports by avatar', s.passports.byAvatar),
       bars('Recommended by', s.journeys.bySource));
-    const cols = ['journey_generated', 'passport_created', 'passport_deleted', 'avatar_ai_created', 'big_screen_shown'];
+    renderMore(s);
+    const cols = ['visit_started', 'journey_generated', 'passport_created', 'passport_deleted', 'avatar_ai_created', 'big_screen_shown', 'phone_opened'];
     $('iDaysHead').replaceChildren(el('th', null, 'Day'), ...cols.map(c => el('th', null, L[c] || c)));
     $('iDays').replaceChildren(...(s.byDay.length ? s.byDay : [{ date: 'No interactions yet' }]).map(d => {
       const tr = document.createElement('tr'); tr.append(cell(d.date === 'No interactions yet' ? d.date : day(d.date + 'T12:00:00Z'), 'mono'), ...cols.map(c => cell(d.date === 'No interactions yet' ? '' : n(d[c]), 'n'))); return tr;
     }));
+  }
+  const mins = sec => (sec == null ? '—' : sec < 60 ? `${sec} s` : `${Math.floor(sec / 60)} min ${String(sec % 60).padStart(2, '0')} s`);
+  function tile(label, value, sub, hero) { const t = el('div', 'i-tile' + (hero ? ' hero' : '')); t.append(el('small', null, label), el('b', null, value), el('span', null, sub || '')); return t; }
+  function funnelBox(steps) {
+    const box = el('div', 'i-box i-funnel'); box.append(el('h3', null, 'From visit to QR scan'));
+    const base = (steps[0] && steps[0].count) || Math.max(0, ...steps.map(x => x.count)) || 0;
+    if (!steps.some(x => x.count)) { box.append(el('p', 'i-empty', 'No data yet')); return box; }
+    steps.forEach(x => {
+      const row = el('div', 'i-row'), pct = base ? Math.round(x.count / base * 100) : 0;
+      const bar = el('span', 'bar'), fill = el('i'); fill.style.width = `${Math.max(2, Math.min(100, pct))}%`; bar.append(fill);
+      row.append(el('span', 'lbl', x.label), el('span', 'val', `${n(x.count)}${base ? ` · ${pct}%` : ''}`), bar); box.append(row);
+    });
+    return box;
+  }
+  function hoursBox(hours, basis) {
+    const wrap = el('div'); wrap.append(el('h3', 'i-sub', 'Busiest hours'), el('p', 'i-note', `${basis === 'visits' ? 'Visits' : 'All interactions'} by hour of the day, in Dubai time.`));
+    const grid = el('div', 'i-hours'), max = Math.max(1, ...hours);
+    hours.forEach((v, h) => { const c = el('div'); c.title = `${String(h).padStart(2, '0')}:00 to ${String(h).padStart(2, '0')}:59 · ${n(v)}`; const b = el('i'); b.style.height = `${Math.round(v / max * 100)}%`; c.append(b, el('span', null, h % 3 === 0 ? String(h).padStart(2, '0') : '')); grid.append(c); });
+    wrap.append(grid); return wrap;
+  }
+  function renderMore(s) {
+    const box = $('iMore'); if (!s.visits) { box.replaceChildren(); return; }
+    const T = s.totals, v = s.visits, ph = s.phone || {}, as = s.assistant || {}, top = s.top || {};
+    const visitorTiles = el('div', 'i-tiles');
+    visitorTiles.append(
+      tile('Visits', n(v.count), `Today: ${n(s.todayTotals.visit_started)}`, true),
+      tile('Average time per visit', mins(v.averageSeconds), `Median: ${mins(v.medianSeconds)}`),
+      tile('Pages viewed', n(T.page_viewed), v.count ? `${(T.page_viewed / v.count || 0).toFixed(1)} per visit` : ''),
+      tile('QR codes scanned on phones', n(ph.opened), `${n(ph.saved)} saved passports · ${n(ph.list)} course lists`),
+      tile('Passports created on the kiosk', n(T.passport_generated), `${n(s.totals.passport_created)} saved with SAS`),
+      tile('AI Assistant questions', n(T.assistant_asked), `${n(as.typed)} typed · ${n(as.suggested)} suggested`),
+      tile('Courses opened', n((T.course_opened || 0) + (ph.courses || 0)), `${n(T.course_opened)} on the kiosk · ${n(ph.courses)} on phones`),
+      tile('Passports downloaded', n(T.passport_downloaded), `${n(ph.images)} saved on phones · ${n(ph.shared)} shared`));
+    const flow = el('div', 'i-grid');
+    flow.append(funnelBox(s.funnel || []), bars('Journey started from', top.wizardFrom), bars('Journeys left before the result, at', top.wizardClosedAt), bars('How visits ended', v.byReason), bars('Language used', v.byLang));
+    const content = el('div', 'i-grid');
+    content.append(bars('Pages', top.pages), bars('Home buttons', top.homeActions), bars('Interests chosen', top.interests), bars('Recommended interests chosen', top.interestsRecommended),
+      bars('Demos opened', top.demos), bars('Courses opened on the kiosk', top.courses), bars('Courses opened on phones', top.phoneCourses), bars('Booth sessions opened', top.sessions),
+      bars('Learning tracks opened', top.tracks), bars('Industries explored', top.industries), bars('Industry sections', top.industryTabs), bars('Role paths', top.rolePaths), bars('Headlines opened', top.news));
+    const fekra = el('div', 'i-tiles');
+    fekra.append(tile('Fekra messages', n(T.fekra_message)), tile('Fekra research runs', n(T.fekra_research)), tile('Fekra reviews opened', n(T.fekra_review)),
+      tile('Language switches', n(v.languageSwitches)), tile('QR destinations previewed', n(T.qr_previewed)));
+    box.replaceChildren(
+      el('h3', 'i-sub', 'Visitors'), el('p', 'i-note', 'A visit starts with the first tap after the kiosk was cleared and ends at the reset button, after inactivity, or with Done after the passport. A person who comes back counts again.'), visitorTiles,
+      el('h3', 'i-sub', 'The journey, step by step'), flow,
+      hoursBox(s.hours || [], s.hoursBasis),
+      el('h3', 'i-sub', 'What visitors looked at'), content,
+      el('h3', 'i-sub', 'Fekra and more'), fekra);
   }
   async function loadInteractions() {
     $('iErr').hidden = true;
@@ -179,7 +272,7 @@
   }
   $('sForm').addEventListener('submit', e => { e.preventDefault(); key = $('sKey').value.trim(); $('sKey').value = ''; if (key) load(); });
   $('sFilter').addEventListener('input', render);
-  $('sLock').addEventListener('click', () => { forgetThumbs(); key = ''; rows = []; $('sRows').replaceChildren(); $('sFilter').value = ''; $('sList').hidden = true; $('sInter').hidden = true; $('sFekra').hidden = true; $('sReset').hidden = true; $('rMsg').hidden = true; $('rConfirm').value = ''; proposals = []; $('fRows').replaceChildren(); $('fFilter').value = ''; $('iTiles').replaceChildren(); $('iBreak').replaceChildren(); $('iDays').replaceChildren(); $('sLogin').hidden = false; $('sKey').focus(); });
+  $('sLock').addEventListener('click', () => { openRows.clear(); forgetThumbs(); key = ''; rows = []; $('sRows').replaceChildren(); $('sFilter').value = ''; $('sList').hidden = true; $('sInter').hidden = true; $('sFekra').hidden = true; $('sReset').hidden = true; $('rMsg').hidden = true; $('rConfirm').value = ''; proposals = []; $('fRows').replaceChildren(); $('fFilter').value = ''; $('iTiles').replaceChildren(); $('iBreak').replaceChildren(); $('iDays').replaceChildren(); $('sLogin').hidden = false; $('sKey').focus(); });
   /* reset: deletes the ticked data on the server (POST api/staff/reset), then reloads the page's lists */
   const rReady = () => { $('rGo').disabled = $('rConfirm').value.trim() !== 'RESET' || !['rPass', 'rInter', 'rFekra'].some(id => $(id).checked); };
   ['rConfirm', 'rPass', 'rInter', 'rFekra'].forEach(id => $(id).addEventListener('input', rReady));

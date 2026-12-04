@@ -65,6 +65,37 @@
   .j-btn.danger{background:#b3261e;border-color:#d9534f;color:#fff}
   .j-btn.danger:disabled{opacity:.45;cursor:not-allowed}
   .s-msg.ok{color:#9fe3b5}
+  /* Interactions: the newer sections */
+  .i-sub{margin:1.2rem 0 .2rem;font-size:.95rem;letter-spacing:.02em}
+  .i-note{margin:0 0 .6rem;color:var(--text-3);font-size:.8rem;line-height:1.45}
+  .i-hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:.25rem;align-items:end;height:7.5rem;padding:.6rem .7rem .2rem;border:1px solid var(--line);border-radius:.8rem;background:rgba(3,12,32,.45)}
+  .i-hours div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:.2rem}
+  .i-hours i{display:block;width:100%;border-radius:.2rem .2rem 0 0;background:#378df5;min-height:2px}
+  .i-hours span{font-size:.62rem;color:var(--text-3);font-variant-numeric:tabular-nums}
+  .i-funnel{grid-column:span 2}
+  .i-funnel .i-row .val{min-width:7.5rem;text-align:end}
+  @media (max-width:760px){ .i-funnel{grid-column:auto} }
+  /* Passport details */
+  .s-more{font:inherit;font-size:.72rem;margin-top:.35rem;padding:.2rem .5rem;border-radius:.4rem;border:1px solid rgba(52,81,111,.8);background:transparent;color:var(--text-2);cursor:pointer;display:block}
+  .s-more[aria-expanded="true"]{color:var(--text);border-color:rgba(148,169,194,.7)}
+  tr.s-detail td{background:rgba(3,12,32,.55);padding:1rem}
+  .s-det{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:1.2rem}
+  .s-det-img img{display:block;width:100%;height:auto;border-radius:.5rem;border:1px solid rgba(52,81,111,.6)}
+  .s-det-img .s-dl{margin-top:.5rem}
+  .s-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.55rem .9rem;margin:0 0 .9rem}
+  .s-grid div{min-width:0}
+  .s-grid dt{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
+  .s-grid dd{margin:.1rem 0 0;font-size:.86rem;color:var(--text);overflow-wrap:anywhere}
+  .s-grid a,.s-stages a{color:#9cc7ff}
+  .s-det h4{margin:.4rem 0 .35rem;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
+  .s-det .s-sum{margin:0 0 .7rem;font-size:.86rem;line-height:1.5;color:var(--text-2)}
+  .s-stages{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem}
+  .s-stages>li{padding:.6rem .7rem;border:1px solid var(--line);border-radius:.6rem;background:rgba(3,12,32,.4);font-size:.82rem;line-height:1.45}
+  .s-stages b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#9cc7ff}
+  .s-stages ul{margin:.35rem 0;padding-inline-start:1.1rem}
+  .s-stages .nx{color:var(--text-2)}
+  .s-consent{margin:.8rem 0 0;font-size:.78rem;color:var(--text-3);line-height:1.5}
+  @media (max-width:760px){ .s-det{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -89,6 +120,7 @@
     <p class="s-msg err" id="iErr" hidden></p>
     <div class="i-tiles" id="iTiles"></div>
     <div class="i-grid" id="iBreak"></div>
+    <div id="iMore"></div>
     <div class="s-scroll"><table class="i-days"><thead><tr id="iDaysHead"></tr></thead><tbody id="iDays"></tbody></table></div>
   </section>
   <section class="s-card" id="sList" hidden>

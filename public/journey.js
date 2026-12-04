@@ -48,9 +48,12 @@
   const hours = h => (h < 1 ? tr('{m} min', { m: Math.round(h * 60) }) : tr('{h} h', { h }));
   const date = iso => new Date(iso).toLocaleDateString(lang === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
+  /* anonymous counts for the booth team (server/interactions.js): never the name, passport number or key */
+  const countEvent = (type, fields = {}) => { try { fetch('api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ events: [{ type, ...fields }] }), keepalive: true }).catch(() => {}); } catch { /* ignore */ } };
   function courseLink(c) {
     const a = el('a', 'j-course');
     a.href = c.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.addEventListener('click', () => countEvent('phone_course_opened', { course: c.id }));
     const title = el('strong', null, c.title); title.dir = 'auto';
     a.append(title, el('span', 'j-prov', `${c.provider} · ${tr(LEVEL[c.level])}${c.hours ? ` · ≈${hours(c.hours)}` : ''}`), el('span', 'j-sum', c.summary), el('span', 'j-open', tr('Open course ↗')));
     return a;
@@ -114,6 +117,7 @@
       const save = el('a', 'j-btn gold', tr('Save passport image'));
       save.download = `Agentic-AI-Passport-${rec.visitor.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || rec.ref}.jpg`;
       save.setAttribute('aria-disabled', 'true');
+      save.addEventListener('click', () => { if (save.getAttribute('aria-disabled') !== 'true') countEvent('phone_image_saved'); });
       actions.append(save);
       card.append(img, actions);
       frag.append(card);
@@ -123,6 +127,7 @@
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           const share = el('button', 'j-btn', tr('Share'));
           share.type = 'button';
+          share.addEventListener('click', () => countEvent('phone_shared'));
           share.addEventListener('click', () => navigator.share({ files: [file], title: tr('My Agentic AI Passport') }).catch(() => {}));
           actions.append(share);
         }
@@ -188,4 +193,5 @@
   saved = /^(CFT-[0-9A-Z]{5})~([A-Z0-9]{12})$/.exec(String(params.get('p') || ''));
   let render = () => (saved ? renderSaved(saved[1], saved[2]) : renderLink());
   applyLang(); render();
+  countEvent('phone_opened', { saved: !!saved, lang }); // once per scan, not on a language switch
 })();

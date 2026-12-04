@@ -93,7 +93,7 @@ test('kiosk events: only client event types, same origin; staff endpoints need t
     assert.equal((await s.req('POST', '/api/events', { type: 'passport_created' })).status, 400); // only the server records these
     assert.equal((await s.req('POST', '/api/events', { type: 'nope' })).status, 400);
     assert.equal((await s.req('POST', '/api/events', { type: 'big_screen_shown' }, { Origin: 'https://evil.example' })).status, 403);
-    assert.equal((await s.req('POST', '/api/events', { type: 'big_screen_shown', pad: 'x'.repeat(5000) })).status, 413);
+    assert.equal((await s.req('POST', '/api/events', { type: 'big_screen_shown', pad: 'x'.repeat(30000) })).status, 413);
     assert.equal((await s.req('GET', '/api/events')).status, 405);
     assert.equal((await s.req('GET', '/api/interactions')).status, 401);
     assert.equal((await s.req('GET', '/api/interactions', null, { Authorization: 'Bearer wrong-key-wrong-key-wrong' })).status, 401);
@@ -104,9 +104,9 @@ test('kiosk events: only client event types, same origin; staff endpoints need t
     const csv = await s.req('GET', '/api/interactions?format=csv', null, staff);
     assert.match(csv.type, /text\/csv/);
     const lines = csv.text.replace(/^\ufeff/, '').trim().split('\r\n');
-    assert.equal(lines[0], 'time,event,role,experience,track,secondTrack,level,recommendedBy,avatar,session');
+    assert.ok(lines[0].startsWith('time,event,role,experience,track,secondTrack,level,recommendedBy,avatar,session,'), 'the original columns come first, unchanged');
     assert.equal(lines.length, 3);
-    assert.match(lines[1], /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,journey_generated,Business Leader,,AI for Government Services,,Innovator,AI,,$/);
+    assert.match(lines[1], /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,journey_generated,Business Leader,,AI for Government Services,,Innovator,AI,,,/);
   } finally { await s.close(); }
 });
 

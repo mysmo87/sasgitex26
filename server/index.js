@@ -51,7 +51,15 @@ if (config.passport.save !== 'off') {
 }
 const avatar = createAvatar({ config, logger });
 let interactions = null;
-try { interactions = createInteractionLog({ dir: config.interactions.storeDir, persistent: config.interactions.storePersistent, content, timezone: config.kiosk.eventTimezone, logger }); }
+/* the Explore AI Destinations lists, so the log can check the industry and role-path ids the kiosk sends */
+const boothExtras = () => {
+  const out = { industries: [], featured: [], rolePaths: [] };
+  try { const w = global.window; global.window = {}; require('../public/data/industries.js'); out.industries = (global.window.SAS_INDUSTRIES || {}).industries || []; if (w === undefined) delete global.window; else global.window = w; } catch { /* optional */ }
+  try { out.featured = require('../public/data/featured-industries.js').industries || []; } catch { /* optional */ }
+  try { out.rolePaths = require('../public/data/role-paths.js').roles || []; } catch { /* optional */ }
+  return out;
+};
+try { interactions = createInteractionLog({ dir: config.interactions.storeDir, persistent: config.interactions.storePersistent, content, catalog, ...boothExtras(), timezone: config.kiosk.eventTimezone, logger }); }
 catch (err) { logger.error('interaction_log_unavailable', { detail: String(err.message).slice(0, 200) }); }
 const handler = createApp({ config, recommender, fekra, store, passports, avatar, interactions, news, rules, content, catalog, logger, publicDir: PUBLIC_DIR, version });
 const server = http.createServer(handler);
