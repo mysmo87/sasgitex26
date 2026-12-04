@@ -57,6 +57,14 @@
   .i-empty{color:var(--text-3);font-size:.84rem}
   table.i-days{min-width:40rem}
   table.i-days td.n{font-variant-numeric:tabular-nums}
+  /* Reset */
+  #sReset{border-color:rgba(255,140,140,.35)}
+  .r-opts{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:.2rem 0 .9rem;font-size:.9rem}
+  .r-opts label{display:flex;align-items:center;gap:.45rem;cursor:pointer}
+  .r-opts input{width:1.05rem;height:1.05rem;accent-color:#e05a5a}
+  .j-btn.danger{background:#b3261e;border-color:#d9534f;color:#fff}
+  .j-btn.danger:disabled{opacity:.45;cursor:not-allowed}
+  .s-msg.ok{color:#9fe3b5}
 </style>
 </head>
 <body>
@@ -94,6 +102,20 @@
     <p class="s-msg" id="fInfo">Every saved Fekra proposal. When someone downloads its PDF, the email they entered and a copy of that PDF are kept here, so the team can send it to them. Nothing is emailed automatically.</p>
     <p class="s-msg warn" id="fWarn" hidden></p>
     <div class="s-scroll"><table><thead><tr><th>Reference</th><th>Title</th><th>Status</th><th>Updated</th><th>Email to send to</th><th>Downloaded</th><th>PDF</th></tr></thead><tbody id="fRows"></tbody></table></div>
+  </section>
+  <section class="s-card" id="sReset" hidden>
+    <div class="i-head"><h2>Reset data</h2></div>
+    <p>Start the staff page afresh, for example after testing and before the event. This permanently deletes what you tick below from the server. It can’t be undone, so download the CSVs and images first if you need them.</p>
+    <div class="r-opts">
+      <label><input type="checkbox" id="rPass" checked> Saved passports and their images</label>
+      <label><input type="checkbox" id="rInter" checked> Interaction counts</label>
+      <label><input type="checkbox" id="rFekra" checked> Fekra proposals and kept PDFs</label>
+    </div>
+    <form class="s-form" id="rForm" autocomplete="off">
+      <input type="text" id="rConfirm" placeholder="Type RESET to confirm" aria-label="Type RESET to confirm" autocomplete="off" spellcheck="false">
+      <button class="j-btn danger" type="submit" id="rGo" disabled>Delete and start fresh</button>
+    </form>
+    <p class="s-msg" id="rMsg" role="status" hidden></p>
   </section>
 </main>
 <script src="staff.js"></script>

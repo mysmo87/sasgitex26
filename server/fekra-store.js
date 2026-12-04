@@ -112,7 +112,17 @@ function createStore({ dir, persistent = false, logger, now = () => new Date() }
       .map(f => { try { return JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')); } catch { return null; } })
       .filter(r => r && r.owner === identity).map(summary).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
   }
-  return { create, get, update, versions, list, recordDownload, staffList, staffPdf, status: () => ({ available: true, persistent }), STATUSES, REF_RE };
+  /* staff reset (POST /api/staff/reset): deletes every proposal with its versions and kept PDF; returns how many */
+  async function clearAll() {
+    const refs = fs.readdirSync(root).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).filter(r => REF_RE.test(r));
+    for (const ref of refs) await withLock(ref, () => {
+      for (const p of [file(ref), path.join(root, `${ref}.pdf`)]) fs.rmSync(p, { force: true });
+      fs.rmSync(versionsDir(ref), { recursive: true, force: true });
+    });
+    logger && logger.info('fekra_store', { op: 'clear', removed: refs.length });
+    return refs.length;
+  }
+  return { create, get, update, versions, list, recordDownload, staffList, staffPdf, clearAll, status: () => ({ available: true, persistent }), STATUSES, REF_RE };
 }
 
 module.exports = { createStore, STATUSES, REF_RE, normKey };

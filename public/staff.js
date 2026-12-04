@@ -172,14 +172,34 @@
     rows = out.passports || [];
     $('sInfo').textContent = `Each passport is deleted automatically ${out.storage.retentionDays} days after it was saved, or sooner if the visitor deletes it from their phone.`;
     $('sWarn').hidden = !!out.storage.persistent;
-    $('sLogin').hidden = true; $('sList').hidden = false;
+    $('sLogin').hidden = true; $('sList').hidden = false; $('sReset').hidden = false;
     render();
     loadInteractions();
     loadFekra();
   }
   $('sForm').addEventListener('submit', e => { e.preventDefault(); key = $('sKey').value.trim(); $('sKey').value = ''; if (key) load(); });
   $('sFilter').addEventListener('input', render);
-  $('sLock').addEventListener('click', () => { forgetThumbs(); key = ''; rows = []; $('sRows').replaceChildren(); $('sFilter').value = ''; $('sList').hidden = true; $('sInter').hidden = true; $('sFekra').hidden = true; proposals = []; $('fRows').replaceChildren(); $('fFilter').value = ''; $('iTiles').replaceChildren(); $('iBreak').replaceChildren(); $('iDays').replaceChildren(); $('sLogin').hidden = false; $('sKey').focus(); });
+  $('sLock').addEventListener('click', () => { forgetThumbs(); key = ''; rows = []; $('sRows').replaceChildren(); $('sFilter').value = ''; $('sList').hidden = true; $('sInter').hidden = true; $('sFekra').hidden = true; $('sReset').hidden = true; $('rMsg').hidden = true; $('rConfirm').value = ''; proposals = []; $('fRows').replaceChildren(); $('fFilter').value = ''; $('iTiles').replaceChildren(); $('iBreak').replaceChildren(); $('iDays').replaceChildren(); $('sLogin').hidden = false; $('sKey').focus(); });
+  /* reset: deletes the ticked data on the server (POST api/staff/reset), then reloads the page's lists */
+  const rReady = () => { $('rGo').disabled = $('rConfirm').value.trim() !== 'RESET' || !['rPass', 'rInter', 'rFekra'].some(id => $(id).checked); };
+  ['rConfirm', 'rPass', 'rInter', 'rFekra'].forEach(id => $(id).addEventListener('input', rReady));
+  $('rForm').addEventListener('submit', async e => {
+    e.preventDefault(); rReady(); if ($('rGo').disabled) return;
+    const msg = $('rMsg'), btn = $('rGo'); btn.disabled = true; msg.hidden = false; msg.className = 's-msg'; msg.textContent = 'Deleting…';
+    try {
+      const res = await fetch('api/staff/reset', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, cache: 'no-store',
+        body: JSON.stringify({ confirm: 'RESET', passports: $('rPass').checked, interactions: $('rInter').checked, fekra: $('rFekra').checked }) });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || 'The reset failed.');
+      const r = out.removed || {}, parts = [];
+      if ('passports' in r) parts.push(`${r.passports} saved passport${r.passports === 1 ? '' : 's'}`);
+      if ('interactions' in r) parts.push(`${r.interactions} interaction${r.interactions === 1 ? '' : 's'}`);
+      if ('fekra' in r) parts.push(`${r.fekra} Fekra proposal${r.fekra === 1 ? '' : 's'}`);
+      msg.className = 's-msg ok'; msg.textContent = `Done. Deleted ${parts.join(', ') || 'nothing'}.`;
+      $('rConfirm').value = ''; forgetThumbs(); load();
+    } catch (err) { msg.className = 's-msg err'; msg.textContent = err.message; }
+    rReady();
+  });
   $('iCsv').addEventListener('click', async () => {
     const btn = $('iCsv'); btn.disabled = true;
     try {

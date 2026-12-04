@@ -111,8 +111,17 @@ function createInteractionLog({ dir, persistent = false, content, timezone = 'As
     };
   }
 
+  /* staff reset (POST /api/staff/reset): empties the log; returns how many events it held */
+  async function clearAll() {
+    const n = (await list()).length;
+    queue = queue.then(() => fs.promises.rm(file, { force: true }));
+    await queue;
+    logger && logger.info('interaction_log', { op: 'clear', removed: n });
+    return n;
+  }
+
   return {
-    record, list, summary,
+    record, list, summary, clearAll,
     acceptsFromClient: type => CLIENT_TYPES.includes(type),
     status: () => ({ available: true, persistent })
   };

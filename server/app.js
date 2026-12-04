@@ -20,6 +20,7 @@
      GET  /api/passports/export[?format=csv]   every saved passport, for the SAS booth team (Authorization: Bearer PASSPORT_ADMIN_TOKEN)
      GET  /api/passports/export/CFT-…/image    one saved passport image, for the SAS booth team (same key)
      GET  /api/passports/export/images.zip     every saved passport image in one ZIP, for the SAS booth team (same key)
+     POST /api/staff/reset                     { confirm: 'RESET', passports, interactions, fekra } wipe the staff page's data (same staff key)
      GET  /api/news       live headlines for the ticker (see server/news.js)
      GET  /api/news/sources  which news sources are working, cached or need configuration
    No framework: Node's http module keeps the dependency surface small. */
@@ -346,6 +347,30 @@ function createApp({ config, recommender, fekra, store, passports, avatar = null
     return sendJson(res, 200, { ...(await interactions.summary()), storage: interactions.status() });
   }
 
+  /* ---------- staff reset: start the staff page afresh (e.g. after testing, before the event) ---------- */
+  async function handleStaffReset(req, res) {
+    if (!sameOrigin(req)) return sendJson(res, 403, { error: 'Cross-origin requests are not allowed.' });
+    if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'POST' });
+    const rl = limiter.take(clientIp(req, config.trustProxy));
+    if (!rl.ok) return sendJson(res, 429, { error: 'Too many requests. Please wait a moment.' }, { 'Retry-After': String(rl.retryAfter) });
+    if (!config.passport.adminToken) return sendJson(res, 503, { error: 'Staff access is not configured (PASSPORT_ADMIN_TOKEN).', reason: 'not_configured' });
+    if (!staffAuthorized(req)) { logger.warn('staff_reset_denied', { ip: clientIp(req, config.trustProxy) }); return sendJson(res, 401, { error: 'The staff key is not correct.', reason: 'unauthorized' }); }
+    let body;
+    try { body = await readJsonBody(req, EVENT_MAX_BODY); } catch (e) { return sendJson(res, e.status || 400, { error: e.message }); }
+    if (body.confirm !== 'RESET') return sendJson(res, 400, { error: 'Type RESET to confirm.', reason: 'not_confirmed' });
+    const removed = {};
+    try {
+      if (body.passports === true && passports) removed.passports = await passports.clearAll();
+      if (body.interactions === true && interactions) removed.interactions = await interactions.clearAll();
+      if (body.fekra === true && store) removed.fekra = await store.clearAll();
+    } catch (err) {
+      logger.error('staff_reset_failed', { detail: String(err.message).slice(0, 300), removed });
+      return sendJson(res, 500, { error: 'The reset did not finish. Reload the page to see what is left.', removed });
+    }
+    logger.warn('staff_reset', { ip: clientIp(req, config.trustProxy), removed });
+    return sendJson(res, 200, { reset: true, removed });
+  }
+
   /* ---------- saved passports ---------- */
   const passportConfig = () => ({ save: passports ? config.passport.save : 'off', storage: passports ? passports.status() : { available: false, persistent: false }, retentionDays: config.passport.retentionDays });
   const trackTitle = id => { const t = (content.tracks || []).find(x => x.id === id); return t ? t.title : ''; };
@@ -492,6 +517,7 @@ function createApp({ config, recommender, fekra, store, passports, avatar = null
         return await handleEvent(req, res);
       }
       if (pathname === '/api/interactions') return await handleInteractions(req, res);
+      if (pathname === '/api/staff/reset') return await handleStaffReset(req, res);
       if (pathname === '/api/avatar') {
         if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'POST' });
         return await handleAvatar(req, res);

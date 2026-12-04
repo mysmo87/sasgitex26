@@ -154,10 +154,17 @@ function createPassportStore({ dir, persistent = false, retentionDays = 180, log
     if (n && logger) logger.info('passport_store', { op: 'purge', removed: n });
     return n;
   }
+  /* staff reset (POST /api/staff/reset): deletes every saved passport and its image; returns how many */
+  async function clearAll() {
+    const refs = all().map(r => r.ref).filter(r => REF_RE.test(r));
+    refs.forEach(remove);
+    logger && logger.info('passport_store', { op: 'clear', removed: refs.length });
+    return refs.length;
+  }
   try { purgeExpired(); } catch { /* best effort at start-up */ }
   const timer = setInterval(() => { try { purgeExpired(); } catch { /* next hour */ } }, 3600000);
   if (timer.unref) timer.unref();
-  return { create, get, getImage, update, delete: del, list, staffImage, staffImageList, purgeExpired, status: () => ({ available: true, persistent, retentionDays }), stop: () => clearInterval(timer) };
+  return { create, get, getImage, update, delete: del, list, staffImage, staffImageList, purgeExpired, clearAll, status: () => ({ available: true, persistent, retentionDays }), stop: () => clearInterval(timer) };
 }
 
 module.exports = { createPassportStore, cleanPassport, decodeImage, REF_RE, CONSENT_VERSION };
